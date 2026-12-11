@@ -321,12 +321,14 @@ mod tests {
         let script = "import subprocess,sys,time\nchild=subprocess.Popen([sys.executable,'-c','import pathlib,sys,time;print(\"ready\",flush=True);time.sleep(2);pathlib.Path(sys.argv[1]).write_text(\"leaked\")',sys.argv[1]],stdout=subprocess.PIPE,text=True)\nassert child.stdout.readline().strip() == 'ready'\nprint('SONORA_BATCH_DESCENDANTS_READY',flush=True)\ntime.sleep(30)";
         let mut command = Command::new(python);
         command.args(["-c", script]).arg(marker);
-        let _ = run_stream(
+        let status = run_stream(
             &mut command,
             &AtomicBool::new(false),
             &Mutex::new(None),
             |_, line| println!("{line}"),
-        );
+        )
+        .expect("Nested installer fixture could not run its child");
+        assert!(status.success(), "Nested installer fixture child: {status}");
     }
 
     #[test]
@@ -369,7 +371,10 @@ mod tests {
         }
         // This mirrors native batch -> Python coordinator -> native installer
         // -> uv/setup Python -> worker grandchild, including nested Job Objects.
-        let script = "import os,subprocess,sys\nenv=os.environ.copy()\nif os.name=='posix':\n assert os.getpgrp()==os.getpid()\n env['SONORA_BATCH_PROCESS_GROUP']=str(os.getpgrp())\nelse:\n env['SONORA_BATCH_PROCESS_GROUP']='windows-job'\nchild=subprocess.Popen([sys.argv[1],'--exact','process::tests::nested_batch_installer_fixture','--ignored','--nocapture'],env=env)\nraise SystemExit(child.wait())";
+        // Explicit streams also set STARTF_USESTDHANDLES on Windows. A GUI-
+        // subsystem test executable has no console to supply default handles;
+        // the production Python coordinator likewise supplies all three streams.
+        let script = "import os,subprocess,sys\nenv=os.environ.copy()\nif os.name=='posix':\n assert os.getpgrp()==os.getpid()\n env['SONORA_BATCH_PROCESS_GROUP']=str(os.getpgrp())\nelse:\n env['SONORA_BATCH_PROCESS_GROUP']='windows-job'\nchild=subprocess.Popen([sys.argv[1],'--exact','process::tests::nested_batch_installer_fixture','--ignored','--nocapture'],env=env,stdin=subprocess.DEVNULL,stdout=sys.stdout,stderr=sys.stderr)\nraise SystemExit(child.wait())";
         let mut command = Command::new(&python);
         command
             .args(["-c", script])
@@ -386,7 +391,11 @@ mod tests {
                 cancel.store(true, Ordering::Relaxed);
             }
         });
-        assert!(cancel.load(Ordering::Relaxed), "{}", tail.join("\n"));
+        assert!(
+            cancel.load(Ordering::Relaxed),
+            "Nested fixture never reached cancellation readiness; result={result:?}\n{}",
+            tail.join("\n")
+        );
         assert!(result.is_err());
         assert!(subprocess.lock().unwrap().is_none());
         std::thread::sleep(Duration::from_millis(2200));
