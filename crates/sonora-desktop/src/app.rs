@@ -566,7 +566,7 @@ impl StudioApp {
         ui.add_space(16.0);
         ui.hyperlink_to(
             "Research, setup & model notes",
-            "https://github.com/GoryoDog/sonora-restore/tree/main/docs",
+            "https://github.com/GoryoDog/Suno-Audio-SR/tree/main/docs",
         );
         ui.add_space(10.0);
     }

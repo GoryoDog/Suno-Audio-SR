@@ -44,7 +44,7 @@ cargo run --release -p sonora-desktop
 Linux のビルドには ALSA / Wayland / X11 の開発ライブラリが必要です。
 
 ```sh
-sudo apt-get install pkg-config libasound2-dev libudev-dev libxkbcommon-dev \
+sudo apt-get install pkg-config libasound2-dev libudev-dev libxkbcommon-dev libxkbcommon-x11-dev \
   libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
 ```
 
@@ -75,9 +75,11 @@ sonora self-test
 
 プッシュとPRで Windows x64、Linux x64、macOS Apple Silicon を検証するワークフローを用意しています。整形、Clippy、Rustテスト、Pythonワーカーテスト、CLIとGUIのヘッドレス試験、音声書き出しを確認し、Linuxでは実際のウィンドウを描画してPNGを保存します。
 
-`vX.Y.Z` タグがCargoのバージョンと一致し、全対象の検証が成功したときだけ、アーカイブ・SHA256SUMS・ビルド情報を GitHub Releases に公開します。初回はActionsの **Run workflow** で `main` を選び、`publish_release` を有効にしても公開できます。手動公開は既存タグを上書きせず、検証したコミットに新しいタグを作ります。`real_model_smoke` を有効にすると、MPASCNetの公式重みで合成音を処理する追加検証も行います。現在の実行結果は [検証記録](docs/validation.md) と [Actions](https://github.com/GoryoDog/Suno-Audio-SR/actions) を参照してください。
+`vX.Y.Z` タグがCargoのバージョンと一致し、全対象の検証が成功したときだけ、アーカイブ・SHA256SUMS・ビルド情報を GitHub Releases に公開します。初回はActionsの **Run workflow** で `main` を選び、`publish_release` を有効にしても公開できます。手動公開は既存タグを上書きせず、検証したコミットに新しいタグを作ります。現在の実行結果は [検証記録](docs/validation.md) と [Actions](https://github.com/GoryoDog/Suno-Audio-SR/actions) を参照してください。
 
 コミットメッセージの先頭行を Cargo の版と一致する `release: v0.1.0` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
+
+通常の main push・PR はモデル重みを取得しない軽量な CI です。リリース用の main コミット・タグ push では、Linux と Windows の 2 OS で公式 MPASCNet 重みを用いた 1 秒の合成音の CPU 推論も自動実行し、両方の成功を公開条件にします。手動実行では `real_model_smoke` の選択で同じ試験を追加できます。モデルの証跡は OS 別 artifact と Release notes に記録し、並列で作る配布物の `BUILD_INFO.json` 内の `ml_checkpoint_inference` は `not_tested` のままにします。
 
 Python・PyTorch・モデル重みはネイティブ配布アーカイブに含みません。通常のCIも巨大モデルをダウンロードしません。初期配布バイナリのコード署名・公証は行っていません。macOS版は `.app` / DMG ではなくネイティブ実行ファイルを含むアーカイブです。
 

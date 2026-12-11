@@ -55,11 +55,13 @@ Suno や Udio の出力に、録音前の「正解となる無劣化音源」が
 
 GUI の headless smoke test はウィンドウ描画や実際のオーディオ機器を通す試験ではありません。Linux の追加レンダリング試験は `desktop-render-linux` artifact にスクリーンショットを保存しますが、実機での音声再生やすべての操作を確認するものではありません。Windows/macOS の描画はこの CI では確認しません。ワーカーの契約テストは学習済みモデルの推論成功を保証しません。パッケージの `BUILD_INFO.json` には、確認済み範囲と未確認範囲を分けて記録します。
 
-### 任意の実モデル検証
+### リリース時と任意実行の実モデル検証
 
-手動の `workflow_dispatch` で `real_model_smoke` を有効にすると、追加ジョブが固定した公式 MPASCNet 重みを取得・ハッシュ検証し、CPU で 1 秒の合成テスト信号を実際に推論します。PyTorch 2.8.0 の CPU 版と固定依存関係を使い、有限値、期待した長さ・チャンネル数、非無音、単なる入力コピーでないことを確認します。機械可読の実行証跡は `model-smoke-mpascnet` artifact に保存し、音源・重みはアップロードしません。
+通常の main push・PR では、軽量な契約テストを行い、モデル重みを取得しません。`vX.Y.Z` タグの push、または先頭行が `release: v<package version>` のリリース用 main コミットの push では、**Linux（ubuntu-22.04）と Windows（windows-2022）の 2 OS** で追加の実モデル試験を自動実行します。両 OS のモデル試験と 3 OS の通常検証がすべて成功した場合だけ、公開へ進みます。手動の `workflow_dispatch` では、従来どおり `real_model_smoke` の選択で同じ 2 OS 試験を追加できます。
 
-このジョブは明示的に選択した場合だけ動作し、通常の PR・push・タグ公開の必須条件には含めません。実行できたという証拠であり、音質の改善や処理速度の比較ではありません。各配布パッケージの `BUILD_INFO.json` は通常のパッケージ検証ジョブに対応するため、この追加ジョブを動かしても `ml_checkpoint_inference` を自動的に成功へ書き換えません。
+各モデルジョブは固定した公式 MPASCNet 重みを取得・ハッシュ検証し、PyTorch 2.8.0 の CPU 版と固定依存関係で、1 秒の合成テスト信号を実際に推論します。有限値、期待した長さ・チャンネル数、非無音、単なる入力コピーでないことを確認します。機械可読の実行証跡は `model-smoke-mpascnet-ubuntu-22.04` と `model-smoke-mpascnet-windows-2022` の別 artifact に保存し、音源・重みはアップロードしません。これは実行できたという証拠であり、音質の改善や処理速度の比較ではありません。
+
+モデルジョブは通常の検証・パッケージ化と並列で動作します。そのため各配布パッケージの `BUILD_INFO.json` は自身のパッケージ検証ジョブの範囲を記録し、`ml_checkpoint_inference` は `not_tested` のままにします。公式重みの検証結果は別 artifact と Release notes で確認します。手動公開で `real_model_smoke` を選ばなかった場合は、その未実施も Release notes に明記します。
 
 ### 必要な DSP 回帰テスト
 

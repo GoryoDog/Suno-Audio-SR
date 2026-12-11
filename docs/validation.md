@@ -67,10 +67,10 @@ JSON 内の `elapsed_seconds` は、この環境でその試行に要した時�
 | 対象 | 現在の状態と理由 |
 |---|---|
 | GitHub public repository | **作成済み**。[GoryoDog/Suno-Audio-SR](https://github.com/GoryoDog/Suno-Audio-SR)。ユーザーが用意した公開先へのソース反映と初回 CI/CD を進行中 |
-| GitHub Actions の 3 OS 実行 | **未実行**。ワークフローの実装とローカル構文確認まで |
+| GitHub Actions の 3 OS 実行 | **実行開始**。[初回 run](https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48692045732)で3 OSのRustテストは成功。Linuxの実描画で不足した `libxkbcommon-x11` を追加し、再検証へ進行中。最終結果はActionsと配布物の `BUILD_INFO.json`を参照 |
 | GitHub Release の公開・配布物のダウンロード検証 | **未実行**。公開用ジョブと metadata/hash 検証は実装済み |
 | ローカル GUI の実描画・スクリーンショット | **実行不可**。Xvfb の実行に必要な Unix socket 作成が、この環境では `EPERM` で禁止されるため |
-| Linux CI の GUI 描画ゲート | 実装済みだが **GitHub 上では未実行**。Xvfb 上で実ウィンドウを起動し PNG を検証する構成 |
+| Linux CI の GUI 描画ゲート | 初回の実行でX11用のxkbcommon依存不足を検出し、CI依存パッケージを修正。再検証結果はActionsの `desktop-render-linux` artifactを参照 |
 | Windows/macOS の実ウィンドウ、全 GUI 操作 | **未確認** |
 | 実機のオーディオ出力・デバイス切替・聴取 | **未確認**。headless smoke やジョブのテストとは異なる |
 | CUDA、Apple MPS、AMD ROCm、DirectML | **ハードウェア検証なし**。今回の実重み記録は CPU のみ |
@@ -82,6 +82,6 @@ JSON 内の `elapsed_seconds` は、この環境でその試行に要した時�
 
 ## 5. 今回の結果から言える範囲
 
-Rust のネイティブ処理、Python worker の契約・チャンク結合、MPASCNet/Apollo の短い CPU 推論、縮小条件の UniverSR 推論、および MPASCNet と Rust の結合経路について動作する証拠があります。AudioSR の完全な推論、実機 GUI/音声、遠隔 CI/CD、生成音楽の知覚的な改善は、残る検証対象です。
+Rust のネイティブ処理、Python worker の契約・チャンク結合、MPASCNet/Apollo の短い CPU 推論、縮小条件の UniverSR 推論、および MPASCNet と Rust の結合経路について動作する証拠があります。AudioSR の完全な推論、実機での音声再生と生成音楽の知覚的な改善は、残る検証対象です。遠隔 CI/CD の最新結果は上記の公開先と `BUILD_INFO.json` を確認してください。
 
 採用した制限付き残差合成は、原音を比較基準として保持し、モデルが提案する変更量を調整するための設計です。Suno/Udio のすべての出力に最適である、聴感改善が確定している、すべての対応環境で動作する、という結論は出していません。

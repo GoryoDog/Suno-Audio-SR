@@ -66,7 +66,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y \
-            pkg-config libasound2-dev libudev-dev libxkbcommon-dev \
+            pkg-config libasound2-dev libudev-dev libxkbcommon-dev libxkbcommon-x11-dev \
             libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
             libgl1-mesa-dev xvfb xauth
 
@@ -265,10 +265,20 @@ jobs:
           compression-level: 0
 
   real_model_smoke:
-    name: Optional MPASCNet checkpoint execution
-    if: github.event_name == 'workflow_dispatch' && inputs.real_model_smoke
-    runs-on: ubuntu-22.04
+    name: MPASCNet checkpoint execution (${{ matrix.os }})
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.real_model_smoke) ||
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     env:
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
@@ -300,7 +310,7 @@ jobs:
       - name: Upload execution evidence without weights or audio
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: model-smoke-mpascnet
+          name: model-smoke-mpascnet-${{ matrix.os }}
           path: artifacts/mpascnet-cpu-smoke.json
           if-no-files-found: error
           retention-days: 14
@@ -310,7 +320,8 @@ jobs:
     needs: [verify, real_model_smoke]
     if: >-
       ${{ always() && needs.verify.result == 'success' &&
-          (needs.real_model_smoke.result == 'success' || needs.real_model_smoke.result == 'skipped') &&
+          (needs.real_model_smoke.result == 'success' ||
+           (github.event_name == 'workflow_dispatch' && !inputs.real_model_smoke && needs.real_model_smoke.result == 'skipped')) &&
           ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
            (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) ||
            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_release)) }}
@@ -327,6 +338,8 @@ jobs:
           path: release-assets
 
       - name: Verify all three archives and prepare release notes
+        env:
+          MODEL_SMOKE_RESULT: ${{ needs.real_model_smoke.result }}
         shell: bash
         run: |
           python3 - <<'PY'
@@ -406,6 +419,22 @@ jobs:
           (assets / 'SHA256SUMS').write_text('\n'.join(rows) + '\n', encoding='ascii')
           sha = os.environ['GITHUB_SHA']
           run = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          model_result = os.environ['MODEL_SMOKE_RESULT']
+          if model_result == 'success':
+              model_note = (
+                  'Separate Linux x64 and Windows x64 jobs loaded the registry-pinned official MPASCNet checkpoint '
+                  'and passed CPU inference on one second of generated test tones. They checked finite output, '
+                  'duration, expected channels, non-silence, and nonidentity. The machine-readable reports are '
+                  '`model-smoke-mpascnet-ubuntu-22.04` and `model-smoke-mpascnet-windows-2022` artifacts in the CI run. '
+                  'This is execution/integrity evidence, not a perceptual-quality or speed comparison.'
+              )
+          elif model_result == 'skipped':
+              model_note = (
+                  'The optional official-checkpoint test was not selected for this manual publication. '
+                  'No checkpoint-inference result is claimed for this CI run.'
+              )
+          else:
+              raise SystemExit('Release requires successful or intentionally skipped model validation')
           notes = f'''# Sonora Restore {tag}
 
           Native Rust desktop and command-line application for conservative music restoration.
@@ -421,9 +450,15 @@ jobs:
 
           ## Verification and scope
 
-          All three platforms passed formatting, Clippy, Rust tests, Python worker contract tests, CLI processing smoke tests, and the headless desktop smoke entry point before this release job ran. These tests do not claim a real audio-device test, successful checkpoint inference, or perceptual improvement on generated music. See `docs/evaluation.md` for the distinction.
+          All three platforms passed formatting, Clippy, Rust tests, Python worker contract tests, CLI processing smoke tests, and the headless desktop smoke entry point before this release job ran. These native and lightweight tests do not by themselves verify checkpoint inference, a real audio device, or perceptual improvement on generated music. See `docs/evaluation.md` for the distinction.
 
           Linux additionally launched the real native renderer under Xvfb and produced a PNG screenshot, available as the separate `desktop-render-linux` artifact in the CI run. This is a renderer startup check, not a listening test.
+
+          ## Official checkpoint execution
+
+          {model_note}
+
+          The model jobs run separately from the native packaging jobs. `BUILD_INFO.json` describes its own package-validation job and keeps `ml_checkpoint_inference: not_tested`; use the separate model reports above for checkpoint evidence. Weights and audio are not included in those artifacts.
 
           Verify archives against `SHA256SUMS`. Each package includes `BUILD_INFO.json`.
 
