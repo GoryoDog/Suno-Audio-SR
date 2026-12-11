@@ -1,210 +1,201 @@
-# Optional research-model workers
+# Local research-model engines (v0.2)
 
-The Rust desktop app performs decoding, analysis, comparison, conservative mixing,
-and export. These Python workers produce an **optional candidate** using the
-authors' published neural-network weights. A completed model run does not prove
-that a Suno/Udio recording sounds better. Keep the original and compare at matched
-loudness; the research conclusions and listening protocol are in
-[research-ja.md](../docs/research-ja.md) and [evaluation.md](../docs/evaluation.md).
+The Rust application decodes, diagnoses, compares, mixes and exports audio. The
+optional Python workers generate candidates using the authors’ published neural
+weights. An inference/integration pass does not establish better music quality.
+See [the research](../docs/research-ja.md), [listening protocol](../docs/evaluation.md)
+and [current validation evidence](../docs/validation-v0.2.0.md).
 
-## Available engines and validation scope
+## Engines and normal settings
 
-| ID | Intended task | Output | Weights | Actual validation in this project |
-| --- | --- | --- | --- | --- |
-| `mpascnet` | Music codec artifacts; experimental for generated music | 44.1 kHz, independent L/R | 26.0 MB | Official-checkpoint CPU inference, 1-second synthetic stereo fixture, default chunk settings |
-| `apollo` | Music codec artifacts; experimental for generated music | 44.1 kHz, independent L/R | 66.5 MB | Official-checkpoint CPU inference, 1-second synthetic stereo fixture, default chunk settings |
-| `universr` | Bandwidth extension, general-audio checkpoint | 48 kHz mono mid | 229.1 MB | Official-checkpoint CPU inference, **0.1-second fixture, one step, shortened chunks only** |
-| `audiosr` | Diffusion bandwidth extension, Basic checkpoint | 48 kHz mono mid | 6.18 GB | Published API and wheel inspected; **full checkpoint inference has not been run here** |
+| Engine | Task | Candidate output | Weights | Steps | Retained chunk / overlap / context per side |
+|---|---|---|---|---|---|
+| Apollo | Codec-artifact restoration candidate | 44.1 kHz, independent L/R | 66.5 MB | Not applicable | 3 / 0.5 / 0.5 s |
+| MPASCNet | Experimental codec-artifact comparator | 44.1 kHz, independent L/R | 26.0 MB | Not applicable | 3 / 0.5 / 0.5 s |
+| UniverSR | Bandwidth extension | 48 kHz mono Mid | 229.1 MB | 4 midpoint steps | 3 / 0.5 / 0.5 s |
+| AudioSR Basic | Diffusion bandwidth extension | 48 kHz mono Mid | 6.18 GB | 50 DDIM steps | 4.096 / 1.024 / 0.512 s |
 
-Apollo is the initial codec-restoration candidate in the GUI. MPASCNet remains
-an explicitly experimental research comparator: integration checks observed
-timing offsets that can vary between chunks. The published preprocessing and
-reconstruction formulas match, and transform-only round trips are accurate;
-successful inference does not establish temporal consistency of the model output.
-The current single whole-track alignment cannot repair varying local offsets.
-This is a limitation of the tested combination, not a universal quality ranking.
-UniverSR and AudioSR are separate bandwidth-extension experiments; they do not
-establish that in-band singing or instrument artifacts are repaired.
+Apollo remains the initial codec-restoration candidate. MPASCNet has shown timing
+offsets varying across chunks on a private music test; the application’s single
+whole-track alignment cannot repair that. Successful synthetic tests do not
+remove this limitation.
 
-The successful CPU runs are recorded in [validation/](validation/), including
-exact model hashes, software versions, duration/channel checks, and nonidentity
-checks. They use synthetic tones, not a music-quality benchmark. Cold model load,
-padding, and other processes affect elapsed time; do not interpret those numbers
-as real-time factors. The default UniverSR four-step, four-second padded CPU run
-was interrupted after more than five minutes. Its normal-duration throughput is
-not validated. Release CI adds OS-specific CPU checkpoint checks; consult its
-model-smoke artifacts separately from the original local records. End-user
-audio hardware, CUDA, Apple MPS, AMD ROCm, and DirectML have **not** been tested
-here. The supplied setup uses CPU wheels.
+SR model candidates can be passed to both FullBand and HighBand fusion. However,
+UniverSR’s low-frequency spectral replacement and AudioSR’s low-band replacement
+mean FullBand fusion does **not** turn these models into trained full-band codec
+restorers. Low-/high-band residual measurements are consistency diagnostics,
+not quality scores. Original stereo Side is preserved when a mono candidate is
+mixed, subject to the documented common output gain and optional DC processing.
 
-## Setup
+## GUI-managed installation
 
-Python 3.10 or 3.11 is the supported setup-script choice. Use an isolated
-environment. MPASCNet, Apollo, and UniverSR can share the newer environment;
-AudioSR needs a separate environment because its published package pins
-NumPy <= 1.23.5, librosa 0.9.2, and transformers 4.30.2. The actual newer-engine
-CPU smoke environment used Python 3.12.16 and PyTorch 2.8.0+cpu; see the JSON
-reports for the observed versions.
+Choose an engine, choose **Compute backend**, and press **Install / Repair**.
+The Rust RuntimeManager downloads a SHA-256-pinned official uv, installs pinned
+managed Python, obtains its absolute path, calls the setup planner, installs a
+separate engine/backend environment and prepares models. No Python installation,
+PATH edit or manual `setup_engine.py` command is needed.
 
-From the repository root, the project setup script creates the environment and
-installs the appropriate dependency set. See its options and the Japanese usage
-guide:
+The same operation is available for CI and automation:
 
 ```console
-python scripts/setup_engine.py --help
+sonora-restore --install-engine apollo --backend cpu --json
+sonora-restore --install-engine audiosr --backend rocm --json
 ```
 
-For manual CPU setup of MPASCNet/Apollo in an already activated environment:
+`--runtime-dir` and `--model-dir` choose storage roots. `--bootstrap-only` verifies
+only uv/Python discovery and planning, with `verified=false`; it is not complete
+engine installation. `--no-prepare` skips model download. Normal GUI installation
+prepares the model as well as the Python environment.
+
+CPU, NVIDIA CUDA, AMD ROCm and Apple MPS profiles are defined in
+[backend_profiles.py](backend_profiles.py). Radeon uses AMD’s fixed ROCm 7.2.1 /
+PyTorch 2.9.1 / Python 3.12 profile. OS drivers and a supported GPU are prerequisites.
+No driver installation, security setting change or device permission change is
+performed. See [Radeon details](../docs/radeon-and-setup-ja.md) for official sources
+and the limits of current hardware validation.
+
+Automatic hardware enumeration selects an installation candidate. A real runtime
+probe then distinguishes HIP from NVIDIA CUDA, executes required neural and FFT
+operations, and records GPU name/version/placement. Explicit GPU requests fail
+when unavailable; they are not silently changed to CPU. CPU remains an explicit
+choice. If GPU complex FFT is unavailable, the neural network can remain on the
+GPU with disclosed CPU STFT/ISTFT. AudioSR conditioning/postprocessing runs on CPU.
+
+Completed environment markers include the exact absolute Python and verified
+backend. Switching engine/backend discovers the matching environment. The GUI
+saves its preferences. Existing unmanaged directories are not modified; advanced
+users may instead supply their own Python and run **Check engine**.
+
+The underlying planner remains available to developers:
 
 ```console
-python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r engines/requirements-restoration.txt
+python scripts/setup_engine.py --engine audiosr --backend rocm --plan --json
 ```
 
-For UniverSR, add matching audio/vision packages and its requirements:
+`--plan` is read-only and stdlib-only. Actual setup must run with the planned
+Python minor; the GUI handles this selection automatically. PyTorch variants are
+constrained during later dependency resolution to avoid replacing HIP/CUDA wheels
+with another build. `pip check` and actual runtime verification are required.
+Transitive pip dependencies are not a fully hashed lockfile.
+
+## AudioSR compatibility distribution
+
+Managed AudioSR uses Python 3.12 and `audiosr==0.0.7+sonora.3`. The
+[builder](../scripts/build_audiosr_compat.py) verifies the official 0.0.7 wheel’s
+SHA-256, retains its MIT license, produces explicit derivative metadata and a
+new RECORD, and records source/modified file hashes in `SONORA_COMPAT.json`.
+
+The changes are inference-specific: modern declared dependencies, SoundFile WAV
+input instead of TorchAudio 2.9’s TorchCodec path, omission of an unused CLAP
+evaluation module, and lazy unused text-tokenizer construction. The model adapter
+constructs the architecture locally, omits an unused EMA container without changing
+the active `model.*` weights, builds only the conditioning VAE’s encoder/quant_conv
+(the main VAE is unchanged), and uses checkpoint mmap/assign to reduce duplicate
+weight memory. The recorded official-checkpoint encoder equivalence test has
+exactly matching posterior mean/logvar. The adapter rejects missing active state. Checkpoint tensors are unchanged.
+A full inference pass, not import success, is required by release CI.
+
+The legacy `requirements-audiosr.txt` remains an explicitly separate historical
+baseline for Python 3.10/3.11. It is not the managed v0.2 installation route.
+
+## Local model preparation and protocol
+
+`--model-dir` is the shared cache root, not an engine subdirectory:
 
 ```console
-python -m pip install torch==2.8.0 torchaudio==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r engines/requirements-universr.txt
-```
-
-For AudioSR, use **a different Python 3.10/3.11 environment**:
-
-```console
-python -m pip install torch==2.8.0 torchaudio==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r engines/requirements-audiosr.txt
-```
-
-AudioSR's primary wheel is pinned by its SHA-256 URL. Its environment and complete
-inference are still an experimental integration, not an end-to-end validation.
-The newer model sources are downloaded at explicit Git commits. Transitive pip
-dependencies are not a complete hashed lockfile.
-
-The GUI's **Python executable** must point to this environment's executable:
-`.../Scripts/python.exe` on Windows, or `.../bin/python` on Linux/macOS. Selecting
-a model does not install Python packages automatically.
-
-## Prepare once; infer from local files
-
-Commands below use Apollo as the initial candidate. `--model-dir` is always the
-shared cache **root**, not its `apollo` subdirectory.
-
-```console
-python engines/worker.py doctor --engine apollo
 python engines/worker.py prepare --engine apollo
+python engines/worker.py doctor --engine apollo --device cpu --probe-device
 python engines/worker.py infer --engine apollo --input source.wav --output candidate.wav --device cpu
 ```
 
-`prepare` explicitly downloads each source/weight artifact listed in
-`models.lock.json`, verifies its byte count and SHA-256, and preserves the upstream
-license/readme files. No weights or copied third-party model source are bundled
-in this Git repository or the Rust release. Failed or corrupted existing cache
-files cause an error; remove the named file before preparing again.
+`prepare` downloads only the manifest’s pinned source/checkpoint files and
+preserves upstream notices. Byte counts and SHA-256 values are checked. No model
+weights or copied upstream source are bundled in the Git repository or native
+archives. A bad existing cache file is reported by name; the hash check is not
+bypassed. The fast `doctor` without `--probe-device` checks presence only and does
+not establish GPU availability. The GUI requests the real probe and model hashes.
 
-`doctor` performs a fast dependency/file **presence check**. It does not import
-PyTorch, prove GPU availability, or hash multi-gigabyte weights. Its result says
-`verified: false` for that reason. `infer` verifies every cached artifact before
-loading it. Inference enables Hugging Face offline modes and blocks Python
-socket connections; it never calls a model-download command. This is an
-application behavior, not an operating-system network sandbox.
+Before inference the worker verifies local artifacts, enables Hugging Face offline
+modes, and blocks Python socket connections. It does not call a download command.
+This is application behavior, not an operating-system network sandbox. Audio is
+not uploaded. Protocol stdout uses ASCII JSON Lines with Unicode escapes; paths
+with Japanese characters and spaces are passed as separate process arguments.
 
 Cache defaults are `%LOCALAPPDATA%/sonora-restore/models` on Windows and
-`${XDG_CACHE_HOME:-~/.cache}/sonora-restore/models` elsewhere. Set
-`SONORA_MODEL_DIR` or pass `--model-dir` to use another root. Paths with spaces and
-Japanese characters are supported; no shell command is assembled by the GUI.
-Protocol stdout is ASCII JSON Lines, which safely carries Unicode via JSON
-escapes even when Windows redirects Python using CP932.
+`${XDG_CACHE_HOME:-~/.cache}/sonora-restore/models` elsewhere. `SONORA_MODEL_DIR`
+or `--model-dir` overrides this location.
 
-Output is a **new float32 WAV file**. Existing files and input/output aliases are
-rejected. A temporary file is committed through a same-directory hard link, so
-the output filesystem must support hard links, such as NTFS, APFS, or ext4.
-The worker rejects nonfinite samples, model shape changes, duration mismatches,
-and a zero/missing checkpoint; it does not fall back to a fake identity result.
+Output is a new float32 WAV. Existing output/input aliases, nonfinite samples,
+invalid shape and duration errors are rejected. A temporary file is committed
+through a same-directory hard link; use a filesystem supporting hard links such
+as NTFS, APFS or ext4. Model failures do not return an identity signal as success.
 Silent input chunks are passed through deliberately.
 
-## Parameters and signal handling
+## Signal handling and limits
 
-| Engine | Core chunk | Overlap | Context on each side | Sampling steps | Cutoff parameter |
-| --- | --- | --- | --- | --- | --- |
-| MPASCNet | 3 s | 0.5 s | 0.5 s | Unused | Unused by model |
-| Apollo | 3 s | 0.5 s | 0.5 s | Unused | Unused by model |
-| UniverSR | 3 s | 0.5 s | 0.5 s | 4, midpoint | Exactly 4,000 / 6,000 / 8,000 / 12,000 Hz |
-| AudioSR | 4.096 s | 1.024 s | 0.512 s | 50 DDIM | 2,000–16,000 Hz |
+The defaults are seed42, four CPU threads and CPU for direct worker invocation.
+UniverSR cutoffs are exactly 4/6/8/12 kHz; AudioSR accepts 2–16 kHz. SR bandwidth
+limiting affects only the candidate, never the stored original. High frequencies
+already present in the original may be replaced by a different estimate, so SR
+should be an explicit comparison rather than a sample-rate-label upgrade.
 
-`--seed 42`, `--threads 4`, and `--device cpu` are the defaults. Custom chunk,
-overlap, and context durations are available through the CLI. Overlap cannot
-exceed half the retained chunk. Longer context increases memory and computation.
-Apollo channels run sequentially because its published network already processes
-them independently. An earlier eight-second padded stereo trial was killed by
-the execution environment; the smaller defaults passed the real CPU smoke test.
+Chunks use neighboring samples for context, reflect at true file edges, discard
+model context, and use normalized overlap-add. Exact output length is retained,
+including partial final chunks. This does not make chunked inference identical
+to whole-track inference. Apollo channels run serially, matching the upstream
+independent-channel behavior. MPASCNet gain normalization and AudioSR’s peak-0.5
+normalization are compensated per chunk.
 
-Chunks use real neighboring samples as context, reflect at actual file edges,
-discard model context, and normalize overlap-add weights. This retains exactly
-the native-rate frame count, including partial final chunks, but is not identical
-to whole-track inference. MPASCNet's preprocessing matches the published
-peak-normalization/STFT behavior; its gain is restored afterwards. AudioSR's
-upstream peak-0.5 normalization is compensated per chunk. AudioSR is constructed
-locally because its convenience `build_model` ignores the supplied checkpoint
-path and downloads a model.
+AudioSR rounds its input to a multiple of5.12 s; the default retained chunk and
+context form one5.12 s block. It is not always a10.24 s minimum. UniverSR processes
+its default four-second block with its STFT-hop padding. Reports distinguish
+original fixture duration, inference block size, padding, default steps and any
+reduced experimental settings.
 
-The SR adapters downmix the candidate to `(L + R) / 2`. The Rust **HighBand** mixer
-can retain the original side signal and trusted frequencies. They do not provide
-joint stereo synthesis. They apply the selected bandwidth limitation only to the
-model's candidate input to match the model conditioning; the user's original is
-retained by the application. This can remove already-present high frequencies
-from the candidate, so do not apply SR solely because a file has a 44.1/48 kHz
-sample-rate label. UniverSR receives a native 48 kHz temporary WAV to distinguish
-actual sample rate from effective bandwidth, and it pads to the STFT hop before
-trimming to prevent duration loss.
+The worker caps decoded/resampled input at50 million interleaved samples and
+60 minutes. Neural-model memory is additional. Use short excerpts to establish
+hardware feasibility; default50-step AudioSR CPU inference is substantially more
+expensive than simple DSP. Physical GPU/VRAM capacity is verified on the user’s
+hardware, not inferred from the CPU test.
 
-The worker accepts at most 50 million interleaved samples both before loading and
-after resampling: approximately 8.7 minutes of 48 kHz stereo. Memory requirements
-also include overlap-add arrays and the neural network. Use shorter excerpts or
-split long files. The application does not infer an unsupported AMD device as
-CUDA; CPU remains available on a Windows AMD machine.
+## Tests
 
-## Tests and optional real-model checks
-
-The regular test suite downloads nothing and does not need PyTorch:
+The ordinary unit tests do not download models:
 
 ```console
 python -m pip install -r engines/requirements-ci.txt
 python -m unittest discover -s engines/tests -v
+python -m unittest discover -s scripts/tests -v
 ```
 
-It covers normalized overlap-add boundaries, stereo and partial tails, resampling
-length, resource limits, nonfinite output, refusal to overwrite, checkpoint
-corruption, offline socket behavior, CLI errors, and Unicode JSON transport.
-
-After preparing a real model, the following opt-in test synthesizes tones,
-executes the checkpoint, checks output integrity, and writes a new JSON report:
+After preparing a real engine and compiling the Rust CLI, run both fusion modes:
 
 ```console
-python engines/smoke.py --engine mpascnet --report mpascnet-smoke.json
+python scripts/test_fullband_engines.py --engine audiosr --cli target/release/sonora --report audiosr-fullband.json --seconds 2 --threads 4
 ```
 
-The restricted UniverSR CPU check recorded here used:
+This test uses nonperiodic stereo synthetic audio, not user music. It runs the
+real checkpoint with default steps/chunks, then the Rust FullBand and HighBand
+pipeline. It checks finite/nonidentity output, duration/channels, common output
+ceiling, preserved Side for mono SR, band-limited residual diagnostics, and refusal
+of unrelated/nonfinite/wrong-duration candidates. A failure produces no success
+claim. Linux sampled RSS is an observation, not a guaranteed peak-RAM measurement.
 
-```console
-python engines/smoke.py --engine universr --report universr-short-smoke.json --seconds 0.1 --steps 1 --chunk-seconds 0.256 --overlap-seconds 0 --context-seconds 0.128
-```
+Release CI runs the packaged GUI installer and this full test for all four engines
+on Windows and Linux (eight jobs). A separate manually triggered Radeon workflow
+requires an actual compatible GPU runner and records the real device. The ordinary
+CPU matrix does not prove Radeon, CUDA or MPS end-to-end performance. Historical
+v0.1 one-step UniverSR tests remain in `validation/` as historical records, not as
+the v0.2 normal-setting evidence.
 
-That command is an execution test, not a recommended music-quality preset. For
-perceptual evaluation, use real authorized tracks, the untouched original, blind
-level-matched comparisons, and the protocol in `docs/evaluation.md`.
+## Attribution
 
-## Primary implementations and licenses
-
-The MIT license of Sonora Restore applies to our own adapter/application code.
-Third-party code and weights retain their respective terms, documented in
-[model-licenses.md](../docs/model-licenses.md) and the pinned manifest.
-
-| Engine | Authors' implementation | Code license | Weight license |
-| --- | --- | --- | --- |
+| Engine | Official implementation | Code | Weights |
+|---|---|---|---|
 | MPASCNet | [xinghour/MPASCNet](https://github.com/xinghour/MPASCNet) | Apache-2.0 | CC-BY-4.0 |
 | Apollo | [JusperLee/Apollo](https://github.com/JusperLee/Apollo) | CC-BY-SA-4.0 | CC-BY-SA-4.0 |
 | UniverSR | [woongzip1/UniverSR](https://github.com/woongzip1/UniverSR) | MIT | CC-BY-4.0 |
 | AudioSR | [haoheliu/versatile_audio_super_resolution](https://github.com/haoheliu/versatile_audio_super_resolution) | MIT | Apache-2.0 |
 
-Audited versions, source/weight revisions, URLs, sizes, and hashes are recorded in
-`models.lock.json`; review date is 2026-12-11 (Japan time).
+Audited revisions, URLs, sizes and SHA-256 values are in `models.lock.json`.
+See [license details](../docs/model-licenses.md). Review date:2026-12-11 Japan time.

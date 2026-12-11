@@ -1,5 +1,7 @@
 # 実行検証の記録
 
+v0.1.0の履歴です。GUI自動導入・Radeon対応・4モデルのFull-band試験は [v0.2.0検証記録](validation-v0.2.0.md) を参照してください。
+
 記録日: **2026年12月11日（日本時間）**。対象バージョン: **0.1.0**。
 
 **最終公開まで完了**: [v0.1.0 Release](https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.1.0) を **2026年12月11日 11:03:49 JST** に公開しました。[最終 CI run 48694370552](https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48694370552) の全 8 ジョブが成功しています。検証・公開対象は commit [`6a6291f79c7ca78ec8f1b98ad5b9ec3bab871221`](https://github.com/GoryoDog/Suno-Audio-SR/commit/6a6291f79c7ca78ec8f1b98ad5b9ec3bab871221) です。

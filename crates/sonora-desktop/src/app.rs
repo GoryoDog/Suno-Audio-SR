@@ -1,8 +1,11 @@
 use crate::jobs::{self, Job, JobEvent, LoadTarget, LoadedAudio, Rendered, WorkerSettings};
 use crate::playback::{ListenSource, Player};
+use crate::runtime::{self, EnvironmentRecord, InstallRequest};
 use eframe::egui::{self, Color32, RichText, Stroke};
 use serde::{Deserialize, Serialize};
 use sonora_core::{AudioBuffer, RestoreMode, RestoreOptions};
+use std::collections::VecDeque;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Duration;
@@ -23,6 +26,12 @@ struct Preferences {
     worker: WorkerSettings,
     volume: f32,
     level_match: bool,
+    runtime_backend: String,
+    custom_environment: bool,
+    custom_worker: bool,
+    environments: Vec<EnvironmentRecord>,
+    #[serde(default)]
+    runtime_schema: u32,
 }
 
 impl Default for Preferences {
@@ -31,6 +40,11 @@ impl Default for Preferences {
             worker: WorkerSettings::default(),
             volume: 0.65,
             level_match: true,
+            runtime_backend: "auto".into(),
+            custom_environment: false,
+            custom_worker: false,
+            environments: Vec::new(),
+            runtime_schema: 1,
         }
     }
 }
@@ -50,6 +64,8 @@ pub struct StudioApp {
     seek_seconds: f64,
     demo: bool,
     engine_status: Option<(String, String)>,
+    task_log: VecDeque<String>,
+    focus_engine: bool,
 }
 
 impl StudioApp {
@@ -71,6 +87,31 @@ impl StudioApp {
         }
         preferences.volume = preferences.volume.clamp(0.0, 1.0);
         preferences.worker.seed = preferences.worker.seed.min(i32::MAX as u64);
+        if !runtime::ENGINES.contains(&preferences.worker.engine.as_str()) {
+            preferences.worker.engine = "apollo".into();
+        }
+        if !runtime::BACKENDS.contains(&preferences.runtime_backend.as_str()) {
+            preferences.runtime_backend = "auto".into();
+        }
+        // Preserve an explicitly configured v0.1 Python environment during migration.
+        if preferences.runtime_schema == 0 {
+            preferences.custom_environment = Path::new(&preferences.worker.python).is_absolute()
+                && Path::new(&preferences.worker.python).is_file();
+            preferences.runtime_schema = 1;
+        }
+        if !preferences.custom_worker {
+            // A prior release's saved bundle path must not keep loading an old
+            // worker that cannot understand this release's backend protocol.
+            preferences.worker.worker = WorkerSettings::default().worker;
+        }
+        if let Ok(root) = runtime::data_root() {
+            let saved = std::mem::replace(&mut preferences.environments, runtime::discover(&root));
+            // A saved selection (including a failed later check) takes priority
+            // over an older installation marker. Missing interpreters are discarded.
+            for record in saved.into_iter().filter(EnvironmentRecord::usable_path) {
+                runtime::remember(&mut preferences.environments, record);
+            }
+        }
         let mut app = Self {
             original: None,
             candidate: None,
@@ -86,7 +127,10 @@ impl StudioApp {
             seek_seconds: 0.0,
             demo,
             engine_status: None,
+            task_log: VecDeque::new(),
+            focus_engine: false,
         };
+        app.sync_environment();
         if demo {
             match jobs::loaded_from_buffer(
                 sonora_core::make_demo(),
@@ -104,6 +148,10 @@ impl StudioApp {
         app
     }
 
+    pub fn show_engine_setup(&mut self) {
+        self.focus_engine = true;
+    }
+
     fn poll_jobs(&mut self) {
         loop {
             let event = match self.job.as_ref().map(|job| job.receiver.try_recv()) {
@@ -118,6 +166,12 @@ impl StudioApp {
             };
             match event {
                 JobEvent::Progress(value, message) => {
+                    if self.task_log.back() != Some(&message) {
+                        self.task_log.push_back(message.clone());
+                        while self.task_log.len() > 120 {
+                            self.task_log.pop_front();
+                        }
+                    }
                     if let Some(job) = self.job.as_mut() {
                         job.progress = if value.is_finite() {
                             value.clamp(0.0, 1.0)
@@ -195,7 +249,32 @@ impl StudioApp {
                         .get("dependencies_present")
                         .and_then(|value| value.as_bool())
                         .unwrap_or(false);
-                    let summary = format!("Model files: {}. Python dependencies: {}. This checks availability, not inference quality.", if files { "present" } else { "missing" }, if dependencies { "present" } else { "missing" });
+                    let verified = result
+                        .pointer("/diagnostics/kernel_probe/passed")
+                        .or_else(|| result.get("verified"))
+                        .and_then(|value| value.as_bool())
+                        .unwrap_or(false);
+                    let summary = format!(
+                        "Model files: {}. Dependencies: {}. Device / kernels: {}.",
+                        if files { "present" } else { "missing" },
+                        if dependencies { "present" } else { "missing" },
+                        if verified { "verified" } else { "not verified" }
+                    );
+                    if !self.preferences.custom_environment {
+                        if let Some(mut record) = self.selected_environment().cloned() {
+                            record.verified = verified;
+                            record.ready = result
+                                .get("ready")
+                                .and_then(|value| value.as_bool())
+                                .unwrap_or(verified && files && dependencies);
+                            if let Some(diagnostics) = result.get("diagnostics") {
+                                record.details["diagnostics"] = diagnostics.clone();
+                            }
+                            record.details["verified"] = serde_json::json!(record.verified);
+                            record.details["ready"] = serde_json::json!(record.ready);
+                            runtime::remember(&mut self.preferences.environments, record);
+                        }
+                    }
                     self.status = format!("{engine}: {summary}");
                     self.engine_status = Some((engine, summary));
                 }
@@ -208,13 +287,104 @@ impl StudioApp {
                     self.status = format!("{engine} model files downloaded. Run Check engine to inspect the Python environment.");
                     self.engine_status = Some((engine, "Model files prepared. Python dependencies are installed separately; run Check engine.".into()));
                 }
-                JobEvent::Error(error) => self.error = Some(error),
+                JobEvent::EnvironmentInstalled(record) => {
+                    let engine = record.engine.clone();
+                    let backend = record.backend.clone();
+                    runtime::remember(&mut self.preferences.environments, *record);
+                    self.preferences.custom_environment = false;
+                    self.sync_environment();
+                    self.status = format!("{engine} installed and verified on {backend}. The Python path and device were selected automatically.");
+                    self.engine_status = Some((engine, "Environment and model ready. Generate a candidate, then render and listen.".into()));
+                }
+                JobEvent::Error(error) => {
+                    self.task_log.push_back(format!("ERROR: {error}"));
+                    self.error = Some(error);
+                }
                 JobEvent::Cancelled => {
                     self.status = "Task cancelled. The original file is unchanged.".into()
                 }
             }
             self.job = None;
             break;
+        }
+    }
+
+    fn selected_environment(&self) -> Option<&EnvironmentRecord> {
+        runtime::select_environment(
+            &self.preferences.environments,
+            &self.preferences.worker.engine,
+            &self.preferences.runtime_backend,
+        )
+    }
+
+    fn sync_environment(&mut self) {
+        self.engine_status = None;
+        for record in &mut self.preferences.environments {
+            record.invalidate_pending();
+        }
+        if self.preferences.custom_environment {
+            return;
+        }
+        if let Some(record) = self.selected_environment().cloned() {
+            self.preferences.worker.python = record.python.to_string_lossy().into_owned();
+            self.preferences.worker.device = record.inference_device().to_owned();
+            self.preferences.worker.model_dir = record.model_dir.to_string_lossy().into_owned();
+        } else {
+            // Never keep the previous engine's interpreter when switching engines.
+            self.preferences.worker.python.clear();
+            self.preferences.worker.device = self.preferences.runtime_backend.clone();
+        }
+    }
+
+    fn invalidate_environment_check(&mut self) {
+        self.engine_status = None;
+        if self.preferences.custom_environment {
+            return;
+        }
+        if let Some(mut record) = self.selected_environment().cloned() {
+            record.verified = false;
+            record.ready = false;
+            let path = if self.preferences.worker.model_dir.trim().is_empty() {
+                runtime::default_model_cache()
+            } else {
+                Some(PathBuf::from(&self.preferences.worker.model_dir))
+            };
+            if let Some(path) = path.filter(|path| path.is_absolute()) {
+                record.model_dir = path;
+                record.details["model_dir"] = serde_json::json!(record.model_dir);
+            }
+            record.details["verified"] = serde_json::json!(false);
+            record.details["ready"] = serde_json::json!(false);
+            runtime::remember(&mut self.preferences.environments, record);
+        }
+    }
+
+    fn install_environment(&mut self, context: &egui::Context) {
+        let request = (|| -> anyhow::Result<InstallRequest> {
+            Ok(InstallRequest {
+                engine: self.preferences.worker.engine.clone(),
+                backend: self.preferences.runtime_backend.clone(),
+                root: runtime::data_root()?,
+                setup_script: runtime::setup_for_worker(&self.preferences.worker.worker)?,
+                model_dir: if self.preferences.worker.model_dir.trim().is_empty() {
+                    None
+                } else {
+                    Some(PathBuf::from(&self.preferences.worker.model_dir))
+                },
+                prepare: true,
+                bootstrap_only: false,
+            })
+        })();
+        match request {
+            Ok(request) => {
+                self.preferences.custom_environment = false;
+                self.invalidate_environment_check();
+                self.sync_environment();
+                self.error = None;
+                self.task_log.clear();
+                self.job = Some(jobs::install_environment(context, request));
+            }
+            Err(error) => self.error = Some(format!("{error:#}")),
         }
     }
 
@@ -386,7 +556,7 @@ impl StudioApp {
         }
     }
 
-    fn header(&self, ui: &mut egui::Ui) {
+    fn header(&mut self, ui: &mut egui::Ui) {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.label(RichText::new("S").size(31.0).strong().color(ACCENT));
@@ -410,6 +580,9 @@ impl StudioApp {
                     pill(ui, "SYNTHETIC DEMO", AMBER);
                 }
                 pill(ui, "LOCAL AUDIO", ACCENT);
+                if ui.button("AI engine setup").clicked() {
+                    self.show_engine_setup();
+                }
             });
         });
         ui.add_space(6.0);
@@ -572,12 +745,20 @@ impl StudioApp {
     }
 
     fn model_controls(&mut self, ui: &mut egui::Ui, context: &egui::Context, busy: bool) {
+        if self.focus_engine {
+            ui.scroll_to_cursor_animation(
+                Some(egui::Align::Min),
+                egui::style::ScrollAnimation::none(),
+            );
+            self.focus_engine = false;
+        }
         card().show(ui, |ui| {
             ui.add_enabled_ui(!busy, |ui| {
                 let before_engine = self.preferences.worker.engine.clone();
+                let before_backend = self.preferences.runtime_backend.clone();
                 egui::ComboBox::from_id_salt("engine").width(ui.available_width() - 12.0)
                     .selected_text(engine_label(&self.preferences.worker.engine)).show_ui(ui, |ui| {
-                        for engine in ["apollo", "mpascnet", "universr", "audiosr"] {
+                        for engine in runtime::ENGINES {
                             ui.selectable_value(&mut self.preferences.worker.engine, engine.to_owned(), engine_label(engine));
                         }
                     });
@@ -590,27 +771,94 @@ impl StudioApp {
                 }
                 ui.label(RichText::new(if bwe { "Bandwidth-extension candidate. Use only when high frequencies are missing." } else { "Compression-restoration candidate. Transfer to generated music requires listening." }).size(11.0).color(MUTED));
                 ui.add_space(5.0);
-                ui.horizontal(|ui| {
-                    ui.label("Device");
-                    egui::ComboBox::from_id_salt("device").width(135.0).selected_text(&self.preferences.worker.device).show_ui(ui, |ui| {
-                        for device in ["cpu", "cuda", "mps"] { ui.selectable_value(&mut self.preferences.worker.device, device.to_owned(), device); }
+                ui.label(RichText::new("Compute backend").size(11.0).color(MUTED));
+                egui::ComboBox::from_id_salt("runtime-backend").width(ui.available_width() - 12.0)
+                    .selected_text(backend_label(&self.preferences.runtime_backend)).show_ui(ui, |ui| {
+                        for backend in runtime::BACKENDS {
+                            ui.selectable_value(&mut self.preferences.runtime_backend, backend.to_owned(), backend_label(backend));
+                        }
                     });
-                });
-                if cfg!(windows) {
-                    ui.label(RichText::new("CPU works without CUDA. AMD acceleration is not assumed.").size(11.0).color(MUTED));
+                if before_engine != self.preferences.worker.engine || before_backend != self.preferences.runtime_backend {
+                    self.preferences.custom_environment = false;
+                    self.sync_environment();
                 }
-                egui::CollapsingHeader::new("Engine environment").show(ui, |ui| {
+                if ui.add(wide_button("Install / Repair", ui.available_width()))
+                    .on_hover_text("Downloads a verified runtime manager, managed Python, isolated engine dependencies and the selected model. No Python installation or terminal commands are required. Downloads can use several gigabytes.")
+                    .clicked() { self.install_environment(context); }
+                ui.label(RichText::new("Python and model setup run here. A GPU backend is accepted only after its device checks pass.").size(11.0).color(MUTED));
+                if self.preferences.custom_environment {
+                    ui.label(RichText::new("Custom environment selected. Run Check engine to verify its device.").size(11.0).color(AMBER));
+                } else if let Some(record) = self.selected_environment().cloned() {
+                    ui.label(RichText::new(format!("Installed backend: {}", backend_label(&record.backend))).size(12.0).strong()
+                        .color(if record.verified { ACCENT } else { AMBER }));
+                    ui.label(RichText::new(if record.verified && record.ready {
+                        "Last check: device / kernels passed; model ready."
+                    } else { "The environment needs verification or model preparation." }).size(11.0).color(MUTED));
+                    let diagnostics = record.diagnostics();
+                    for (key, label) in [("gpu_name", "GPU"), ("gpu_arch", "Architecture"),
+                        ("torch_hip_version", "ROCm / HIP"), ("fft_device", "FFT device")] {
+                        if let Some(value) = diagnostics.get(key).or_else(|| record.details.get(key)).and_then(|v| v.as_str()) {
+                            if !value.is_empty() { ui.label(RichText::new(format!("{label}: {value}")).size(11.0).color(MUTED)); }
+                        }
+                    }
+                    if let Some(reason) = record.details.get("fallback_reason").or_else(|| record.details.get("selection_reason")).or_else(|| diagnostics.get("fallback_reason")).and_then(|v| v.as_str()) {
+                        if !reason.is_empty() { ui.label(RichText::new(format!("Auto selection: {reason}")).size(11.0).color(AMBER)); }
+                    }
+                    egui::CollapsingHeader::new("Device diagnostics").show(ui, |ui| {
+                        let detail = serde_json::to_string_pretty(diagnostics).unwrap_or_default();
+                        egui::ScrollArea::vertical().id_salt("device-details").max_height(150.0).show(ui, |ui| {
+                            ui.label(RichText::new(detail).monospace().size(10.0));
+                        });
+                    });
+                } else {
+                    ui.label(RichText::new("No matching environment found. Select Install / Repair to begin.").size(11.0).color(AMBER));
+                }
+                egui::CollapsingHeader::new("Engine environment · advanced").show(ui, |ui| {
+                    if ui.checkbox(&mut self.preferences.custom_environment, "Use a custom Python environment")
+                        .on_hover_text("Changing engine or backend restores that engine's managed environment selection.").changed() {
+                        self.sync_environment();
+                    }
                     ui.label(RichText::new("Python executable").size(11.0).color(MUTED));
-                    ui.add(egui::TextEdit::singleline(&mut self.preferences.worker.python).desired_width(f32::INFINITY));
+                    ui.add_enabled(self.preferences.custom_environment,
+                        egui::TextEdit::singleline(&mut self.preferences.worker.python).desired_width(f32::INFINITY));
+                    if self.preferences.custom_environment {
+                        if ui.small_button("Locate Python").clicked() {
+                            if let Some(path) = rfd::FileDialog::new().pick_file() { self.preferences.worker.python = path.to_string_lossy().into_owned(); }
+                        }
+                        ui.horizontal(|ui| {
+                            ui.label("Device");
+                            egui::ComboBox::from_id_salt("custom-device").width(130.0).selected_text(&self.preferences.worker.device).show_ui(ui, |ui| {
+                                for device in ["auto", "cpu", "rocm", "cuda", "mps"] { ui.selectable_value(&mut self.preferences.worker.device, device.to_owned(), device); }
+                            });
+                        });
+                    }
+                    if ui.checkbox(&mut self.preferences.custom_worker, "Use a custom worker script").changed() && !self.preferences.custom_worker {
+                        self.preferences.worker.worker = WorkerSettings::default().worker;
+                    }
                     ui.label(RichText::new("Worker script").size(11.0).color(MUTED));
-                    ui.add(egui::TextEdit::singleline(&mut self.preferences.worker.worker).desired_width(f32::INFINITY));
-                    if ui.small_button("Locate worker.py").clicked() {
+                    ui.add_enabled(self.preferences.custom_worker, egui::TextEdit::singleline(&mut self.preferences.worker.worker).desired_width(f32::INFINITY));
+                    if ui.add_enabled(self.preferences.custom_worker, egui::Button::new("Locate worker.py")).clicked() {
                         if let Some(path) = rfd::FileDialog::new().add_filter("Python", &["py"]).pick_file() { self.preferences.worker.worker = path.to_string_lossy().into_owned(); }
                     }
                     ui.label(RichText::new("Model directory (optional)").size(11.0).color(MUTED));
-                    ui.add(egui::TextEdit::singleline(&mut self.preferences.worker.model_dir).desired_width(f32::INFINITY));
+                    if ui.add(egui::TextEdit::singleline(&mut self.preferences.worker.model_dir).desired_width(f32::INFINITY)).changed() {
+                        self.invalidate_environment_check();
+                    }
                     if ui.small_button("Choose model directory").clicked() {
-                        if let Some(path) = rfd::FileDialog::new().pick_folder() { self.preferences.worker.model_dir = path.to_string_lossy().into_owned(); }
+                        if let Some(path) = rfd::FileDialog::new().pick_folder() {
+                            self.preferences.worker.model_dir = path.to_string_lossy().into_owned();
+                            self.invalidate_environment_check();
+                        }
+                    }
+                    if ui.small_button("Find installed environments").clicked() {
+                        match runtime::data_root() {
+                            Ok(root) => {
+                                for record in runtime::discover(&root) { runtime::remember(&mut self.preferences.environments, record); }
+                                self.preferences.custom_environment = false;
+                                self.sync_environment();
+                            }
+                            Err(error) => self.error = Some(format!("{error:#}")),
+                        }
                     }
                     ui.horizontal(|ui| {
                         ui.label("Seed");
@@ -626,22 +874,29 @@ impl StudioApp {
                     }
                 });
                 ui.add_space(6.0);
+                let has_python = !self.preferences.worker.python.trim().is_empty();
                 ui.horizontal(|ui| {
-                    if ui.button("Check engine").clicked() {
+                    if ui.add_enabled(has_python, egui::Button::new("Check engine")).clicked() {
+                        self.invalidate_environment_check();
                         self.error = None;
+                        self.task_log.clear();
                         self.job = Some(jobs::check_engine(context, self.preferences.worker.clone()));
                     }
-                    if ui.button("Download model").on_hover_text("Downloads the selected model's pinned source and weights. This can use several gigabytes and does not install Python packages.").clicked() {
+                    if ui.add_enabled(has_python, egui::Button::new("Download model"))
+                        .on_hover_text("Downloads pinned model files using the selected environment. Install / Repair also installs missing Python dependencies.").clicked() {
                         self.error = None;
+                        self.task_log.clear();
                         self.job = Some(jobs::prepare_model(context, self.preferences.worker.clone()));
                     }
                 });
                 if let Some((engine, summary)) = &self.engine_status {
                     if engine == &self.preferences.worker.engine { ui.label(RichText::new(summary).size(11.0).color(MUTED)); }
                 }
+                let ready = self.preferences.custom_environment || self.selected_environment().is_some_and(|record| record.verified && record.ready);
                 ui.add_space(5.0);
-                if ui.add_enabled(self.original.is_some(), wide_button("Generate AI candidate", ui.available_width())).clicked() { self.start_inference(context); }
-                ui.label(RichText::new("Needs a prepared local Python environment and model. Inference does not upload your track.").size(11.0).color(MUTED));
+                if ui.add_enabled(self.original.is_some() && has_python && ready,
+                    wide_button("Generate AI candidate", ui.available_width())).clicked() { self.start_inference(context); }
+                ui.label(RichText::new("Inference stays on your computer. An imported candidate needs no Python environment.").size(11.0).color(MUTED));
             });
         });
     }
@@ -997,6 +1252,7 @@ impl StudioApp {
             .show(context, |ui| {
                 if let Some(job) = &self.job {
                     ui.horizontal(|ui| {
+                        let cancelling = job.cancel.load(Ordering::Relaxed);
                         ui.spinner();
                         ui.add(
                             egui::ProgressBar::new(job.progress)
@@ -1004,10 +1260,21 @@ impl StudioApp {
                                 .show_percentage(),
                         );
                         ui.add(
-                            egui::Label::new(RichText::new(&job.message).size(12.0).color(MUTED))
-                                .truncate(),
+                            egui::Label::new(
+                                RichText::new(if cancelling {
+                                    "Cancelling… waiting for the active operation to stop."
+                                } else {
+                                    &job.message
+                                })
+                                .size(12.0)
+                                .color(MUTED),
+                            )
+                            .truncate(),
                         );
-                        if ui.small_button("Cancel").clicked() {
+                        if ui
+                            .add_enabled(!cancelling, egui::Button::new("Cancel").small())
+                            .clicked()
+                        {
                             job.cancel.store(true, Ordering::Relaxed);
                         }
                     });
@@ -1016,6 +1283,26 @@ impl StudioApp {
                         egui::Label::new(RichText::new(&self.status).size(12.0).color(MUTED))
                             .truncate(),
                     );
+                }
+                if !self.task_log.is_empty() {
+                    egui::CollapsingHeader::new("Task log").show(ui, |ui| {
+                        if ui.small_button("Copy log").clicked() {
+                            ui.ctx().copy_text(
+                                self.task_log.iter().cloned().collect::<Vec<_>>().join("\n"),
+                            );
+                        }
+                        egui::ScrollArea::vertical()
+                            .id_salt("task-log")
+                            .max_height(120.0)
+                            .stick_to_bottom(true)
+                            .show(ui, |ui| {
+                                for line in &self.task_log {
+                                    ui.label(
+                                        RichText::new(line).monospace().size(10.0).color(MUTED),
+                                    );
+                                }
+                            });
+                    });
                 }
             });
         if self.error.is_some() {
@@ -1211,15 +1498,121 @@ fn engine_label(engine: &str) -> &str {
     }
 }
 
+fn backend_label(backend: &str) -> &str {
+    match backend {
+        "auto" => "Auto · detect available device",
+        "cpu" => "CPU",
+        "rocm" => "AMD Radeon · ROCm",
+        "cuda" => "NVIDIA · CUDA",
+        "mps" => "Apple · MPS",
+        other => other,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[derive(Default)]
+    struct MemoryStorage(std::collections::HashMap<String, String>);
+
+    impl eframe::Storage for MemoryStorage {
+        fn get_string(&self, key: &str) -> Option<String> {
+            self.0.get(key).cloned()
+        }
+        fn set_string(&mut self, key: &str, value: String) {
+            self.0.insert(key.to_owned(), value);
+        }
+        fn flush(&mut self) {}
+    }
+
+    #[test]
+    fn saved_environment_restores_paths_and_cannot_leak_to_another_engine() {
+        let temporary = tempfile::tempdir().unwrap();
+        let python = temporary.path().join("python");
+        std::fs::write(&python, b"fixture; never executed").unwrap();
+        let record = EnvironmentRecord::from_result(serde_json::json!({
+            "engine":"apollo", "requested_backend":"rocm", "backend":"rocm", "device":"cuda",
+            "python":python, "environment":temporary.path(), "model_dir":temporary.path().join("models"),
+            "verified":true, "ready":true,
+            "diagnostics":{"gpu_name":"AMD Radeon fixture", "optional":null, "kernel_probe":{"passed":true}}
+        })).unwrap();
+        let mut preferences = Preferences {
+            runtime_backend: "rocm".into(),
+            ..Default::default()
+        };
+        runtime::remember(&mut preferences.environments, record);
+        let mut storage = MemoryStorage::default();
+        eframe::set_value(&mut storage, "sonora.preferences.v1", &preferences);
+        let _: Preferences = eframe::get_value(&storage, "sonora.preferences.v1")
+            .expect("Environment diagnostics must survive native preference serialization");
+        let context = egui::Context::default();
+        let mut app = StudioApp::from_context(&context, Some(&storage), false);
+        assert_eq!(app.preferences.worker.python, python.to_string_lossy());
+        assert_eq!(app.preferences.worker.device, "rocm");
+        assert!(app.selected_environment().unwrap().verified);
+        assert!(app.selected_environment().unwrap().ready);
+        app.invalidate_environment_check();
+        assert!(!app.selected_environment().unwrap().verified);
+        assert!(!app.selected_environment().unwrap().ready);
+
+        for cancel in [false, true] {
+            app = StudioApp::from_context(&context, Some(&storage), false);
+            app.preferences.custom_environment = true;
+            app.preferences.worker.worker = temporary
+                .path()
+                .join("missing-package/engines/worker.py")
+                .to_string_lossy()
+                .into_owned();
+            // The real manager rejects this missing setup script before any
+            // runtime download or write. Both outcomes must retain invalidation.
+            app.install_environment(&context);
+            assert!(!app.preferences.custom_environment);
+            assert!(!app.selected_environment().unwrap().verified);
+            assert!(!app.selected_environment().unwrap().ready);
+            if cancel {
+                app.job
+                    .as_ref()
+                    .unwrap()
+                    .cancel
+                    .store(true, Ordering::Relaxed);
+            }
+            let deadline = std::time::Instant::now() + Duration::from_secs(2);
+            while app.job.is_some() && std::time::Instant::now() < deadline {
+                app.poll_jobs();
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            assert!(app.job.is_none());
+            assert!(app.error.is_some() || app.status.contains("cancelled"));
+            assert!(!app.selected_environment().unwrap().verified);
+            assert!(!app.selected_environment().unwrap().ready);
+        }
+
+        std::fs::write(
+            temporary.path().join(".sonora-environment.pending.json"),
+            b"{\"schema_version\":1}",
+        )
+        .unwrap();
+        // The stored preferences still contain the previous success. Loading
+        // them must not override a pending repair's unverified state.
+        app = StudioApp::from_context(&context, Some(&storage), false);
+        assert_eq!(app.preferences.worker.python, python.to_string_lossy());
+        assert!(!app.selected_environment().unwrap().verified);
+        assert!(!app.selected_environment().unwrap().ready);
+        app.preferences.worker.engine = "audiosr".into();
+        app.sync_environment();
+        assert!(
+            app.preferences.worker.python.is_empty(),
+            "Switching engine must not retain another model's Python"
+        );
+    }
 
     #[test]
     fn native_layout_builds_at_supported_window_sizes() {
         let context = egui::Context::default();
         let mut app = StudioApp::from_context(&context, None, true);
         assert!(app.original.is_some());
+        app.show_engine_setup();
         for [width, height] in [[1220.0_f32, 840.0_f32], [900.0_f32, 660.0_f32]] {
             let output = context.run(
                 egui::RawInput {

@@ -1,6 +1,8 @@
 # Separate Python 3.10/3.11 environment; upstream AudioSR requires NumPy <= 1.23.5.
 # Install torch==2.8.0, torchaudio==2.8.0, torchvision==0.23.0 first.
 # Legacy dependency constraints are separate from the newer restoration engines.
+# librosa 0.9.2 imports pkg_resources, removed by setuptools 81+.
+setuptools==80.9.0
 numpy==1.23.5
 scipy==1.13.1
 soundfile==0.13.1

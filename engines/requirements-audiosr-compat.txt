@@ -1,0 +1,5 @@
+# The audited 0.0.7+sonora.3 wheel is built by scripts/build_audiosr_compat.py.
+# Its metadata pins all inference dependencies and retains the upstream license.
+# Install the selected backend's torch family first; setup_engine.py constrains
+# those exact installed versions so dependency resolution cannot replace HIP.
+-r requirements-ci.txt

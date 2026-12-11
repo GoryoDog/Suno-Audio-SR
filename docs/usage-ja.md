@@ -4,7 +4,7 @@
 
 GitHub ReleasesのOS別アーカイブを展開します。Windowsは `sonora-restore.exe`、Linux/macOSは `sonora-restore` がGUIです。`sonora` はCLIです。`engines`、`scripts`、`docs` は実行ファイルと同じ場所に置いてください。
 
-アプリ単体で、読み込み、診断、外部候補との合成、試聴、WAV書き出しができます。AI推論を使うときだけ、以下のPython環境を準備します。初期版は署名済みインストーラーではなくポータブルアーカイブです。
+アプリ単体で、読み込み、診断、外部候補との合成、試聴、WAV書き出しができます。AI推論を使うときは、以下のGUI操作で必要な環境を自動導入します。配布形式はポータブルアーカイブです。
 
 ## 2. まず原音を確認する
 
@@ -14,50 +14,38 @@ GitHub ReleasesのOS別アーカイブを展開します。Windowsは `sonora-re
 
 初期版のメモリー上限は、入出力とも合計5,000万サンプルです（48 kHzステレオで約8分40秒、44.1 kHzステレオで約9分27秒）。加えて60分の時間上限があります。上限を超える長尺音源や高サンプルレート音源は先に区間を分けてください。高域モードで48 kHzへ変換した後のサイズにも上限が適用されます。
 
-## 3. AI環境を準備する
+## 3. GUIからAI環境を準備する
 
-### Windows / CPU（AMD Radeon利用時の開始点もこちら）
+1. **Engine** で Apollo / MPASCNet / UniverSR / AudioSR を選びます。
+2. **Compute backend** を選びます。Radeonは **AMD Radeon · ROCm**、CPUのみなら **CPU**、自動選択は **Auto · detect available device** です。
+3. **Install / Repair** を押します。Pythonの取得、独立環境の作成、依存ライブラリの導入、モデルの取得、実際の演算検査まで進みます。進捗とエラーを画面で確認できます。
+4. 完了すると使用するPythonの絶対パスとデバイスが自動で設定されます。**Generate AI candidate** が有効になってから候補を生成します。
 
-Python3.11を用意し、展開フォルダーでPowerShellを開きます。
+事前のPythonインストール、PATH編集、PowerShellでの `setup_engine.py` 実行は不要です。エンジンとbackendを切り替えると対応する環境を探索し、設定を保存します。見つかった環境でも、実行前の検査を通るまでは使用可能としません。
+
+**Auto** はハードウェアの検出結果から導入候補を選びます。AMD GPUを検出しただけでは利用可能と判定せず、HIP版PyTorchと実GPU上の演算を確認します。ROCmを明示したのに動かない場合は原因を表示して停止します。CPUを使う場合は自分でCPUを選び、**Install / Repair** を押してください。
+
+### Radeonの前提
+
+Windows版は **Windows 11 / x64 / AMDが対応を示すRadeon / 互換ドライバー** が必要です。v0.2の固定構成はROCm 7.2.1・PyTorch 2.9.1・Python 3.12です。AMDの同版手順が示すドライバーは26.2.2で、対応GPU表にはRX 9070、9070 XT、9060 XT、7900 XTXなどが含まれます。すべてのRadeonで動くという意味ではありません。ドライバーの導入・更新はOS側で行い、アプリはPython側のROCmランタイムと推論環境を用意します。[公式対応表](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/compatibility/compatibilityrad/windows/windows_compatibility.html)、[導入仕様と制限](radeon-and-setup-ja.md)を確認してください。
+
+複素STFT/ISTFTがGPUで使えない場合はFFTだけCPUへ分離します。画面にはニューラル推論のデバイスとFFTのデバイスを別々に表示します。AudioSRの前後処理はCPUです。GPUを検出したという表示だけでなく、**検証済みbackend、GPU名、FFT device** を確認できます。
+
+### 初回の容量・時間
+
+初回はインターネット接続が必要です。重みに加えPythonとPyTorch等の容量が必要で、RadeonのSDKも大容量です。AudioSR Basicは重みだけで約6.18GBあり、CPUでは時間とRAMを要します。まず短い抜粋で候補を比較してください。モデルの準備後、推論中はネットワークを使いません。
+
+### 既存環境と詳細設定
+
+**Engine environment · advanced** には、既に管理しているPython環境を指定する機能もあります。通常は変更不要です。v0.1から検出した環境も **Check engine** で確認してから使います。AudioSRはPython 3.12と専用の互換パッケージに移行したため、v0.2の **Install / Repair** で新しい専用環境を作ってください。
+
+開発者向けには同じRust導入処理をヘッドレスでも実行できます。
 
 ```powershell
-py -3.11 scripts/setup_engine.py --engine apollo --prepare
+.\sonora-restore.exe --install-engine audiosr --backend rocm --json
 ```
 
-標準ではユーザー用アプリデータ内に独立した環境を作ります。終わりに表示される `python.exe` のフルパスを、GUIの **Engine environment → Python executable** に設定します。**Device** は `cpu`。**Worker script** は配布フォルダーの `engines/worker.py` です。
-
-ApolloとMPASCNetは同じrestoration環境を使います。MPASCNetを研究用に比較する場合は次を実行するか、GUIでMPASCNetを選び **Download model** を押します。MPASCNetでは区間ごとに時間ずれが変わる場合があり、現在の全曲共通の位置合わせでは補正しきれません。初期候補はApolloです。
-
-```powershell
-py -3.11 scripts/setup_engine.py --engine mpascnet --prepare
-```
-
-UniverSRとAudioSRは依存関係が異なるため別環境です。
-
-```powershell
-py -3.11 scripts/setup_engine.py --engine universr --prepare
-py -3.11 scripts/setup_engine.py --engine audiosr --prepare
-```
-
-モデルを切り替えたら、それに対応するPython実行ファイルも選択してください。AudioSRは古いNumPy/Librosa条件があり、他エンジンの環境へ混ぜません。重みは大容量です。AudioSR Basicは約6.18GBで、初回ダウンロードとCPU推論に時間・メモリーが必要です。不要ならApolloだけから始められます。
-
-### Linux / macOS
-
-同じスクリプトをPython3.11で実行します。
-
-```sh
-python3.11 scripts/setup_engine.py --engine apollo --prepare
-```
-
-CPU環境を作る補助スクリプトです。CUDA/MPS用の依存構成は、該当機器で別途準備・検証してください。CUDAはNVIDIA向けです。GUIの候補にデバイス名があることを、すべてのモデル・GPUでの高速化保証と解釈しないでください。DirectML、ONNX、AMD/ROCmへの移植は初期版では実装していません。
-
-### 実行前に計画だけ確認
-
-```sh
-python scripts/setup_engine.py --engine apollo --plan
-```
-
-`--plan` は変更しません。通常実行も、既存環境を削除しません。モデルは `--prepare` を付けるか、GUIのダウンロードボタンを押した場合だけ取得します。ソース・重みは固定revisionとSHA-256で照合されます。
+`--bootstrap-only` はPython取得と導入計画までの検証専用です。モデルやGPU推論の準備完了にはなりません。`--no-prepare` を使った場合もモデル取得は別途必要です。通常のGUIのInstall / Repairはモデル取得まで行います。
 
 ## 4. 候補を作る
 
@@ -68,9 +56,9 @@ python scripts/setup_engine.py --engine apollo --plan
 | DCや出力ヘッドルームだけ | AI不要 | Signal cleanup |
 | 変更する理由がない | AI不要 | Bypass |
 
-**Check engine** は準備状態の確認です。モデルで実際に推論できたことを意味しません。**Download model** で準備後、**Generate AI candidate** で候補を作ります。画面を操作するスレッドと推論処理は分離されています。**Cancel** で現在のジョブを中止できます。
+**Install / Repair** が完了したら **Generate AI candidate** で候補を作ります。詳細欄の **Check engine** は依存・モデル・実演算の検査です。曲全体の推論成功や音質改善を意味しません。**Download model** は既存環境向けのモデル取得だけを行います。画面を操作するスレッドと推論処理は分離されています。**Cancel** で現在のジョブを中止できます。
 
-UniverSRの帯域設定は4/6/8/12 kHzです。たとえば内容の上限が8 kHzなら対応する8 kHz設定を使います。AudioSRの対象は2–16 kHzです。高域が十分ある音源を意図的に低域通過させてから生成する場合は、元の高域を捨てる意味があるかを必ず比較してください。
+UniverSRの帯域設定は4/6/8/12 kHzです。たとえば内容の上限が8 kHzなら対応する8 kHz設定を使います。AudioSRの対象は2–16 kHzです。SRモデルにもFull-band合成を適用できますが、元のSR実装自体が低域を置き戻すため、Full-bandという選択だけで低中域の圧縮劣化を修復できるわけではありません。高域が十分ある音源を意図的に低域通過させてから生成する場合は、元の高域を捨てる意味があるかを必ず比較してください。
 
 外部ツールで同じ曲を復元したWAVも **Import candidate** で候補として読み込めます。Bypassから読み込むと **High-band fusion** に切り替わるため、Apolloの全帯域候補では **Full-band fusion · experimental** を明示的に選択してください。長さが大きく異なる曲、編集で構成やテンポを変えた曲、別のマスタリングで時間軸が伸縮した曲の自動位置合わせは対象外です。
 
@@ -108,9 +96,11 @@ JSONには設定、入出力の診断、共通時間差、ゲイン、PCMハッ�
 
 | 表示・状況 | 対応 |
 |---|---|
-| Model not prepared | 同じキャッシュを指定し、Download modelで取得する |
+| Model not prepared | 選択エンジンでInstall / Repairを実行する |
 | hash mismatch | エラーに示された破損キャッシュを退避し、Download modelで再取得する。チェックサム検査は無効にしない |
-| Python import error | 選択エンジンに対応する環境とPythonパスを確認。AudioSRは専用環境 |
+| Python import error | 選択エンジンでInstall / Repairを再実行。手動環境を使う場合だけ詳細欄のPythonを確認 |
+| ROCm / GPU probe failed | GPU名、ドライバー、対応表、画面の失敗した演算を確認。CPUを使う場合はCompute backendをCPUへ明示変更 |
+| ダウンロード失敗・中止 | ネットワークと空き容量を確認してInstall / Repairを再実行 |
 | 候補の長さ/相関エラー | 同じ音源か、外部モデルが余分な末尾を付けたかを確認。テンポ変更は対象外 |
 | メモリー不足、非常に遅い | CPUの短い抜粋でApolloを試す。全曲の同時多重実行を避ける |
 | Audio output unavailable | OSの出力デバイスを確認。解析・書き出しは再生デバイスなしでも利用可能 |

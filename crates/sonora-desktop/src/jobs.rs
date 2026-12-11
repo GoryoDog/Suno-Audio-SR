@@ -1,15 +1,17 @@
-use anyhow::{bail, ensure, Context, Result};
+use crate::process::{self, ManagedChild};
+use crate::runtime::{self, EnvironmentRecord, InstallRequest};
+use anyhow::{ensure, Context, Result};
 use eframe::egui;
 use serde::{Deserialize, Serialize};
 use sonora_core::{Analysis, AudioBuffer, ProcessReport, ProcessResult, RestoreOptions};
-use std::collections::VecDeque;
 use std::fs::OpenOptions;
-use std::io::{BufRead, BufReader, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
+#[cfg(test)]
 use std::time::Duration;
 
 #[derive(Clone)]
@@ -45,6 +47,7 @@ pub enum JobEvent {
     Inferred(LoadedAudio),
     EngineChecked(serde_json::Value),
     ModelPrepared(serde_json::Value),
+    EnvironmentInstalled(Box<EnvironmentRecord>),
     Error(String),
     Cancelled,
 }
@@ -54,7 +57,7 @@ pub struct Job {
     pub receiver: mpsc::Receiver<JobEvent>,
     pub progress: f32,
     pub message: String,
-    subprocess: Arc<Mutex<Option<Child>>>,
+    subprocess: Arc<Mutex<Option<ManagedChild>>>,
 }
 
 impl Drop for Job {
@@ -64,7 +67,7 @@ impl Drop for Job {
         // background thread may not get another turn before the app exits.
         if let Ok(mut slot) = self.subprocess.lock() {
             if let Some(child) = slot.as_mut() {
-                let _ = child.kill();
+                child.terminate();
             }
         }
     }
@@ -231,7 +234,7 @@ fn spawn_job(
     operation: impl FnOnce(
             Arc<AtomicBool>,
             &mpsc::Sender<JobEvent>,
-            Arc<Mutex<Option<Child>>>,
+            Arc<Mutex<Option<ManagedChild>>>,
         ) -> Result<JobEvent>
         + Send
         + 'static,
@@ -248,7 +251,7 @@ fn spawn_job(
         }));
         if let Ok(mut slot) = worker_subprocess.lock() {
             if let Some(mut child) = slot.take() {
-                let _ = child.kill();
+                child.terminate();
                 let _ = child.wait();
             }
         }
@@ -453,6 +456,7 @@ pub fn check_engine(context: &egui::Context, settings: WorkerSettings) -> Job {
         "Checking local model files and Python dependencies…",
         move |cancel, sender, subprocess| {
             let mut command = worker_command(&settings, "doctor")?;
+            command.args(["--device", &settings.device, "--probe-device"]);
             Ok(JobEvent::EngineChecked(run_worker(
                 &mut command,
                 &cancel,
@@ -479,141 +483,35 @@ pub fn prepare_model(context: &egui::Context, settings: WorkerSettings) -> Job {
     )
 }
 
+pub fn install_environment(context: &egui::Context, request: InstallRequest) -> Job {
+    spawn_job(
+        context,
+        "Preparing managed Python and the selected engine…",
+        move |cancel, sender, subprocess| {
+            let result = runtime::install(&request, &cancel, &subprocess, |event| {
+                let value = event.get("value").and_then(|v| v.as_f64()).unwrap_or(0.0) as f32;
+                let message = event
+                    .get("message")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("Installing…");
+                let _ = sender.send(JobEvent::Progress(value, message.to_owned()));
+            })?;
+            Ok(JobEvent::EnvironmentInstalled(Box::new(
+                EnvironmentRecord::from_result(result)?,
+            )))
+        },
+    )
+}
+
 fn run_worker(
     command: &mut Command,
     cancel: &AtomicBool,
     sender: &mpsc::Sender<JobEvent>,
-    subprocess: &Mutex<Option<Child>>,
+    subprocess: &Mutex<Option<ManagedChild>>,
 ) -> Result<serde_json::Value> {
-    let mut child = command
-        .spawn()
-        .context("Could not start the configured Python executable")?;
-    let stdout = child
-        .stdout
-        .take()
-        .context("Worker stdout is unavailable")?;
-    let stderr = child
-        .stderr
-        .take()
-        .context("Worker stderr is unavailable")?;
-    {
-        let mut slot = subprocess
-            .lock()
-            .map_err(|_| anyhow::anyhow!("Worker process lock failed"))?;
-        if cancel.load(Ordering::Relaxed) {
-            let _ = child.kill();
-            let _ = child.wait();
-            bail!("Cancelled");
-        }
-        *slot = Some(child);
-    }
-    let (stream_sender, stream_receiver) = mpsc::channel::<(bool, String)>();
-    let error_sender = stream_sender.clone();
-    let output_thread = thread::spawn(move || {
-        for line in BufReader::new(stdout)
-            .lines()
-            .map_while(std::result::Result::ok)
-        {
-            if stream_sender.send((false, line)).is_err() {
-                break;
-            }
-        }
-    });
-    let error_thread = thread::spawn(move || {
-        for line in BufReader::new(stderr)
-            .lines()
-            .map_while(std::result::Result::ok)
-        {
-            if error_sender.send((true, line)).is_err() {
-                break;
-            }
-        }
-    });
-    let mut tail = VecDeque::<String>::new();
-    let mut announced_result: Option<serde_json::Value> = None;
-    let mut protocol_error: Option<String> = None;
-    let mut receive_line = |is_stderr: bool, line: String| {
-        if !is_stderr {
-            if let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) {
-                match value.get("event").and_then(|value| value.as_str()) {
-                    Some("progress") => {
-                        let progress = value
-                            .get("value")
-                            .and_then(|value| value.as_f64())
-                            .unwrap_or(0.0)
-                            .clamp(0.0, 1.0) as f32;
-                        let message = value
-                            .get("message")
-                            .and_then(|value| value.as_str())
-                            .unwrap_or("Running inference…");
-                        let _ = sender.send(JobEvent::Progress(
-                            progress,
-                            message.chars().take(250).collect(),
-                        ));
-                        return;
-                    }
-                    Some("result") => {
-                        announced_result = Some(value);
-                        return;
-                    }
-                    Some("error") => {
-                        protocol_error = Some(
-                            value
-                                .get("message")
-                                .and_then(|value| value.as_str())
-                                .unwrap_or("Worker returned an error")
-                                .to_owned(),
-                        );
-                    }
-                    _ => {}
-                }
-            }
-        }
-        tail.push_back(line.chars().take(1500).collect());
-        while tail.len() > 24 {
-            tail.pop_front();
-        }
-    };
-    let status = loop {
-        if cancel.load(Ordering::Relaxed) {
-            if let Ok(mut slot) = subprocess.lock() {
-                if let Some(child) = slot.as_mut() {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                }
-            }
-            let _ = output_thread.join();
-            let _ = error_thread.join();
-            bail!("Cancelled");
-        }
-        if let Ok((is_stderr, line)) = stream_receiver.recv_timeout(Duration::from_millis(50)) {
-            receive_line(is_stderr, line);
-        }
-        let status = subprocess
-            .lock()
-            .map_err(|_| anyhow::anyhow!("Worker process lock failed"))?
-            .as_mut()
-            .context("Worker process disappeared")?
-            .try_wait()?;
-        if let Some(status) = status {
-            break status;
-        }
-    };
-    let _ = output_thread.join();
-    let _ = error_thread.join();
-    for (is_stderr, line) in stream_receiver.try_iter() {
-        receive_line(is_stderr, line);
-    }
-    if !status.success() || protocol_error.is_some() {
-        bail!(
-            "AI worker failed ({}). {}\n{}",
-            status,
-            protocol_error.unwrap_or_default(),
-            tail.into_iter().collect::<Vec<_>>().join("\n")
-        );
-    }
-    announced_result
-        .context("Worker exited without a structured completion event. Check the worker version.")
+    process::run_json(command, cancel, subprocess, |progress, message| {
+        let _ = sender.send(JobEvent::Progress(progress, message));
+    })
 }
 
 #[cfg(test)]
@@ -702,7 +600,8 @@ print(json.dumps({'event': 'result', 'engine': 'mpascnet', 'message': '音楽の
 
     #[test]
     fn dropping_a_job_terminates_its_owned_subprocess() {
-        let child = Command::new(std::env::current_exe().unwrap())
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command
             .args([
                 "--exact",
                 "jobs::tests::worker_child_wait_fixture",
@@ -710,9 +609,8 @@ print(json.dumps({'event': 'result', 'engine': 'mpascnet', 'message': '音楽の
             ])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .unwrap();
+            .stderr(Stdio::null());
+        let child = ManagedChild::spawn(&mut command).unwrap();
         let subprocess = Arc::new(Mutex::new(Some(child)));
         let (_sender, receiver) = mpsc::channel();
         let cancel = Arc::new(AtomicBool::new(false));

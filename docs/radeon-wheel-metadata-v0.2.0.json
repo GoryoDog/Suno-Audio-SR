@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "review_date_jst": "2026-12-11",
+  "method": "Read official wheel ZIP central directories and METADATA using HTTP byte ranges. This is dependency/source verification, not installing or executing ROCm on physical GPU hardware.",
+  "profile": "ROCm 7.2.1 audited compatibility profile; not a claim of latest release",
+  "wheels": [
+    {
+      "name": "windows-torch",
+      "url": "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torch-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl",
+      "bytes": 821065907,
+      "metadata": [
+        "Name: torch",
+        "Version: 2.9.1+rocm7.2.1",
+        "Requires-Python: >=3.10",
+        "Requires-Dist: filelock",
+        "Requires-Dist: typing-extensions>=4.10.0",
+        "Requires-Dist: setuptools; python_version >= \"3.12\"",
+        "Requires-Dist: sympy>=1.13.3",
+        "Requires-Dist: networkx>=2.5.1",
+        "Requires-Dist: jinja2",
+        "Requires-Dist: fsspec>=0.8.5",
+        "Requires-Dist: rocm[libraries]==7.2.1",
+        "Requires-Dist: optree>=0.13.0; extra == \"optree\"",
+        "Requires-Dist: opt-einsum>=3.3; extra == \"opt-einsum\"",
+        "Requires-Dist: pyyaml; extra == \"pyyaml\""
+      ]
+    },
+    {
+      "name": "windows-audio",
+      "url": "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torchaudio-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl",
+      "bytes": 514708,
+      "metadata": [
+        "Name: torchaudio",
+        "Version: 2.9.1+rocm7.2.1",
+        "Requires-Dist: torch"
+      ]
+    },
+    {
+      "name": "windows-vision",
+      "url": "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torchvision-0.24.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl",
+      "bytes": 1863312,
+      "metadata": [
+        "Name: torchvision",
+        "Version: 0.24.1+rocm7.2.1",
+        "Requires-Python: >=3.10",
+        "Requires-Dist: numpy",
+        "Requires-Dist: torch",
+        "Requires-Dist: pillow!=8.3.*,>=5.3.0",
+        "Requires-Dist: gdown>=4.7.3; extra == \"gdown\"",
+        "Requires-Dist: scipy; extra == \"scipy\""
+      ]
+    },
+    {
+      "name": "windows-sdk",
+      "url": "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_core-7.2.1-py3-none-win_amd64.whl",
+      "bytes": 644793492,
+      "metadata": [
+        "Name: rocm-sdk-core",
+        "Version: 7.2.1"
+      ]
+    },
+    {
+      "name": "linux-torch",
+      "url": "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.2.1/torch-2.9.1%2Brocm7.2.1.lw.gitff65f5bc-cp312-cp312-linux_x86_64.whl",
+      "bytes": 1650644034,
+      "metadata": [
+        "Name: torch",
+        "Version: 2.9.1+rocm7.2.1.lw.gitff65f5bc",
+        "Requires-Python: >=3.10",
+        "Requires-Dist: filelock",
+        "Requires-Dist: typing-extensions>=4.10.0",
+        "Requires-Dist: setuptools; python_version >= \"3.12\"",
+        "Requires-Dist: sympy>=1.13.3",
+        "Requires-Dist: networkx>=2.5.1",
+        "Requires-Dist: jinja2",
+        "Requires-Dist: fsspec>=0.8.5",
+        "Requires-Dist: triton==3.5.1+rocm7.2.1.gita272dfa8; platform_system == \"Linux\" and platform_machine == \"x86_64\"",
+        "Requires-Dist: optree>=0.13.0; extra == \"optree\"",
+        "Requires-Dist: opt-einsum>=3.3; extra == \"opt-einsum\"",
+        "Requires-Dist: pyyaml; extra == \"pyyaml\""
+      ]
+    },
+    {
+      "name": "linux-audio",
+      "url": "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.2.1/torchaudio-2.9.0%2Brocm7.2.1.gite3c6ee2b-cp312-cp312-linux_x86_64.whl",
+      "bytes": 488612,
+      "metadata": [
+        "Name: torchaudio",
+        "Version: 2.9.0+rocm7.2.1.gite3c6ee2b",
+        "Requires-Dist: torch"
+      ]
+    },
+    {
+      "name": "linux-vision",
+      "url": "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.2.1/torchvision-0.24.0%2Brocm7.2.1.gitb919bd0c-cp312-cp312-linux_x86_64.whl",
+      "bytes": 2946390,
+      "metadata": [
+        "Name: torchvision",
+        "Version: 0.24.0+rocm7.2.1.gitb919bd0c",
+        "Requires-Python: >=3.9",
+        "Requires-Dist: numpy",
+        "Requires-Dist: torch",
+        "Requires-Dist: pillow!=8.3.*,>=5.3.0",
+        "Requires-Dist: gdown>=4.7.3; extra == \"gdown\"",
+        "Requires-Dist: scipy; extra == \"scipy\""
+      ]
+    },
+    {
+      "name": "linux-triton",
+      "url": "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.2.1/triton-3.5.1%2Brocm7.2.1.gita272dfa8-cp312-cp312-linux_x86_64.whl",
+      "bytes": 287563448,
+      "metadata": [
+        "Name: triton",
+        "Version: 3.5.1+rocm7.2.1.gita272dfa8",
+        "Requires-Python: >=3.10,<3.15",
+        "Requires-Dist: importlib-metadata; python_version < \"3.10\"",
+        "Requires-Dist: cmake<4.0,>=3.20; extra == \"build\"",
+        "Requires-Dist: lit; extra == \"build\"",
+        "Requires-Dist: autopep8; extra == \"tests\"",
+        "Requires-Dist: isort; extra == \"tests\"",
+        "Requires-Dist: numpy; extra == \"tests\"",
+        "Requires-Dist: pytest; extra == \"tests\"",
+        "Requires-Dist: pytest-forked; extra == \"tests\"",
+        "Requires-Dist: pytest-xdist; extra == \"tests\"",
+        "Requires-Dist: scipy>=1.7.1; extra == \"tests\"",
+        "Requires-Dist: llnl-hatchet; extra == \"tests\"",
+        "Requires-Dist: matplotlib; extra == \"tutorials\"",
+        "Requires-Dist: pandas; extra == \"tutorials\"",
+        "Requires-Dist: tabulate; extra == \"tutorials\""
+      ]
+    }
+  ],
+  "physical_radeon_execution": false
+}

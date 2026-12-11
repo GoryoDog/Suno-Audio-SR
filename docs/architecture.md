@@ -40,13 +40,23 @@ flowchart TD
 
 ## Model lifecycle
 
-The desktop launches a configured Python executable through structured process arguments, never a shell command constructed from audio filenames. Inputs are staged as float WAV for predictable decoding. The optional worker prepares pinned upstream model assets separately and records fingerprints. Inference requires local prepared files and does not upload audio. Missing models produce errors rather than bypassing silently.
+The Rust RuntimeManager downloads a SHA-256-pinned official uv release, asks its managed Python distribution table for the required pinned Python, and obtains an absolute interpreter path. It invokes the stdlib setup planner to select the engine/backend profile, creates or repairs an owned virtual environment, installs dependencies, prepares pinned model files, and verifies actual device operators. The GUI and `--install-engine` entry point share this code. Engine/backend selections persist; advanced users can supply their own interpreter.
+
+The desktop launches that absolute Python executable through structured process arguments, never a shell command constructed from audio filenames. Inputs are staged as float WAV for predictable decoding. The optional worker prepares pinned upstream model assets separately and records fingerprints. Inference requires local prepared files and does not upload audio. Missing models produce errors rather than bypassing silently.
 
 Long audio is processed with context padding and normalized overlap-add. Padding is removed and exact output length is checked. Chunking can still change model results compared with whole-file inference; it is not mathematically identical for networks with global context. Seed control is recorded, but identical output across every accelerator/library version is not guaranteed.
 
-The GUI keeps the exact child-process handle and requests cancellation/termination on cancel or window close. Audio loading, processing and export run outside the GUI frame loop. Read-only diagnostic values describe consistency and difference, not a generated "quality score".
+The GUI owns the child process tree: a Windows Job Object with KILL_ON_JOB_CLOSE, or a Unix process group. Cancel and window close terminate only that owned subtree, including installer children. A matching pending environment marker allows a later retry; unrelated environments are not modified. Audio loading, processing and export run outside the GUI frame loop. Read-only diagnostic values describe consistency and difference, not a generated "quality score".
 
-## Limits of the first release
+## Device placement and inference compatibility
+
+ROCm and NVIDIA CUDA both use PyTorch’s internal `cuda` device spelling; reported `actual_device` distinguishes them using the actual HIP/CUDA build. Explicit accelerator requests fail when unavailable. The probe executes matrix multiplication, convolution, normalization, attention, and model-specific operations, and checks placement before declaring a backend verified. Kernel success is not a full-checkpoint or perceptual-quality test.
+
+STFT/ISTFT are tested separately. When complex FFT kernels are unavailable, Apollo/MPASCNet/UniverSR can keep neural layers on the selected device and run transforms on CPU. AudioSR already performs audio conditioning/postprocessing on CPU. `fft_device` and its reason are reported, while the neural device is never silently changed to CPU.
+
+AudioSR uses an explicitly versioned inference compatibility wheel built from the SHA-256-verified official 0.0.7 distribution. It preserves licensing and model tensors, declares modern compatible dependencies, reads staged WAVs via SoundFile, removes an unused CLAP evaluation module, and makes unused text tokenization lazy. The adapter avoids a redundant unused EMA container without substituting the active `model.*` weights. The conditioning VAE retains the upstream encoder and quantization convolution but does not construct its unused decoder/vocoder; the main synthesis VAE is unchanged. With the official checkpoint, the conditioning posterior mean/logvar match the original exactly on the recorded synthetic-mel test. Checkpoint mmap/assign limits duplicate weight memory. Exact adaptation provenance is returned by the worker. See [runtime details](radeon-and-setup-ja.md).
+
+## Limits
 
 - Mono/stereo only; no automatic surround downmix, DAW plug-in, or real-time live-processing promise.
 - Decoded and resampled PCM are capped at50 million interleaved samples (about8m40s at48kHz stereo), in addition to a60-minute duration cap. This bounds full-track working buffers; longer/high-rate material must be split first.
@@ -54,4 +64,6 @@ The GUI keeps the exact child-process handle and requests cancellation/terminati
 - RMS comparison is not LUFS. Reported peak is sample peak, not true peak.
 - No unconditional source separation, vocal regeneration, restoration of incorrect lyrics, universal denoise, or automatic best-model selector.
 - HighBand preserves Side before optional DC correction/output gain, but Mid injection may change perceived width.
-- Additional neural environments/weights are installed separately; the GUI remains usable for diagnostics and candidate comparison without them.
+- Neural environments/weights are downloaded by the GUI; diagnostics and candidate comparison work before installing them.
+- Radeon profiles and real hardware validation infrastructure are implemented. The development host has no Radeon GPU, so physical Radeon end-to-end success must be established on compatible hardware.
+- FullBand integration of a bandwidth-extension model does not make it a learned full-band codec restorer. The upstream SR implementations preserve/replace low-frequency information by design.

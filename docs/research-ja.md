@@ -152,3 +152,11 @@ GUIの試聴はRMSで音量を合わせます。これは簡便な比較であ�
 - **R21** ViSQOL公式: https://github.com/google/visqol ; FAD評価 https://arxiv.org/abs/2311.01616
 - **R22** Aligning Text-to-Music Evaluation with Human Preferences: https://arxiv.org/abs/2503.16669
 - **R23** ITU-R BS.1534: https://www.itu.int/rec/R-REC-BS.1534 ; Zimtohrli https://github.com/google/zimtohrli
+
+## v0.2 実装検証からの補足（2026-12-11）
+
+AudioSR / UniverSR の通常ステップ数と既定の入力ブロックで、候補生成からRustのFull-band / High-band合成までを同じ合成入力で評価する試験を追加した。技術試験の結果は [v0.2検証記録](validation-v0.2.0.md) に分離して記録する。
+
+**Full-band合成に通ることと、全帯域の劣化を学習モデルが修復することは異なる。** UniverSRは生成スペクトルの低域を入力の複素スペクトルで置き戻し、AudioSRも低域のmel置換・波形後処理を含む。そのため、RustのFull-bandモードで候補を混ぜても、低中域の歌声のにじみや誤った音色が必ず直るわけではない。既存の高域が十分あるSuno音源を意図的に12kHz等へ制限してSRを適用する行為は、元の高域を別の推定へ置き換える実験として扱う。元音を残して比較し、採用は音量をそろえた聴取判断で決める。
+
+これは著者の[AudioSR実装](https://github.com/haoheliu/versatile_audio_super_resolution)と[UniverSR実装](https://github.com/woongzip1/UniverSR)、および本リポジトリが固定したソースの処理経路を調べた判断であり、新しい音質ランキングやSuno向け学習済み品質保証ではない。デバイス互換性のための変更も推論成功とは別に検証する。

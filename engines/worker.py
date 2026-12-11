@@ -2,7 +2,8 @@
 """Sonora Restore optional model worker, JSON Lines on stdout.
 
 prepare: explicitly download verified model/source files.
-doctor: inspect installation without importing heavyweight frameworks.
+doctor: lightweight presence check; --probe-device also checks operators/hashes.
+probe: run actual neural/FFT operators without loading a model checkpoint.
 infer: run a model offline; never replace an existing audio file.
 """
 
@@ -22,7 +23,7 @@ except ImportError:
     import model_store
 
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 PROTOCOL_STDOUT = sys.stdout
 
 
@@ -50,21 +51,25 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", action="version", version=VERSION)
     commands = p.add_subparsers(dest="command", required=True)
-    for command in ("prepare", "doctor", "infer"):
+    for command in ("prepare", "doctor", "probe", "infer"):
         sub = commands.add_parser(command)
         sub.add_argument("--engine", choices=sorted(model_store.registry()), required=True)
         sub.add_argument("--model-dir", type=Path, default=model_store.default_cache(), help="Root cache directory, shared by prepare and infer.")
+        if command in ("doctor", "probe", "infer"):
+            sub.add_argument("--device", choices=("auto", "cpu", "rocm", "cuda", "mps"), default="cpu")
+            sub.add_argument("--fft-device", choices=("auto", "cpu", "device"), default="auto")
+            sub.add_argument("--threads", type=int, default=4)
+        if command == "doctor":
+            sub.add_argument("--probe-device", action="store_true", help="Run real neural/FFT operations and verify local model hashes.")
         if command == "infer":
             sub.add_argument("--input", type=Path, required=True)
             sub.add_argument("--output", type=Path, required=True)
-            sub.add_argument("--device", choices=("cpu", "cuda", "mps"), default="cpu")
             sub.add_argument("--seed", type=int, default=42)
             sub.add_argument("--steps", type=int, default=None, help="AudioSR default50; UniverSR default4; restoration models do not use sampling steps.")
             sub.add_argument("--cutoff", type=positive_float, default=12000)
             sub.add_argument("--chunk-seconds", type=positive_float, default=None)
             sub.add_argument("--overlap-seconds", type=nonnegative_float, default=None)
             sub.add_argument("--context-seconds", type=nonnegative_float, default=None)
-            sub.add_argument("--threads", type=int, default=4)
     return p
 
 
@@ -72,10 +77,12 @@ def infer(args) -> None:
     # Keep startup/doctor/prepare independent of scientific Python dependencies.
     try:
         from .audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
-        from .adapters import ADAPTERS, configure_torch
+        from .adapters import ADAPTERS
+        from .devices import configure_device
     except ImportError:
         from audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
-        from adapters import ADAPTERS, configure_torch
+        from adapters import ADAPTERS
+        from devices import configure_device
 
     if not 1 <= args.threads <= 64:
         raise ValueError("Threads must be between 1 and 64.")
@@ -93,7 +100,7 @@ def infer(args) -> None:
     original_channels = audio.shape[1]
     if adapter_class.mono and original_channels == 2:
         audio = audio.mean(axis=1, keepdims=True)
-        emit("warning", message="SR candidate uses the mono mid signal. Use Rust HighBand mode to retain the original side channel.")
+        emit("warning", message="SR candidate uses the mono mid signal. Rust FullBand and HighBand fusion preserve the original side signal before optional DC correction and linked output gain.")
     audio = convert_rate(audio, rate, target_rate)
     steps = args.steps if args.steps is not None else (4 if args.engine == "universr" else 50)
     defaults = adapter_class.defaults
@@ -110,16 +117,19 @@ def infer(args) -> None:
     if args.engine == "audiosr" and chunk + 2 * context > round(10.24 * target_rate):
         raise ValueError("AudioSR model input including context must be <=10.24 seconds.")
     with model_store.offline(), contextlib.redirect_stdout(sys.stderr):
-        configure_torch(args.device, args.threads, args.seed)
-        emit("progress", value=0.03, message=f"Loading {item['name']} on {args.device}; network disabled.")
-        adapter = adapter_class(args.model_dir / args.engine, args.device, args.seed, steps, args.cutoff)
+        _, device_info = configure_device(args.device, args.threads, args.seed, args.engine, fft_preference=args.fft_device)
+        for reason in (device_info["fallback_reason"], device_info.get("fft_fallback_reason")):
+            if reason:
+                emit("warning", message=reason)
+        emit("progress", value=0.03, message=f"Loading {item['name']} on {device_info['actual_device']} ({device_info.get('gpu_name') or 'CPU'}); network disabled.")
+        adapter = adapter_class(args.model_dir / args.engine, device_info["torch_device"], args.seed, steps, args.cutoff, fft_device=device_info["fft_device"])
         restored = process_chunks(
             audio, adapter, chunk=chunk, overlap=overlap, context=context,
             progress=lambda value: emit("progress", value=0.05 + 0.9 * value, message="Restoring audio chunks."),
         )
     save_exclusive(args.output, restored, target_rate)
     emit(
-        "result", output=str(args.output.resolve()), sample_rate=target_rate,
+        "result", output=str(args.output.resolve()), sample_rate=target_rate, **device_info,
         channels=int(restored.shape[1]), frames=int(len(restored)),
         engine=args.engine, model_revision=item["model_revision"],
         weights_sha256=[a["sha256"] for a in item["artifacts"] if a["kind"] == "weights"],
@@ -128,6 +138,7 @@ def infer(args) -> None:
             "model_repository": item["model_repo"], "model_revision": item["model_revision"],
             "weights_sha256": [a["sha256"] for a in item["artifacts"] if a["kind"] == "weights"],
             "code_license": item["code_license"], "weights_license": item["weights_license"],
+            "adapter": getattr(adapter, "provenance", {}),
         },
         seed=args.seed, steps=steps if args.engine in ("audiosr", "universr") else None,
         chunk_seconds=settings[0], overlap_seconds=settings[1], context_seconds=settings[2],
@@ -136,13 +147,36 @@ def infer(args) -> None:
     )
 
 
+def runtime_probe(args) -> dict:
+    try:
+        from .devices import configure_device
+    except ImportError:
+        from devices import configure_device
+    if not 1 <= args.threads <= 64:
+        raise ValueError("Threads must be between 1 and 64.")
+    with model_store.offline(), contextlib.redirect_stdout(sys.stderr):
+        _, result = configure_device(args.device, args.threads, 42, args.engine, fft_preference=args.fft_device)
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     try:
         args = parser().parse_args(argv)
         if args.command == "prepare":
             model_store.prepare(args.model_dir, args.engine, emit)
         elif args.command == "doctor":
-            emit("result", **model_store.doctor(args.model_dir, args.engine))
+            status = model_store.doctor(args.model_dir, args.engine)
+            if args.probe_device:
+                diagnostics = runtime_probe(args)
+                status.update(diagnostics=diagnostics, **diagnostics)
+                if status["files_present"]:
+                    model_store.verify_engine(args.model_dir, args.engine)
+                status["verified"] = status["files_present"] and status["dependencies_present"]
+                status["note"] = "Model files and actual device operators checked; a model inference is a separate validation."
+            status["ready"] = bool(status["verified"])
+            emit("result", **status)
+        elif args.command == "probe":
+            emit("result", engine=args.engine, verified=True, diagnostics=(info := runtime_probe(args)), **info)
         else:
             infer(args)
         return 0

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "uv_version": "0.13.14",
+  "source": "https://github.com/astral-sh/uv/releases/tag/0.13.14",
+  "source_revision": "4cfccfead462cb297673f397d565449fd187d2e2",
+  "retrieved_utc": "2026-12-11",
+  "python": {
+    "3.11": "3.11.18",
+    "3.12": "3.12.16"
+  },
+  "python_integrity": "Pinned uv embeds the official python-build-standalone download table and verifies its SHA-256; no system Python is selected.",
+  "assets": [
+    {
+      "target": "aarch64-apple-darwin",
+      "name": "uv-aarch64-apple-darwin.tar.gz",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-aarch64-apple-darwin.tar.gz",
+      "sha256": "698daab0890891db80485b6f400c1952b322c651f0a2a0213ce933da91e6a368",
+      "size": 14966628
+    },
+    {
+      "target": "aarch64-pc-windows-msvc",
+      "name": "uv-aarch64-pc-windows-msvc.zip",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-aarch64-pc-windows-msvc.zip",
+      "sha256": "9324c585d3f3def97fb20f5964bb30c10356243dc814c334e2b053e40ce3078f",
+      "size": 16186643
+    },
+    {
+      "target": "aarch64-unknown-linux-gnu",
+      "name": "uv-aarch64-unknown-linux-gnu.tar.gz",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-aarch64-unknown-linux-gnu.tar.gz",
+      "sha256": "491d65a789c851fd4c05d7bcd053086bcfd0c949f4bacf80dff267da2d2b16bc",
+      "size": 16578280
+    },
+    {
+      "target": "x86_64-apple-darwin",
+      "name": "uv-x86_64-apple-darwin.tar.gz",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-apple-darwin.tar.gz",
+      "sha256": "6d070845aa31c6733cc1e6e1900ffbbbfbaad6069a5a52a6ce5f745f179c9c3b",
+      "size": 17900127
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "name": "uv-x86_64-pc-windows-msvc.zip",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-pc-windows-msvc.zip",
+      "sha256": "6590eab7ee7abf178b34ac8213e3b9ecff61c79c04a4f84cc381481cd0269113",
+      "size": 16057989
+    },
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "name": "uv-x86_64-unknown-linux-gnu.tar.gz",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595",
+      "size": 17687260
+    }
+  ]
+}

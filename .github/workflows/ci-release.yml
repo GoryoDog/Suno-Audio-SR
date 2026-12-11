@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       real_model_smoke:
-        description: 'Run pinned Apollo and MPASCNet CPU inference checks on Linux and Windows'
+        description: 'Run managed setup and real FullBand inference for all four engines on Linux and Windows'
         required: false
         default: false
         type: boolean
@@ -91,8 +91,47 @@ jobs:
       - name: Test worker validation and audio stitching
         run: python -m unittest discover -s engines/tests -v
 
+      - name: Test full-band contracts and AudioSR compatibility packaging
+        run: python -m unittest discover -s scripts/tests -v
+
       - name: Build native release executables
         run: cargo build --release --workspace --locked
+
+      - name: Bootstrap managed Python through the native runtime manager
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          extension = '.exe' if os.name == 'nt' else ''
+          executable = Path.cwd() / 'target' / 'release' / ('sonora-restore' + extension)
+          runtime = Path(os.environ['RUNNER_TEMP']) / 'Sonora bootstrap 環境'
+          process = subprocess.run([
+              str(executable), '--install-engine', 'apollo', '--backend', 'cpu',
+              '--bootstrap-only', '--json', '--runtime-dir', str(runtime),
+          ], check=True, capture_output=True, text=True, encoding='utf-8', timeout=600)
+          events = [json.loads(line) for line in process.stdout.splitlines() if line.strip()]
+          results = [event for event in events if event.get('event') == 'result' and event.get('operation') == 'bootstrap']
+          assert len(results) == 1, 'Missing native bootstrap result'
+          result = results[0]
+          assert result.get('bootstrap_verified') is True and result.get('verified') is False
+          python = Path(result['managed_python']).resolve()
+          assert python.is_file() and python.is_relative_to(runtime.resolve()), 'Managed Python is outside the runtime'
+          subprocess.run([str(python), '-c', 'import sys; assert sys.version_info[:2] == (3, 11)'], check=True)
+          Path('artifacts').mkdir(exist_ok=True)
+          Path('artifacts/managed-bootstrap.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print('Native bootstrap and automatic Python discovery passed; no neural inference claimed by this step.')
+          PY
+
+      - name: Upload native Python bootstrap evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: managed-bootstrap-${{ matrix.target }}
+          path: artifacts/managed-bootstrap.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Render the real Linux desktop and capture a screenshot
         if: runner.os == 'Linux'
@@ -102,17 +141,21 @@ jobs:
           timeout 60s xvfb-run -a -s '-screen 0 1440x1000x24' \
             env EFRAME_SCREENSHOT_TO="$PWD/artifacts/gui-linux.png" \
             LIBGL_ALWAYS_SOFTWARE=1 target/release/sonora-restore --demo
+          timeout 60s xvfb-run -a -s '-screen 0 1440x1000x24' \
+            env EFRAME_SCREENSHOT_TO="$PWD/artifacts/gui-setup-linux.png" \
+            LIBGL_ALWAYS_SOFTWARE=1 target/release/sonora-restore --demo --show-setup
           python - <<'PY'
           from pathlib import Path
           import struct
 
-          png = Path('artifacts/gui-linux.png').read_bytes()
-          if not png.startswith(b'\x89PNG\r\n\x1a\n') or len(png) < 1000:
-              raise SystemExit('Desktop screenshot is missing or not a valid PNG')
-          width, height = struct.unpack('>II', png[16:24])
-          if width < 640 or height < 480:
-              raise SystemExit(f'Unexpected desktop capture dimensions: {width}x{height}')
-          print(f'Native desktop renderer produced {width}x{height} PNG')
+          for name in ('gui-linux.png', 'gui-setup-linux.png'):
+              png = Path('artifacts', name).read_bytes()
+              if not png.startswith(b'\x89PNG\r\n\x1a\n') or len(png) < 1000:
+                  raise SystemExit('Desktop screenshot is missing or not a valid PNG')
+              width, height = struct.unpack('>II', png[16:24])
+              if width < 640 or height < 480:
+                  raise SystemExit(f'Unexpected desktop capture dimensions: {width}x{height}')
+              print(f'Native desktop renderer produced {name}: {width}x{height} PNG')
           PY
 
       - name: Upload Linux desktop rendering evidence
@@ -120,7 +163,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-render-linux
-          path: artifacts/gui-linux.png
+          path: artifacts/gui-*.png
           if-no-files-found: error
           retention-days: 14
 
@@ -236,6 +279,7 @@ jobs:
                   'worker_contract_tests': 'passed',
                   'cli_smoke': 'passed',
                   'desktop_headless_smoke': 'passed',
+                  'managed_python_bootstrap': 'passed',
                   'desktop_renderer_capture': 'passed' if target.endswith('linux-gnu') else 'not_tested',
                   'real_audio_device': 'not_tested',
                   'ml_checkpoint_inference': 'not_tested',
@@ -265,18 +309,24 @@ jobs:
           compression-level: 0
 
   real_model_smoke:
-    name: ${{ matrix.engine }} checkpoint execution (${{ matrix.os }})
+    name: Managed setup and FullBand ${{ matrix.engine }} (${{ matrix.os }})
+    needs: verify
     if: >-
-      ${{ (github.event_name == 'workflow_dispatch' && inputs.real_model_smoke) ||
+      ${{ (github.event_name == 'workflow_dispatch' && (inputs.real_model_smoke || inputs.publish_release)) ||
           (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
           (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, windows-2022]
-        engine: [apollo, mpascnet]
+        engine: [apollo, mpascnet, universr, audiosr]
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
@@ -289,40 +339,47 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python for official checkpoint inference
+      - name: Set up orchestration Python (not the model environment)
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
-      - name: Install the pinned CPU inference dependencies
+      - name: Download the verified native package from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-${{ matrix.target }}
+          path: packaged-desktop
+
+      - name: Install Linux runtime libraries
+        if: runner.os == 'Linux'
         run: |
-          python -m pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --disable-pip-version-check -r engines/requirements-restoration.txt
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            libasound2 libudev1 libxkbcommon0 libxkbcommon-x11-0 libwayland-client0 \
+            libx11-6 libxcursor1 libxrandr2 libxi6 libgl1
 
-      - name: Download and verify the registry-pinned model artifacts
-        run: python engines/worker.py prepare --engine "${{ matrix.engine }}" --model-dir "${{ runner.temp }}/sonora-models"
-
-      - name: Run real inference on one second of generated test tones
+      - name: Install through the GUI runtime manager and exercise real FullBand processing
         run: |
-          python engines/smoke.py --engine "${{ matrix.engine }}" \
-            --model-dir "${{ runner.temp }}/sonora-models" \
-            --seconds 1 --threads 2 --report "artifacts/${{ matrix.engine }}-cpu-smoke.json"
+          python scripts/ci_fullband.py \
+            --package-dir packaged-desktop --target "${{ matrix.target }}" \
+            --engine "${{ matrix.engine }}" --backend cpu \
+            --work-dir "${{ runner.temp }}/sonora-fullband-${{ matrix.engine }}" \
+            --report-dir artifacts --threads 4 --seconds 2 --timeout-seconds 5400
 
-      - name: Upload execution evidence without weights or audio
+      - name: Upload installation and full-band evidence without weights or audio
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: model-smoke-${{ matrix.engine }}-${{ matrix.os }}
-          path: artifacts/${{ matrix.engine }}-cpu-smoke.json
+          name: model-fullband-${{ matrix.engine }}-${{ matrix.os }}
+          path: artifacts/*.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   release:
     name: Publish verified tag to GitHub Releases
     needs: [verify, real_model_smoke]
     if: >-
       ${{ always() && !cancelled() && needs.verify.result == 'success' &&
-          (needs.real_model_smoke.result == 'success' ||
-           (github.event_name == 'workflow_dispatch' && !inputs.real_model_smoke && needs.real_model_smoke.result == 'skipped')) &&
+          needs.real_model_smoke.result == 'success' &&
           ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
            (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) ||
            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_release)) }}
@@ -423,15 +480,18 @@ jobs:
           model_result = os.environ['MODEL_SMOKE_RESULT']
           if model_result == 'success':
               model_artifacts = ', '.join(
-                  f'`model-smoke-{engine}-{platform}`'
-                  for engine in ('apollo', 'mpascnet')
+                  f'`model-fullband-{engine}-{platform}`'
+                  for engine in ('apollo', 'mpascnet', 'universr', 'audiosr')
                   for platform in ('ubuntu-22.04', 'windows-2022')
               )
               model_note = (
-                  'Four jobs covering Linux x64 and Windows x64 with both Apollo and MPASCNet loaded the '
-                  'registry-pinned official checkpoints and passed CPU inference on one second of generated '
-                  'test tones. They checked finite output, '
-                  'duration, expected channels, non-silence, and nonidentity. The machine-readable reports are '
+                  'Eight jobs covering Linux x64 and Windows x64 with Apollo, MPASCNet, UniverSR and AudioSR '
+                  'installed their own Python environments through the packaged desktop RuntimeManager, '
+                  'resolved interpreter paths automatically, loaded registry-pinned official checkpoints, '
+                  'and passed CPU inference followed by the Rust FullBand pipeline on generated audio. '
+                  'They checked finite output, duration, expected channels, non-silence, nonidentity, '
+                  'mono-candidate Side preservation and the actual export. Diffusion tests used the '
+                  'engine default sampling steps and chunk/context settings. The machine-readable reports are '
                   + model_artifacts + ' artifacts in the CI run. '
                   'This is execution/integrity evidence, not a perceptual-quality or speed comparison. '
                   'In particular, successful MPASCNet inference and matching frame counts do not establish '
@@ -455,7 +515,7 @@ jobs:
           - macOS Apple Silicon: extract the archive and run `sonora-restore`.
           - Each archive includes the `sonora` CLI, optional Python engine adapters, documentation, and build metadata.
 
-          Model weights, Python itself, and GPU runtimes are not bundled. The native signal-processing path works without them. Follow the included engine documentation to enable a model. These binaries are not code-signed or notarized.
+          Open the app, select an engine and backend, and use **Install / Repair** to provision its managed Python environment and model. Manual setup_engine commands or Python path entry are not required. Python, model weights and backend packages are downloaded on demand into per-user storage. Radeon acceleration uses the documented ROCm profiles and requires a compatible GPU and installed driver. These binaries are not code-signed or notarized.
 
           ## Verification and scope
 
@@ -467,7 +527,7 @@ jobs:
 
           {model_note}
 
-          The model jobs run separately from the native packaging jobs. `BUILD_INFO.json` describes its own package-validation job and keeps `ml_checkpoint_inference: not_tested`; use the separate model reports above for checkpoint evidence. Weights and audio are not included in those artifacts.
+          The model jobs run after the native packaging jobs and test those exact packaged executables. `BUILD_INFO.json` describes its own package-validation job and keeps `ml_checkpoint_inference: not_tested`; use the separate model reports above for checkpoint evidence. Weights and audio are not included in those artifacts. Hosted CI uses CPU; it does not establish Radeon hardware execution. The separate manually dispatched Radeon workflow records actual HIP/device and model evidence when a compatible self-hosted GPU runner is supplied.
 
           Verify archives against `SHA256SUMS`. Each package includes `BUILD_INFO.json`.
 

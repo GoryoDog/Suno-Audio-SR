@@ -9,7 +9,8 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 - [論文調査と復元方針](docs/research-ja.md)
 - [使い方・モデル導入](docs/usage-ja.md)
 - [評価方法と検証範囲](docs/evaluation.md)
-- [実際に行った検証の記録](docs/validation.md)
+- [v0.2.0 の検証記録](docs/validation-v0.2.0.md) / [v0.1.0 の記録](docs/validation.md)
+- [Radeon・Python自動導入の仕組み](docs/radeon-and-setup-ja.md)
 - [設計・処理式](docs/architecture.md)
 - [第三者モデルとライセンス](docs/model-licenses.md)
 - [GitHub Releases](https://github.com/GoryoDog/Suno-Audio-SR/releases)
@@ -28,7 +29,8 @@ Linux CIで合成テスト音を読み込んだ実際のネイティブ画面で
 | ネイティブ GUI | Rust / egui。ドラッグ＆ドロップ、バックグラウンド処理、進捗、中止 |
 | 入力 | WAV、FLAC、MP3、Ogg/Vorbis、対応する AAC/MP4。モノラル・ステレオ |
 | 診断 | Sample peak、RMS、DC、フルスケール付近の割合、99.5%パワーロールオフ、左右相関 |
-| AI 推論 | 任意導入の Python ワーカー。モデルの準備後はローカル推論 |
+| AI 推論 | GUIからPython・依存環境・モデルを導入。準備後はローカル推論 |
+| GPU | AMD Radeon / ROCm、NVIDIA CUDA、Apple MPS の導入プロファイル。実際の演算で利用可否を判定 |
 | 復元 | 原音の完全バイパス、DC/ヘッドルーム調整、高域だけの候補合成、実験的な全帯域合成 |
 | 保護 | 共通の時間位置・ゲイン合わせ、残差上限、無音窓のゲート、左右連動ゲイン |
 | 試聴 | 原音・出力・変更差分。RMSでの再生音量合わせ。RMS は LUFS ではありません |
@@ -39,7 +41,9 @@ Linux CIで合成テスト音を読み込んだ実際のネイティブ画面で
 
 ## 実行
 
-配布アーカイブを展開し、Windowsでは `sonora-restore.exe` を起動します。GUI・通常の音声入出力・解析・候補合成には Python やGPUは不要です。AI候補の生成には別途 Python環境とモデルを準備します。手順は [usage-ja.md](docs/usage-ja.md) を参照してください。
+配布アーカイブを展開し、Windowsでは `sonora-restore.exe` を起動します。AIを使うときはエンジンと **Compute backend** を選び、**Install / Repair** を押します。Pythonの事前インストール、PATH設定、`setup_engine.py` の手動実行は不要です。アプリが互換性のあるPython、独立した環境、モデルを準備し、利用するPythonの絶対パスも保存します。
+
+Radeonでは **AMD Radeon · ROCm** を選択できます。Windows 11向けにはAMD公式のROCm 7.2.1 / PyTorch 2.9.1 / Python 3.12構成を固定しています。対応GPUとドライバーが前提で、導入後にGPU上で演算を実行して検査します。GPUを選んだ処理がCPUへ黙って切り替わることはありません。複素FFTだけCPUで処理する場合は画面とレポートに区別して記録します。この開発環境でRadeon実機の推論は未検証です。[対応条件](docs/radeon-and-setup-ja.md)と[操作手順](docs/usage-ja.md)を参照してください。
 
 ソースから:
 
@@ -83,15 +87,19 @@ sonora self-test
 
 `vX.Y.Z` タグがCargoのバージョンと一致し、全対象の検証が成功したときだけ、アーカイブ・SHA256SUMS・ビルド情報を GitHub Releases に公開します。初回はActionsの **Run workflow** で `main` を選び、`publish_release` を有効にしても公開できます。手動公開は既存タグを上書きせず、検証したコミットに新しいタグを作ります。現在の実行結果は [検証記録](docs/validation.md) と [Actions](https://github.com/GoryoDog/Suno-Audio-SR/actions) を参照してください。
 
-コミットメッセージの先頭行を Cargo の版と一致する `release: v0.1.0` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
+コミットメッセージの先頭行を Cargo の版と一致する `release: v0.2.0` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
 
 キャンセルされた実行は公開せず、main 経由では公開直前にもリモートの main が検証対象の commit と一致することを確認します。
 
-通常の main push・PR はモデル重みを取得しない軽量な CI です。リリース用の main コミット・タグ push では、Linux と Windows の 2 OS × Apollo と MPASCNet の 2 モデルで、公式重みを用いた 1 秒の合成音の CPU 推論を自動実行し、4 試験すべての成功を公開条件にします。手動実行では `real_model_smoke` の選択で同じ試験を追加できます。モデルの証跡は OS・モデル別 artifact と Release notes に記録し、並列で作る配布物の `BUILD_INFO.json` 内の `ml_checkpoint_inference` は `not_tested` のままにします。
+通常の main push・PR はモデル重みを取得しない CI です。3 OSで実際の配布GUIを使い、新規フォルダーへのPython自動取得・パス解決も確認します。
+
+リリース時は **Windows / Linux × Apollo / MPASCNet / UniverSR / AudioSR の8試験**が追加され、すべての成功が公開条件です。配布アーカイブを展開し、GUIと共通の導入処理で新しいPython環境と重みを取得した後、2秒の非周期的ステレオ合成音を実モデルで処理します。AudioSRは既定50ステップ、UniverSRは既定4ステップと通常のチャンク設定です。続いてRustの **Full-band / High-band** の両方で合成・書き出しを行い、尺、有限値、ステレオ、Side、上限、無効候補の拒否を検査します。
+
+試験結果はOS・モデル別artifactに保存します。パッケージ内の `BUILD_INFO.json` はビルド時点の記録なので、後続のモデル試験結果はRelease notesとActionsを参照してください。Radeon実機用には別の手動ワークフロー `Radeon hardware validation` を用意し、実GPU名・HIP版・演算プローブ・Full-band結果を記録します。一般のGitHubホステッドCPU runnerの成功をRadeon動作実績として扱いません。
 
 推論が完了し出力の長さが合うことは、局所的な時間整合や音質改善の保証ではありません。特に MPASCNet は実験候補として扱い、原音との時間位置と聴感を別に確認します。
 
-Python・PyTorch・モデル重みはネイティブ配布アーカイブに含みません。通常のCIも巨大モデルをダウンロードしません。初期配布バイナリのコード署名・公証は行っていません。macOS版は `.app` / DMG ではなくネイティブ実行ファイルを含むアーカイブです。
+Python・PyTorch・モデル重みはネイティブ配布アーカイブに含まず、GUIで導入時に取得します。AudioSRの重みだけで約6.18GBあります。配布バイナリのコード署名・公証は行っていません。macOS版は `.app` / DMG ではなくネイティブ実行ファイルを含むアーカイブです。
 
 ## ライセンス
 

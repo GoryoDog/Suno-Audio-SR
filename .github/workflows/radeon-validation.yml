@@ -1,0 +1,68 @@
+name: Radeon hardware validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner_os:
+        description: 'OS label of the self-hosted x64 Radeon runner'
+        type: choice
+        options: [Windows, Linux]
+        default: Windows
+      engine:
+        description: 'Engine to test with actual ROCm inference'
+        type: choice
+        options: [all, apollo, mpascnet, universr, audiosr]
+        default: all
+
+permissions:
+  contents: read
+
+# Manual execution on main only. Pull requests never execute on this runner.
+jobs:
+  radeon:
+    if: github.ref == 'refs/heads/main'
+    name: Actual Radeon ${{ matrix.engine }}
+    runs-on: [self-hosted, '${{ inputs.runner_os }}', x64, amd-gpu]
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        engine: ${{ fromJSON(inputs.engine == 'all' && '["apollo","mpascnet","universr","audiosr"]' || format('["{0}"]', inputs.engine)) }}
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.1'
+      CARGO_BUILD_JOBS: '2'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up orchestration Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Build the selected source on the configured GPU runner
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo build --release --workspace --locked
+
+      - name: Install and test the actual ROCm backend
+        run: |
+          python scripts/ci_radeon.py --native-dir target/release \
+            --engine "${{ matrix.engine }}" \
+            --work-dir "${{ runner.temp }}/sonora-radeon-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.engine }}" \
+            --report-dir artifacts
+
+      - name: Upload GPU identity and full-band execution evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: radeon-fullband-${{ matrix.engine }}-${{ inputs.runner_os }}
+          path: artifacts/*.json
+          if-no-files-found: error
+          retention-days: 30
