@@ -24,7 +24,7 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 
 ![Sonora Restore native Rust desktop](docs/images/sonora-restore.png)
 
-v0.2.0のLinux CIで合成テスト音を読み込んだ実際のネイティブ画面です。
+v0.2.2のLinux CIで合成テスト音を読み込んだ実際のネイティブ画面です。候補の書き出しは **Export AI candidate** から行います（画像は候補をまだ生成していない状態です）。
 
 ![GUIからのPython・GPUエンジン導入](docs/images/sonora-restore-setup.png)
 
