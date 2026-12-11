@@ -9,7 +9,7 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 - [論文調査と復元方針](docs/research-ja.md)
 - [使い方・モデル導入](docs/usage-ja.md)
 - [評価方法と検証範囲](docs/evaluation.md)
-- [v0.2.0 の検証記録](docs/validation-v0.2.0.md) / [v0.1.0 の記録](docs/validation.md)
+- [v0.2.1 のWindows ROCm修正・検証](docs/validation-v0.2.1.md) / [v0.2.0 の記録](docs/validation-v0.2.0.md) / [v0.1.0 の記録](docs/validation.md)
 - [Radeon・Python自動導入の仕組み](docs/radeon-and-setup-ja.md)
 - [設計・処理式](docs/architecture.md)
 - [第三者モデルとライセンス](docs/model-licenses.md)
@@ -17,6 +17,8 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 - [CI/CD](https://github.com/GoryoDog/Suno-Audio-SR/actions)
 
 ## 画面
+
+**v0.2.0でAudioSRの `cannot import name 'group' from 'torch.distributed'` が出た場合:** v0.2.1以降を起動し、**AI engine setup → AudioSR → AMD Radeon · ROCm → Install / Repair** を実行してください。管理環境とモデルキャッシュは再利用します。[修正内容と更新手順](docs/validation-v0.2.1.md)。
 
 ![Sonora Restore native Rust desktop](docs/images/sonora-restore.png)
 
@@ -91,7 +93,7 @@ sonora self-test
 
 `vX.Y.Z` タグがCargoのバージョンと一致し、全対象の検証が成功したときだけ、アーカイブ・SHA256SUMS・ビルド情報を GitHub Releases に公開します。初回はActionsの **Run workflow** で `main` を選び、`publish_release` を有効にしても公開できます。手動公開は既存タグを上書きせず、検証したコミットに新しいタグを作ります。現在の実行結果は [検証記録](docs/validation-v0.2.0.md) と [Actions](https://github.com/GoryoDog/Suno-Audio-SR/actions) を参照してください。
 
-コミットメッセージの先頭行を Cargo の版と一致する `release: v0.2.0` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
+コミットメッセージの先頭行を Cargo の版と一致する `release: v0.2.1` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
 
 キャンセルされた実行は公開せず、main 経由では公開直前にもリモートの main が検証対象の commit と一致することを確認します。
 

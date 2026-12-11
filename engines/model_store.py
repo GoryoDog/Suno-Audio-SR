@@ -150,6 +150,8 @@ def doctor(cache: Path, engine: str) -> dict:
         "missing_artifacts": missing,
         "files_present": not missing,
         "dependencies_present": all(available.values()),
+        "engine_import_verified": False,
+        "import_checks": None,
         "verified": False,
         "note": "Presence check only; infer verifies every checksum and loads the model.",
     }

@@ -64,6 +64,31 @@ class ProfileTests(unittest.TestCase):
 
 
 class InstallerSafetyTests(unittest.TestCase):
+    def test_audiosr_import_failure_stops_before_weights_and_keeps_pending_marker(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(profiles.platform, "machine", return_value="x86_64"):
+            root = Path(directory)
+            args = setup.argument_parser().parse_args(["--engine", "audiosr", "--backend", "cpu", "--prepare", "--venv", str(root / "managed")])
+            plan = setup.make_plan(args, hardware={"system": "Linux", "devices": [], "warnings": []})
+            wheel = root / "test.whl"
+            wheel.touch()
+            commands = []
+            def run(command, stage):
+                commands.append((command, stage))
+                if stage == "AudioSR compatibility package":
+                    return {"version": plan["audiosr_compat_version"], "wheel": str(wheel)}
+                if stage == "Actual AudioSR inference imports":
+                    raise RuntimeError("ImportError: cannot import name 'group' from 'torch.distributed'")
+            report = setup.Reporter(True)
+            with patch.object(setup.sys, "version_info", (3, 12)), patch.object(setup.venv, "EnvBuilder"), patch.object(setup, "ensure_pip"), patch.object(setup, "installed_versions", return_value={"torch": "2.9.1+cpu"}), patch.object(report, "run", side_effect=run), patch.object(report, "emit"):
+                with self.assertRaisesRegex(RuntimeError, "cannot import name 'group'"):
+                    setup.install(plan, args, report)
+            stages = [stage for _, stage in commands]
+            self.assertIn("Actual AudioSR inference imports", stages)
+            self.assertNotIn("Pinned model preparation", stages)
+            self.assertNotIn("Final environment verification", stages)
+            self.assertFalse((root / "managed" / profiles.MARKER).exists())
+            self.assertTrue((root / "managed" / setup.PENDING).is_file())
+
     def test_switching_cache_does_not_claim_other_models_are_ready(self):
         with tempfile.TemporaryDirectory() as directory:
             cache_a = str(Path(directory) / "cache-a")

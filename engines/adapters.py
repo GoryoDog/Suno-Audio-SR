@@ -171,8 +171,8 @@ class AudioSRAdapter:
         from importlib.metadata import version
 
         installed_version = version("audiosr")
-        if installed_version not in {"0.0.7", "0.0.7+sonora.3"}:
-            raise RuntimeError("AudioSR requires audited version 0.0.7 or its documented Sonora compatibility distribution.")
+        if installed_version not in {"0.0.7", "0.0.7+sonora.4"}:
+            raise RuntimeError("AudioSR requires audited version 0.0.7 or Sonora compatibility build 0.0.7+sonora.4. Use AI engine setup > Install / Repair to update the managed environment.")
         import torch
         import audiosr.pipeline as pipeline
         from audiosr.latent_diffusion.models.ddpm import LatentDiffusion
@@ -182,7 +182,7 @@ class AudioSRAdapter:
             raise ValueError("AudioSR cutoff must be 2,000–16,000 Hz, matching the published training range.")
         config = default_audioldm_config("basic")
         config["model"]["params"]["device"] = device
-        compatibility_build = installed_version == "0.0.7+sonora.3"
+        compatibility_build = installed_version == "0.0.7+sonora.4"
         if compatibility_build:
             # Official 0.0.7 pipeline.super_resolution -> generate_batch does
             # not enter ema_scope (ddpm.py:1491 is commented out). Preserve

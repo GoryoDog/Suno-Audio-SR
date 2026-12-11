@@ -243,6 +243,10 @@ def install(plan: dict, args, report: Reporter) -> dict:
         report.run(_pip(python, "install", "--no-cache-dir", "--index-url", "https://pypi.org/simple", "-c", str(constraints), built["wheel"]), "AudioSR inference dependencies")
     report.run(_pip(python, "install", "--no-cache-dir", "--index-url", "https://pypi.org/simple", "-c", str(constraints), "-r", str(requirements)), "Engine dependencies")
     report.run(_pip(python, "check"), "Dependency consistency")
+    if args.engine == "audiosr":
+        imports = report.run([python, worker, "check-imports", "--engine", args.engine], "Actual AudioSR inference imports")
+        if not imports or imports.get("engine") != args.engine or not imports.get("engine_import_verified") or imports.get("audiosr_compat_version") != plan["audiosr_compat_version"]:
+            raise RuntimeError("AudioSR inference imports did not pass. The environment has not been marked ready.")
     probe = report.run([python, worker, "probe", "--engine", args.engine, "--device", plan["backend"]], "Actual neural and FFT device check")
     diagnostics = _assert_runtime(probe, plan["backend"])
     if diagnostics["torch_version"].split("+")[0] != plan["torch_version"]:
@@ -253,6 +257,10 @@ def install(plan: dict, args, report: Reporter) -> dict:
     doctor = report.run([python, worker, "doctor", "--engine", args.engine, "--device", plan["backend"], "--probe-device", *cache_args], "Final environment verification")
     if not doctor or not doctor.get("dependencies_present"):
         raise RuntimeError("The final doctor check reports missing inference dependencies.")
+    if (args.prepare or args.engine == "audiosr") and not doctor.get("engine_import_verified"):
+        raise RuntimeError("The final doctor check did not verify actual engine imports. The environment has not been marked ready.")
+    if args.engine == "audiosr" and doctor.get("audiosr_compat_version") != plan["audiosr_compat_version"]:
+        raise RuntimeError("The imported AudioSR distribution differs from the requested compatibility build.")
     if args.prepare and not doctor.get("ready"):
         raise RuntimeError("The requested model is not ready after preparation.")
     engines = ready_engines_for_cache(previous, plan["model_dir"], args.engine, bool(doctor.get("ready")))
@@ -265,7 +273,10 @@ def install(plan: dict, args, report: Reporter) -> dict:
                   cpu_fallback=plan["requested_backend"] == "auto" and plan["backend"] == "cpu",
                   verified_at=datetime.now(timezone.utc).isoformat(),
                   package_versions=installed_versions(python),
-                  note="Dependency consistency, actual operators and prepared model checks passed. Full model inference and listening quality remain separate validations.")
+                  audiosr_compat_version=doctor.get("audiosr_compat_version"),
+                  engine_import_verified=bool(doctor.get("engine_import_verified")),
+                  import_checks=doctor.get("import_checks"),
+                  note="Dependency consistency and actual operators checked. Ready models also require verified files and actual inference imports. Full model inference and listening quality remain separate validations.")
     _write_marker(destination / profiles.MARKER, marker)
     (destination / PENDING).unlink(missing_ok=True)
     return marker

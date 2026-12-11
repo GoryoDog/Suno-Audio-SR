@@ -310,6 +310,54 @@ jobs:
           retention-days: 14
           compression-level: 0
 
+  windows_rocm_import:
+    name: Windows AMD wheels / AudioSR import and CPU FullBand regression
+    needs: verify
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && (inputs.real_model_smoke || inputs.publish_release)) ||
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) }}
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out the exact requested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up orchestration Python (not the AMD package environment)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Download the verified Windows native package from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-x86_64-pc-windows-msvc
+          path: packaged-desktop
+
+      - name: Reproduce the old distributed import and verify the repaired HIP-wheel CPU path
+        run: |
+          python scripts/ci_windows_rocm.py \
+            --package-dir packaged-desktop \
+            --work-dir "${{ runner.temp }}/sonora-windows-rocm-import" \
+            --report-dir artifacts
+
+      - name: Upload AMD-wheel import and CPU inference evidence (not a GPU test)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-rocm-audiosr-regression
+          path: artifacts/*.json
+          if-no-files-found: error
+          retention-days: 30
+
   real_model_smoke:
     name: Managed setup and FullBand ${{ matrix.engine }} (${{ matrix.os }})
     needs: verify
@@ -378,10 +426,10 @@ jobs:
 
   release:
     name: Publish verified tag to GitHub Releases
-    needs: [verify, real_model_smoke]
+    needs: [verify, real_model_smoke, windows_rocm_import]
     if: >-
       ${{ always() && !cancelled() && needs.verify.result == 'success' &&
-          needs.real_model_smoke.result == 'success' &&
+          needs.real_model_smoke.result == 'success' && needs.windows_rocm_import.result == 'success' &&
           ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
            (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) ||
            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_release)) }}
@@ -400,6 +448,7 @@ jobs:
       - name: Verify all three archives and prepare release notes
         env:
           MODEL_SMOKE_RESULT: ${{ needs.real_model_smoke.result }}
+          WINDOWS_ROCM_IMPORT_RESULT: ${{ needs.windows_rocm_import.result }}
         shell: bash
         run: |
           python3 - <<'PY'
@@ -480,6 +529,8 @@ jobs:
           sha = os.environ['GITHUB_SHA']
           run = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
           model_result = os.environ['MODEL_SMOKE_RESULT']
+          if os.environ['WINDOWS_ROCM_IMPORT_RESULT'] != 'success':
+              raise SystemExit('Release requires the real Windows AMD wheel import regression')
           if model_result == 'success':
               model_artifacts = ', '.join(
                   f'`model-fullband-{engine}-{platform}`'
@@ -506,6 +557,13 @@ jobs:
               )
           else:
               raise SystemExit('Release requires successful or intentionally skipped model validation')
+          hotfix_note = '''## AudioSR Windows ROCm hotfix
+
+          v0.2.1 fixes the eager import of AudioSR's unused CLAP training/evaluation package, which reached `torch.distributed.nn` and failed with `cannot import name 'group' from 'torch.distributed'` in AMD's Windows HIP build. The inference path now leaves those optional CLAP imports unloaded; PyTorch's distributed interfaces and model weights are not patched.
+
+          To upgrade from v0.2.0, extract and launch the new application, open **AI engine setup**, select **AudioSR** and **AMD Radeon · ROCm**, then click **Install / Repair**. The existing `audiosrs3` environment directory is intentionally reused while the installed AudioSR compatibility wheel is upgraded to `0.0.7+sonora.4`. Existing checkpoint files are verified and reused. Successful repair now checks the actual model import graph as well as device operators before marking the engine ready. No manual Python path change or environment deletion is required.
+
+          ''' if tag == 'v0.2.1' else ''
           notes = f'''# Sonora Restore {tag}
 
           Native Rust desktop and command-line application for conservative music restoration.
@@ -519,6 +577,8 @@ jobs:
 
           Open the app, select an engine and backend, and use **Install / Repair** to provision its managed Python environment and model. Manual setup_engine commands or Python path entry are not required. Python, model weights and backend packages are downloaded on demand into per-user storage. Radeon acceleration uses the documented ROCm profiles and requires a compatible GPU and installed driver. These binaries are not code-signed or notarized.
 
+          {hotfix_note}
+
           ## Verification and scope
 
           All three platforms passed formatting, Clippy, Rust tests, Python worker contract tests, CLI processing smoke tests, and the headless desktop smoke entry point before this release job ran. These native and lightweight tests do not by themselves verify checkpoint inference, a real audio device, or perceptual improvement on generated music. See `docs/evaluation.md` for the distinction.
@@ -528,6 +588,10 @@ jobs:
           ## Official checkpoint execution
 
           {model_note}
+
+          ## Windows ROCm import regression
+
+          The separate `windows-rocm-audiosr-regression` job installs the actual AMD ROCm 7.2.1 Windows wheels with managed Python 3.12. In that distributed-disabled build, a fresh process reproduces the original upstream AudioSR `torch.distributed.group` import failure. The repaired inference package imports without loading CLAP or `torch.distributed.nn`, then completes default 50-step AudioSR checkpoint inference on the **CPU** and Rust FullBand/HighBand processing. No torch module is patched or replaced by this regression test. The hosted runner has no Radeon; this is validation of the AMD wheel's import surface and CPU execution, not GPU kernel or driver evidence.
 
           The model jobs run after the native packaging jobs and test those exact packaged executables. `BUILD_INFO.json` describes its own package-validation job and keeps `ml_checkpoint_inference: not_tested`; use the separate model reports above for checkpoint evidence. Weights and audio are not included in those artifacts. Hosted CI uses CPU; it does not establish Radeon hardware execution. The separate manually dispatched Radeon workflow records actual HIP/device and model evidence when a compatible self-hosted GPU runner is supplied.
 

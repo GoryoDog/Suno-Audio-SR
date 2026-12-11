@@ -37,6 +37,8 @@ Windows版は **Windows 11 / x64 / AMDが対応を示すRadeon / 互換ドライ
 
 ### 既存環境と詳細設定
 
+v0.2.0のAudioSRで `torch.distributed.group` のImportErrorが出る場合は、v0.2.1以降のアプリを起動し、AudioSRと同じbackendを選んで **Install / Repair** を実行してください。互換パッケージを `0.0.7+sonora.4` に更新します。既存のPython・一致するAMDパッケージ・モデルキャッシュを使い、手動で環境を削除する必要はありません。環境フォルダー名の `audiosrs3` は互換性を保つため残り、導入済みwheelの版とは別です。更新前の準備完了表示は無効化し、実際の推論コードを読み込む検査を通してから再度利用可能になります。
+
 **Engine environment · advanced** には、既に管理しているPython環境を指定する機能もあります。通常は変更不要です。v0.1から検出した環境も **Check engine** で確認してから使います。AudioSRはPython 3.12と専用の互換パッケージに移行したため、v0.2の **Install / Repair** で新しい専用環境を作ってください。
 
 開発者向けには同じRust導入処理をヘッドレスでも実行できます。

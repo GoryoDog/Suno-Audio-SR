@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-11
+
+- Fix AudioSR startup on Windows ROCm builds without distributed training: defer the unused CLAP imports that otherwise request `torch.distributed.group`. The explicitly versioned compatibility wheel is now `0.0.7+sonora.4`; generative layers and checkpoint tensors are unchanged.
+- Require actual inference-module imports during setup and Check engine, in addition to package presence and device operators. Report the complete traceback in the Task log when an import fails.
+- Invalidate old AudioSR readiness evidence and show a GUI repair message. Install / Repair upgrades the compatible v0.2.0 environment in place, retaining its Python, matching AMD packages and model cache.
+- Add a release gate using the real Windows AMD ROCm wheels on a hosted CPU runner: reproduce the original import error, verify the fixed import graph, and run default 50-step AudioSR plus Rust FullBand/HighBand integration. This validates the Windows HIP package without claiming physical GPU execution.
+- Retain the eight existing real-model CPU jobs and three-platform native packages. See [the hotfix validation scope](docs/validation-v0.2.1.md).
+
 ## 0.2.0 — 2026-12-11
 
 - Add GUI **Install / Repair** with pinned uv, managed Python, automatic interpreter selection, isolated engine/backend profiles, model preparation and actual device verification. Manual setup commands and Python PATH configuration are no longer part of the normal workflow.

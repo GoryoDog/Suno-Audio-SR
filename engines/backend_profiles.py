@@ -145,6 +145,9 @@ def profile(engine: str, backend: str, *, system: str | None = None, machine: st
             prerequisites = ["Apple Silicon and a macOS version supported by the pinned PyTorch release."]
         stack = f"torch{torch_version.replace('.', '')}"
     if engine == "audiosr":
+        # Keep the v0.2.0 runtime ABI/profile name so Install / Repair upgrades
+        # the inference-only .4 wheel in place. Python, HIP and cached weights
+        # are compatible; a new folder would duplicate multi-GB SDK packages.
         stack += "-audiosrs3"
     profile_id = f"{backend}-{stack}"
     return {"schema_version": SCHEMA_VERSION, "engine": engine, "family": family,
@@ -154,5 +157,5 @@ def profile(engine: str, backend: str, *, system: str | None = None, machine: st
             "torch_version": torch_version, "torch_packages": torch_packages,
             "torch_index": index, "sdk_packages": sdk, "requirements": requirements,
             "compat_audiosr": engine == "audiosr", "prerequisites": prerequisites,
-            "audiosr_compat_version": "0.0.7+sonora.3" if engine == "audiosr" else None,
+            "audiosr_compat_version": "0.0.7+sonora.4" if engine == "audiosr" else None,
             "sources": urls, "hardware_validation": "Requires an actual local operator probe; this profile is not evidence of a hardware test."}

@@ -2,11 +2,12 @@
 """Build an explicitly versioned AudioSR inference compatibility wheel.
 
 The original MIT-licensed 0.0.7 wheel is downloaded from its immutable PyPI URL
-and verified before use. A new 0.0.7+sonora.3 distribution declares its actual
+and verified before use. A new 0.0.7+sonora.4 distribution declares its actual
 dependencies, retains upstream licenses, replaces the inference WAV reader,
 and generates a new RECORD. It is not installed with dependency checks disabled.
 Generative network layers and checkpoint tensors are not changed. The unused
-CLAP evaluation module is omitted from the inference-only container.
+CLAP evaluation module is omitted from the inference-only container, and its
+training-only dependencies are not imported by the inference encoder module.
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ import zipfile
 SOURCE_URL = "https://files.pythonhosted.org/packages/7e/12/e53ffbe19d52d544ab7bcc4f1e0a691fd6ed5e4dc342ebc5a30fcbe519bf/audiosr-0.0.7-py3-none-any.whl"
 SOURCE_SHA256 = "05794f995ab42458216eb302dd9768c1c1e535091ee54e9e09f69a60eaad96e2"
 SOURCE_VERSION = "0.0.7"
-VERSION = "0.0.7+sonora.3"
+VERSION = "0.0.7+sonora.4"
 OLD_INFO = "audiosr-0.0.7.dist-info"
 NEW_INFO = f"audiosr-{VERSION}.dist-info"
 WHEEL_NAME = f"audiosr-{VERSION}-py3-none-any.whl"
@@ -60,6 +61,24 @@ NEW_CLAP = """        # Sonora inference-only compatibility: this evaluation mod
         # never read by AudioSR's sampling/forward path. Avoid an unused
         # RoBERTa download and allocation; the UNet/VAE/vocoder are unchanged.
         self.clap = None"""
+OLD_CLAP_IMPORTS = """from audiosr.clap.open_clip import create_model
+from audiosr.clap.training.data import get_audio_features"""
+NEW_CLAP_IMPORTS = """# Sonora: AudioSR sampling uses VAEFeatureExtract, not the CLAP evaluator.
+# CLAP's training losses import torch.distributed.nn, which is unavailable in
+# Windows ROCm PyTorch builds without distributed support. Import these helpers
+# only for explicit CLAP use; keep all encoder classes and forward paths intact.
+def create_model(*args, **kwargs):
+    from audiosr.clap.open_clip import create_model as _create_model
+
+    return _create_model(*args, **kwargs)
+
+
+def get_audio_features(*args, **kwargs):
+    from audiosr.clap.training.data import get_audio_features as _get_audio_features
+
+    return _get_audio_features(*args, **kwargs)
+
+"""
 OLD_TOKENIZER = 'tokenize = RobertaTokenizer.from_pretrained("roberta-base")'
 NEW_TOKENIZER = '''# Sonora: sampling does not use text tokenization. Avoid network access on
 # import; preserve the upstream callable only for explicit text use.
@@ -108,6 +127,12 @@ def build_bytes(source: bytes, expected_source_sha: str = SOURCE_SHA256) -> tupl
     if ddpm.count(OLD_CLAP) != 1 or ddpm.count("self.clap") != 1:
         raise ValueError("Audited unused CLAP module no longer matches")
     files[ddpm_path] = ddpm.replace(OLD_CLAP, NEW_CLAP).encode("utf-8")
+    encoders_path = "audiosr/latent_diffusion/modules/encoders/modules.py"
+    original_encoders = files[encoders_path]
+    encoders_source = original_encoders.decode("utf-8")
+    if encoders_source.count(OLD_CLAP_IMPORTS) != 1:
+        raise ValueError("Audited eager CLAP imports no longer match")
+    files[encoders_path] = encoders_source.replace(OLD_CLAP_IMPORTS, NEW_CLAP_IMPORTS).encode("utf-8")
     data_path = "audiosr/clap/training/data.py"
     original_data = files[data_path]
     data_source = original_data.decode("utf-8")
@@ -128,7 +153,7 @@ def build_bytes(source: bytes, expected_source_sha: str = SOURCE_SHA256) -> tupl
     description_prefix = (
         "Sonora Restore inference compatibility distribution. This is a derivative of AudioSR 0.0.7, "
         "not an upstream release. NumPy/librosa/Transformers dependency versions and the local WAV "
-        "reader are updated. Import-time text tokenizer loading is lazy. The unused CLAP evaluation "
+        "reader are updated. Import-time text tokenizer and CLAP training dependencies are lazy. The unused CLAP evaluation "
         "module and Gradio demo dependency are omitted; the upstream training "
         "and standalone demonstration interfaces are outside this build's supported scope. "
         "See SONORA_COMPAT.json for provenance and exact modifications.\n\n"
@@ -160,8 +185,13 @@ def build_bytes(source: bytes, expected_source_sha: str = SOURCE_SHA256) -> tupl
                            {"path": data_path,
                             "before_sha256": sha256(original_data),
                             "after_sha256": sha256(files[data_path]),
-                            "reason": "Make unused text tokenizer lazy so import does not download RoBERTa"}],
+                            "reason": "Make unused text tokenizer lazy so import does not download RoBERTa"},
+                           {"path": encoders_path,
+                            "before_sha256": sha256(original_encoders),
+                            "after_sha256": sha256(files[encoders_path]),
+                            "reason": "Defer unused CLAP training imports so inference supports PyTorch without distributed"}],
         "generative_network_layers_changed": False, "unused_clap_evaluation_module_removed": True,
+        "unused_clap_training_imports_deferred": True,
         "checkpoint_tensors_changed": False,
         "metadata_changes": ["Version and summary explicitly mark a derivative build",
                              "Declare supported Python and pinned inference dependencies",

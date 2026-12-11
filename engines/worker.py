@@ -2,8 +2,9 @@
 """Sonora Restore optional model worker, JSON Lines on stdout.
 
 prepare: explicitly download verified model/source files.
-doctor: lightweight presence check; --probe-device also checks operators/hashes.
+doctor: lightweight presence check; --probe-device also checks operators/imports/hashes.
 probe: run actual neural/FFT operators without loading a model checkpoint.
+check-imports: import inference entry points offline without loading weights.
 infer: run a model offline; never replace an existing audio file.
 """
 
@@ -16,14 +17,15 @@ import math
 from pathlib import Path
 import sys
 import time
+import traceback
 
-try:
+if __package__:
     from . import model_store
-except ImportError:
+else:
     import model_store
 
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 PROTOCOL_STDOUT = sys.stdout
 
 
@@ -51,7 +53,7 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", action="version", version=VERSION)
     commands = p.add_subparsers(dest="command", required=True)
-    for command in ("prepare", "doctor", "probe", "infer"):
+    for command in ("prepare", "doctor", "probe", "check-imports", "infer"):
         sub = commands.add_parser(command)
         sub.add_argument("--engine", choices=sorted(model_store.registry()), required=True)
         sub.add_argument("--model-dir", type=Path, default=model_store.default_cache(), help="Root cache directory, shared by prepare and infer.")
@@ -75,11 +77,11 @@ def parser() -> argparse.ArgumentParser:
 
 def infer(args) -> None:
     # Keep startup/doctor/prepare independent of scientific Python dependencies.
-    try:
+    if __package__:
         from .audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
         from .adapters import ADAPTERS
         from .devices import configure_device
-    except ImportError:
+    else:
         from audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
         from adapters import ADAPTERS
         from devices import configure_device
@@ -148,15 +150,24 @@ def infer(args) -> None:
 
 
 def runtime_probe(args) -> dict:
-    try:
+    if __package__:
         from .devices import configure_device
-    except ImportError:
+    else:
         from devices import configure_device
     if not 1 <= args.threads <= 64:
         raise ValueError("Threads must be between 1 and 64.")
     with model_store.offline(), contextlib.redirect_stdout(sys.stderr):
         _, result = configure_device(args.device, args.threads, 42, args.engine, fft_preference=args.fft_device)
     return result
+
+
+def import_probe(args) -> dict:
+    if __package__:
+        from .import_checks import verify_engine_imports
+    else:
+        from import_checks import verify_engine_imports
+    with contextlib.redirect_stdout(sys.stderr):
+        return verify_engine_imports(args.model_dir, args.engine)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -171,12 +182,22 @@ def main(argv: list[str] | None = None) -> int:
                 status.update(diagnostics=diagnostics, **diagnostics)
                 if status["files_present"]:
                     model_store.verify_engine(args.model_dir, args.engine)
-                status["verified"] = status["files_present"] and status["dependencies_present"]
-                status["note"] = "Model files and actual device operators checked; a model inference is a separate validation."
+                # AudioSR is installed as a package and can be checked before
+                # its checkpoint download. Other engines use prepared source.
+                if status["dependencies_present"] and (status["files_present"] or args.engine == "audiosr"):
+                    status["import_checks"] = import_probe(args)
+                    status["engine_import_verified"] = bool(status["import_checks"].get("passed"))
+                    status["audiosr_compat_version"] = status["import_checks"].get("audiosr_compat_version")
+                status["verified"] = status["files_present"] and status["dependencies_present"] and status["engine_import_verified"]
+                status["note"] = "Device operators checked. Readiness also requires verified model files and actual inference imports; complete model inference is a separate validation."
             status["ready"] = bool(status["verified"])
             emit("result", **status)
         elif args.command == "probe":
             emit("result", engine=args.engine, verified=True, diagnostics=(info := runtime_probe(args)), **info)
+        elif args.command == "check-imports":
+            imports = import_probe(args)
+            emit("result", engine=args.engine, engine_import_verified=bool(imports.get("passed")),
+                 audiosr_compat_version=imports.get("audiosr_compat_version"), import_checks=imports)
         else:
             infer(args)
         return 0
@@ -184,6 +205,9 @@ def main(argv: list[str] | None = None) -> int:
         emit("error", message="Cancelled.")
         return 130
     except Exception as error:
+        # Preserve JSON Lines on stdout while making the complete import chain
+        # available in the GUI Task log and copied diagnostics.
+        traceback.print_exc(file=sys.stderr)
         emit("error", message=f"{type(error).__name__}: {error}")
         return 1
 

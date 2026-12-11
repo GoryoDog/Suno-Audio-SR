@@ -270,6 +270,15 @@ impl StudioApp {
                             if let Some(diagnostics) = result.get("diagnostics") {
                                 record.details["diagnostics"] = diagnostics.clone();
                             }
+                            for key in [
+                                "audiosr_compat_version",
+                                "engine_import_verified",
+                                "import_checks",
+                            ] {
+                                if let Some(value) = result.get(key) {
+                                    record.details[key] = value.clone();
+                                }
+                            }
                             record.details["verified"] = serde_json::json!(record.verified);
                             record.details["ready"] = serde_json::json!(record.ready);
                             runtime::remember(&mut self.preferences.environments, record);
@@ -320,7 +329,7 @@ impl StudioApp {
     fn sync_environment(&mut self) {
         self.engine_status = None;
         for record in &mut self.preferences.environments {
-            record.invalidate_pending();
+            record.invalidate_stale_checks();
         }
         if self.preferences.custom_environment {
             return;
@@ -794,6 +803,9 @@ impl StudioApp {
                     ui.label(RichText::new(if record.verified && record.ready {
                         "Last check: device / kernels passed; model ready."
                     } else { "The environment needs verification or model preparation." }).size(11.0).color(MUTED));
+                    if let Some(reason) = record.details.get("repair_required").and_then(|value| value.as_str()) {
+                        ui.label(RichText::new(reason).size(11.0).color(AMBER));
+                    }
                     let diagnostics = record.diagnostics();
                     for (key, label) in [("gpu_name", "GPU"), ("gpu_arch", "Architecture"),
                         ("torch_hip_version", "ROCm / HIP"), ("fft_device", "FFT device")] {

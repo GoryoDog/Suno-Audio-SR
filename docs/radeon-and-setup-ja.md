@@ -52,7 +52,7 @@ ROCmでもPyTorch内部の指定は `cuda:0` です。画面・JSONの `actual_d
 
 ## AudioSRの互換処理
 
-公式AudioSR 0.0.7は古いNumPy等を要求し、TorchAudio 2.9の音声読込変更とも衝突します。v0.2では公式wheelをハッシュ確認してから、`0.0.7+sonora.3` という別バージョンの推論用wheelを作ります。依存検査を無効にして元パッケージを無理に入れる方式ではありません。
+公式AudioSR 0.0.7は古いNumPy等を要求し、TorchAudio 2.9の音声読込変更とも衝突します。v0.2では公式wheelをハッシュ確認してから、`0.0.7+sonora.4` という別バージョンの推論用wheelを作ります。依存検査を無効にして元パッケージを無理に入れる方式ではありません。
 
 - NumPy 1.26.4、librosa 0.10.2.post1等の依存と、動的importで必要なmatplotlibを宣言します。
 - アプリが用意するfloat WAVをSoundFileで読み、TorchCodec/FFmpegへの不要な依存を避けます。
@@ -70,3 +70,7 @@ ROCmでもPyTorch内部の指定は `cuda:0` です。画面・JSONの `actual_d
 実Radeon用の [Radeon hardware validation](../.github/workflows/radeon-validation.yml) は、`self-hosted, Windows/Linux, x64, amd-gpu` のrunnerで手動実行します。GUIと共通の自動導入から既定の実モデル推論、RustのFull-band/High-band書出しまでを通し、GPU名・HIP版・FFT配置と結果をJSONへ記録します。通常の利用にGitHub runnerは必要ありません。
 
 Full-band試験は処理系の整合性を検査します。SRモデルが低中域の音色まで改善したという意味や、音楽の聴取評価の代わりにはなりません。
+
+## v0.2.1のWindows AudioSR互換修正
+
+v0.2.0で発生した `torch.distributed.group` のImportErrorは、推論に不要なCLAP評価コードの先行importが原因でした。v0.2.1はCLAP専用importを遅延化し、実importを導入検査に追加しています。新しいアプリの **Install / Repair** で既存環境を更新してください。環境名の `audiosrs3` は互換profileとして保持し、パッケージは `.4` に更新します。[原因・検証範囲・更新手順](validation-v0.2.1.md)を参照してください。

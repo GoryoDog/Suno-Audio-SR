@@ -80,7 +80,7 @@ Transitive pip dependencies are not a fully hashed lockfile.
 
 ## AudioSR compatibility distribution
 
-Managed AudioSR uses Python 3.12 and `audiosr==0.0.7+sonora.3`. The
+Managed AudioSR uses Python 3.12 and `audiosr==0.0.7+sonora.4`. The
 [builder](../scripts/build_audiosr_compat.py) verifies the official 0.0.7 wheel’s
 SHA-256, retains its MIT license, produces explicit derivative metadata and a
 new RECORD, and records source/modified file hashes in `SONORA_COMPAT.json`.

@@ -15,6 +15,7 @@ use std::time::Duration;
 
 pub const ENGINES: [&str; 4] = ["apollo", "mpascnet", "universr", "audiosr"];
 pub const BACKENDS: [&str; 5] = ["auto", "cpu", "rocm", "cuda", "mps"];
+const AUDIOSR_COMPAT_VERSION: &str = "0.0.7+sonora.4";
 
 #[derive(Deserialize)]
 struct BootstrapLock {
@@ -118,17 +119,39 @@ impl EnvironmentRecord {
             ready: value.get("ready").and_then(Value::as_bool).unwrap_or(false),
             details: value,
         };
-        record.invalidate_pending();
+        record.invalidate_stale_checks();
         Ok(record)
     }
 
-    pub fn invalidate_pending(&mut self) {
+    pub fn invalidate_stale_checks(&mut self) {
+        // v0.2.0 checked device kernels but not AudioSR's Python import graph.
+        // Keep its interpreter/cache paths for in-place repair, while refusing
+        // to reuse that previous success after the compatibility fix.
+        let outdated_audiosr = self.engine == "audiosr"
+            && (self
+                .details
+                .get("audiosr_compat_version")
+                .and_then(Value::as_str)
+                != Some(AUDIOSR_COMPAT_VERSION)
+                || self
+                    .details
+                    .get("engine_import_verified")
+                    .and_then(Value::as_bool)
+                    != Some(true));
+        if outdated_audiosr {
+            self.details["repair_required"] = json!(
+                "AudioSR compatibility update required. Select Install / Repair; existing model weights and the managed Python environment are reused."
+            );
+        } else if let Some(details) = self.details.as_object_mut() {
+            details.remove("repair_required");
+        }
         // Repair preserves the last completed marker until it succeeds. Its
         // previous checks cannot describe an interrupted installation.
-        if self
-            .environment
-            .join(".sonora-environment.pending.json")
-            .exists()
+        if outdated_audiosr
+            || self
+                .environment
+                .join(".sonora-environment.pending.json")
+                .exists()
         {
             self.verified = false;
             self.ready = false;
@@ -328,7 +351,7 @@ pub fn select_environment<'a>(
 }
 
 pub fn remember(records: &mut Vec<EnvironmentRecord>, mut record: EnvironmentRecord) {
-    record.invalidate_pending();
+    record.invalidate_stale_checks();
     records.retain(|existing| {
         !(existing.engine == record.engine
             && existing.requested_backend == record.requested_backend
@@ -938,6 +961,53 @@ mod tests {
         assert!(select_environment(&records, "audiosr", "rocm").is_none());
         fs::remove_file(&records[2].python).unwrap();
         assert!(select_environment(&records, "apollo", "rocm").is_none());
+    }
+
+    #[test]
+    fn audiosr_upgrade_requires_new_import_evidence_and_retains_repair_paths() {
+        let temporary = tempfile::tempdir().unwrap();
+        let previous = fixture(temporary.path(), "audiosr", "rocm");
+        let mut document = previous.details.clone();
+        document["audiosr_compat_version"] = json!("0.0.7+sonora.3");
+        document["engine_import_verified"] = json!(true);
+        document["ready"] = json!(true);
+        document["verified"] = json!(true);
+        let stale = EnvironmentRecord::from_result(document.clone()).unwrap();
+        assert!(!stale.verified && !stale.ready);
+        assert_eq!(stale.python, previous.python);
+        assert_eq!(stale.model_dir, previous.model_dir);
+        assert!(stale.details["repair_required"]
+            .as_str()
+            .unwrap()
+            .contains("Install / Repair"));
+
+        document["audiosr_compat_version"] = json!(AUDIOSR_COMPAT_VERSION);
+        document["engine_import_verified"] = json!(false);
+        let unchecked = EnvironmentRecord::from_result(document.clone()).unwrap();
+        assert!(!unchecked.verified && !unchecked.ready);
+
+        document["engine_import_verified"] = json!(true);
+        let repaired = EnvironmentRecord::from_result(document.clone()).unwrap();
+        assert!(repaired.verified && repaired.ready);
+        assert!(repaired.details.get("repair_required").is_none());
+        let mut records = vec![stale];
+        remember(&mut records, repaired);
+        assert_eq!(records.len(), 1);
+        assert!(
+            select_environment(&records, "audiosr", "rocm")
+                .unwrap()
+                .ready
+        );
+
+        fs::write(
+            previous
+                .environment
+                .join(".sonora-environment.pending.json"),
+            b"{}",
+        )
+        .unwrap();
+        let interrupted = EnvironmentRecord::from_result(document).unwrap();
+        assert!(!interrupted.verified && !interrupted.ready);
     }
 
     #[test]
