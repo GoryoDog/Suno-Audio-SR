@@ -89,11 +89,40 @@ FFT後のDC binだけを消しても、Hann窓で隣接binへ広がった成分�
 
 ローカルではRust core 21件（従来14＋新規7）、coreのClippy、整形が成功しました。Python engine suiteは78件中77成功、任意のApollo公式重み比較1件skipです。script suiteは30件全て成功しました。[ローカルPython結果](../engines/validation/audit-v0.2.3/local-python-tests.json)を保存しています。実際のAudioSRパッケージで行うscale／encoder／schedule回帰は6件成功しています。
 
-desktopにはPython起動環境、無効な保存済みsteps、共有cutoffを無断変更しないことの3回帰を追加しました。ローカルにはGUI開発ライブラリがないため、desktop実行は配布CIで確認します。リリースCIは3 OSのnative、4モデル×2 OSの実checkpoint、Windows AMD wheelのCPU検証を必須にし、全て成功した場合にだけ公開します。実行結果と配布物の確認は公開後の証跡に追記します。
+desktopにはPython起動環境、無効な保存済みsteps、共有cutoffを無断変更しないことの3回帰を追加しました。配布CIのWindows x64・Linux x64・macOS arm64で、新規3件を含むdesktop 23件とcore 21件がそれぞれ成功しました。意図的なsubprocess fixture 1件は単独実行対象から除外されています。[各OSの成功ログ行を保存した記録](../engines/validation/audit-v0.2.3/native-ci-tests.json)を参照できます。
 
 候補とrender結果の生成時provenance、原音変更時の無効化、同時job制御、キャンセル時の子プロセス終了、raw書き出し、再生用ゲインとの分離、チャンクのcontext除去・重み正規化も確認し、追加の再現可能な破損は見つかりませんでした。
 
 **未検出は無欠陥の保証ではありません。** この監査の合成信号試験はGPU実機や主観的な試聴を含みません。hosted CIのAMD wheelもCPU演算です。Radeonの実カーネル・ドライバー、実オーディオデバイス、全曲の局所的な位相・音色・継ぎ目・聴感の好ましさは、別に確認する必要があります。非公開の楽曲やその測定値は公開リポジトリへ含めていません。
+
+## 5. 配布コミットのCIと公開確認
+
+検証したソースは `2abbfa246b09a27c1d65ed5469c1a65588af0891`、[Actions run 48781282599](https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599)です。**ネイティブ3件、実モデル8件、Windows AMD wheel 1件、公開1件の全13ジョブが成功しました。**
+
+| 必須検証 | 結果 |
+|---|---|
+| Windows x64 / Linux x64 / macOS arm64 | 各OSでcore 21件・desktop 23件、fmt・Clippy、worker/script試験、release build、管理Python bootstrap、CLI・headless GUI・パッケージ作成が成功 |
+| Linux実GUI描画 | Xvfb上の実native renderer起動とPNG保存が成功 |
+| Apollo / MPASCNet / AudioSR / UniverSR × Windows / Linux | 新規環境をGUIと共通のRuntimeManagerで導入し、固定checkpointのCPU候補生成とRust FullBand / HighBand、書き出しを実行。8件すべて成功 |
+| AudioSRの実upstream回帰 | Linux、Windows、Windows AMD wheelで6件以上・skip 0。状態読み込み・条件encoder・正確なDDIM scheduleを検査 |
+| Linux AudioSRの50-step比較 | 同じseedの修正版と独立copy-load参照の96,000 samplesがbit単位で一致。最大絶対誤差0、RMSE 0 |
+| Windows AMD wheel | 実torch 2.9.1+rocm7.2.1で旧distributed import失敗を再現し、修正版import、実upstream回帰、50-step CPU推論、FullBand / HighBandが成功 |
+
+Linux AudioSRのstale-scale負例は、参照に対する相対RMSEが `1.328386` となり、スペクトル異常の警告も出ました。[比較JSON](../engines/validation/ci-v0.2.3/model-fullband-audiosr-ubuntu-22.04/audiosr-load-equivalence.json)に実値を保存しています。修正版が通常のcopy-loadと一致することの検査であり、音楽全般の聴感を採点したものではありません。
+
+[CI証跡index](../engines/validation/ci-v0.2.3/index.json)から、12 artifact ZIPの出自と22 JSONを確認できます。ZIPはGitHub APIのSHA-256 digest・サイズを照合し、JSONはWindows CRLFを含め元のbytesのまま保存しました。合成音の検証記録だけで、音源や重みを公開していません。モデル監査JSONの各ファイルhashはその収集時点のsnapshotです。最終配布コミットの実行根拠は、このCI記録と区別して保持しています。
+
+### 公開アーカイブの確認
+
+2026年12月11日 21:41:58 JST、[v0.2.3](https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.3)を公開しました。tagが検証対象コミットを指すことを確認しています。
+
+公開後の3 OSアーカイブと `SHA256SUMS` を実際に再ダウンロードし、GitHub asset digest、manifest、`BUILD_INFO.json` の版・commit・targetを照合しました。同梱の修正・回帰に関わるPython 13ファイルも配布ソースと照合し、Windowsの改行変換はLF正規化した内容の一致として別途記録しています。Windows PE x86_64、Linux ELF x86_64、macOS Mach-O arm64の実行形式も確認しました。
+
+Windows ZIPは `7,482,433` bytes、SHA-256は次のとおりです。
+
+`d41ae0162617f9e8b332c8c07ac39e8f0c93062ac83cb4e3baa409439afcd541`
+
+詳細は [release-validation-v0.2.3.json](release-validation-v0.2.3.json) に保存しています。内部 `BUILD_INFO.json` はnative build段階の記録で、その後に実行されたモデル試験は別のCI JSONに記録されます。hosted AMD wheel試験はCPU演算であり、物理RadeonのGPU推論・driver互換性の実測としては扱いません。
 
 ## 更新手順
 

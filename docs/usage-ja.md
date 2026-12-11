@@ -51,6 +51,8 @@ v0.2.0のAudioSRで `torch.distributed.group` のImportErrorが出る場合は�
 
 ## 4. 候補を作る
 
+複数の処理を組み合わせる場合は、[推奨する処理順とGUIでの中間保存](processing-order-ja.md)を参照してください。基本は問題に合う1モデルから比較し、必要な場合だけ歪み修復→高域補完の順で追加します。
+
 | 気になる問題 | 最初に比較するエンジン | 合成モード |
 |---|---|---|
 | 圧縮らしいざらつき・にじみ | Apollo。MPASCNetは時間整合に制約がある研究用比較候補 | Full-band fusion · experimental。実験モード、弱い合成から |

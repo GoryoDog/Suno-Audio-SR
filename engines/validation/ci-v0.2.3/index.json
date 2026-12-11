@@ -1,0 +1,984 @@
+{
+  "schema_version": 1,
+  "purpose": "Byte-preserved public GitHub Actions evidence for Sonora Restore v0.2.3; synthetic fixtures and installation records only.",
+  "repository": "GoryoDog/Suno-Audio-SR",
+  "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+  "workflow_run_id": 48781282599,
+  "workflow_run_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599",
+  "workflow_run_attempt": 1,
+  "workflow_status_at_collection": "completed",
+  "workflow_conclusion_at_collection": "success",
+  "workflow_job_count": 13,
+  "workflow_all_jobs_success": true,
+  "collected_at_utc": "2026-12-11T12:43:32.184730+00:00",
+  "collection_status": "complete",
+  "artifact_count": 12,
+  "record_count": 22,
+  "expected_artifacts": [
+    "managed-bootstrap-aarch64-apple-darwin",
+    "managed-bootstrap-x86_64-pc-windows-msvc",
+    "managed-bootstrap-x86_64-unknown-linux-gnu",
+    "model-fullband-apollo-ubuntu-22.04",
+    "model-fullband-apollo-windows-2022",
+    "model-fullband-audiosr-ubuntu-22.04",
+    "model-fullband-audiosr-windows-2022",
+    "model-fullband-mpascnet-ubuntu-22.04",
+    "model-fullband-mpascnet-windows-2022",
+    "model-fullband-universr-ubuntu-22.04",
+    "model-fullband-universr-windows-2022",
+    "windows-rocm-audiosr-regression"
+  ],
+  "missing_artifacts": [],
+  "all_collected_zip_api_digests_verified": true,
+  "all_copied_json_bytes_match_archive_members": true,
+  "audio_files_included": false,
+  "private_music_metrics_included": false,
+  "physical_gpu_validation_included": false,
+  "perceptual_quality_verified": false,
+  "release_publication_attested": false,
+  "scope_notes": [
+    "Managed-bootstrap artifacts verify uv/Python bootstrap only; false ready/verified fields do not represent an installed engine.",
+    "Model evidence uses a public two-second synthetic fixture and hosted CPU inference. No source or candidate waveform is stored here.",
+    "AudioSR/UniverSR spectral gates apply only to controlled synthetic fixtures. Apollo/MPASCNet contain spectral measurements without an SR anomaly verdict.",
+    "The AMD-wheel regression validates real Windows HIP wheels on CPU, not a physical Radeon GPU or complete managed ROCm installation.",
+    "AudioSR state regressions execute at least six real upstream tests without skips, including the exact DDIM step contract.",
+    "Original JSON payloads are copied with read_bytes/write_bytes. The subtree .gitattributes disables line-ending conversion to retain Windows CRLF and Unix LF.",
+    "This index records artifact provenance and collected evidence, not a GitHub Release publication decision."
+  ],
+  "artifacts": [
+    {
+      "id": 16521282167,
+      "name": "managed-bootstrap-aarch64-apple-darwin",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:23:18Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16521282167",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16521282167",
+      "size_bytes": 1011,
+      "github_api_digest": "sha256:26a38e070f5811563ca02b1a19bf7269312f8421de9433a23d00a63442b96635",
+      "downloaded_zip_sha256": "26a38e070f5811563ca02b1a19bf7269312f8421de9433a23d00a63442b96635",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149970084162,
+        "name": "Verify and package (aarch64-apple-darwin)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149970084162"
+      },
+      "records": [
+        {
+          "archive_member": "managed-bootstrap.json",
+          "path": "managed-bootstrap-aarch64-apple-darwin/managed-bootstrap.json",
+          "record_type": "managed_python_bootstrap",
+          "size_bytes": 2466,
+          "sha256": "a3a50bc922932e18400126f6f8c3fde97b5d631dbc88beb074740e6157b6d46a",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 65
+          },
+          "summary": {
+            "bootstrap_verified": true,
+            "engine_environment_verified": false,
+            "model_inference_verified": false,
+            "requested_backend": "cpu",
+            "system": "Darwin",
+            "python_minor": "3.11",
+            "note": "Verified uv and managed Python; installation plan resolved. No engine environment or model inference was verified."
+          }
+        }
+      ]
+    },
+    {
+      "id": 16520892174,
+      "name": "managed-bootstrap-x86_64-pc-windows-msvc",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:25:41Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16520892174",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16520892174",
+      "size_bytes": 1147,
+      "github_api_digest": "sha256:59babac20ec2e131eb991d6ce403fc6ef4bb41699a6a00d427bcaddd119668a1",
+      "downloaded_zip_sha256": "59babac20ec2e131eb991d6ce403fc6ef4bb41699a6a00d427bcaddd119668a1",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149970084648,
+        "name": "Verify and package (x86_64-pc-windows-msvc)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149970084648"
+      },
+      "records": [
+        {
+          "archive_member": "managed-bootstrap.json",
+          "path": "managed-bootstrap-x86_64-pc-windows-msvc/managed-bootstrap.json",
+          "record_type": "managed_python_bootstrap",
+          "size_bytes": 2657,
+          "sha256": "81b3238ca7724e974e726edbd6d80ce746dbc3b0006c4c99ca37cfeef056ec7d",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 66,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "bootstrap_verified": true,
+            "engine_environment_verified": false,
+            "model_inference_verified": false,
+            "requested_backend": "cpu",
+            "system": "Windows",
+            "python_minor": "3.11",
+            "note": "Verified uv and managed Python; installation plan resolved. No engine environment or model inference was verified."
+          }
+        }
+      ]
+    },
+    {
+      "id": 16520862039,
+      "name": "managed-bootstrap-x86_64-unknown-linux-gnu",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:23:46Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16520862039",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16520862039",
+      "size_bytes": 1105,
+      "github_api_digest": "sha256:2404df657af4ab812c6595b5b3d029b897843f2089fa26f575980efd34f5dcbc",
+      "downloaded_zip_sha256": "2404df657af4ab812c6595b5b3d029b897843f2089fa26f575980efd34f5dcbc",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149970084535,
+        "name": "Verify and package (x86_64-unknown-linux-gnu)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149970084535"
+      },
+      "records": [
+        {
+          "archive_member": "managed-bootstrap.json",
+          "path": "managed-bootstrap-x86_64-unknown-linux-gnu/managed-bootstrap.json",
+          "record_type": "managed_python_bootstrap",
+          "size_bytes": 2597,
+          "sha256": "1cf163b43d155e7054d2d04bbae9237256927c646d3d055e46f8878fcdd3b1e8",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 66
+          },
+          "summary": {
+            "bootstrap_verified": true,
+            "engine_environment_verified": false,
+            "model_inference_verified": false,
+            "requested_backend": "cpu",
+            "system": "Linux",
+            "python_minor": "3.11",
+            "note": "Verified uv and managed Python; installation plan resolved. No engine environment or model inference was verified."
+          }
+        }
+      ]
+    },
+    {
+      "id": 16520763027,
+      "name": "model-fullband-apollo-ubuntu-22.04",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:27:14Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16520763027",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16520763027",
+      "size_bytes": 5974,
+      "github_api_digest": "sha256:8019f28dd01c1a9d133d6e254d9047fdd1851ffcc1f862061aee9c512ffc4932",
+      "downloaded_zip_sha256": "8019f28dd01c1a9d133d6e254d9047fdd1851ffcc1f862061aee9c512ffc4932",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548390,
+        "name": "Managed setup and FullBand apollo (ubuntu-22.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548390"
+      },
+      "records": [
+        {
+          "archive_member": "apollo-fullband.json",
+          "path": "model-fullband-apollo-ubuntu-22.04/apollo-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 14978,
+          "sha256": "7e178d67ca189e8e6009d95d22239f6a55df2ee5633ccbed6403e0cc2a02d930",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 450
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "apollo",
+            "actual_device": "cpu",
+            "torch_version": "2.8.0+cpu",
+            "torch_hip_version": null,
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": null,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "applicable": false,
+              "scope": "Spectral measurements only; this engine has no SR anomaly gate",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false
+          }
+        },
+        {
+          "archive_member": "apollo-managed-install.json",
+          "path": "model-fullband-apollo-ubuntu-22.04/apollo-managed-install.json",
+          "record_type": "packaged_managed_engine_install",
+          "size_bytes": 4545,
+          "sha256": "f924e2d083a72c1f27047bcf045ca45c2d8e836ef15fe4d0603c60032bc6318c",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 140
+          },
+          "summary": {
+            "engine": "apollo",
+            "backend": "cpu",
+            "package_version": "0.2.3",
+            "package_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+            "package_target": "x86_64-unknown-linux-gnu",
+            "preinstalled_python_path_supplied": false,
+            "managed_python_inside_fresh_runtime": true,
+            "installer_verified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 16522350258,
+      "name": "model-fullband-apollo-windows-2022",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:28:20Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16522350258",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16522350258",
+      "size_bytes": 5977,
+      "github_api_digest": "sha256:eebf499f1faf94c17f3437c2b7dbba437f10715f9946f9b47ea8deafb82e4828",
+      "downloaded_zip_sha256": "eebf499f1faf94c17f3437c2b7dbba437f10715f9946f9b47ea8deafb82e4828",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548355,
+        "name": "Managed setup and FullBand apollo (windows-2022)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548355"
+      },
+      "records": [
+        {
+          "archive_member": "apollo-fullband.json",
+          "path": "model-fullband-apollo-windows-2022/apollo-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 15360,
+          "sha256": "86cad559a31d52424ee84a859bdc55664bbd5d235a8c839f33c3a87efe53f377",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 450,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "apollo",
+            "actual_device": "cpu",
+            "torch_version": "2.8.0+cpu",
+            "torch_hip_version": null,
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": null,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "applicable": false,
+              "scope": "Spectral measurements only; this engine has no SR anomaly gate",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false
+          }
+        },
+        {
+          "archive_member": "apollo-managed-install.json",
+          "path": "model-fullband-apollo-windows-2022/apollo-managed-install.json",
+          "record_type": "packaged_managed_engine_install",
+          "size_bytes": 4683,
+          "sha256": "41e38ddaea166a6d4f7eb7064cc5a73ba45cffe97ae986334dcfe0f5078346e4",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 141,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "engine": "apollo",
+            "backend": "cpu",
+            "package_version": "0.2.3",
+            "package_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+            "package_target": "x86_64-pc-windows-msvc",
+            "preinstalled_python_path_supplied": false,
+            "managed_python_inside_fresh_runtime": true,
+            "installer_verified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 16521449507,
+      "name": "model-fullband-audiosr-ubuntu-22.04",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:37:10Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16521449507",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16521449507",
+      "size_bytes": 11672,
+      "github_api_digest": "sha256:61a5cea48d91d9221513c3cf9d7e4ebd946bcde842265b2bc35292f2174961ee",
+      "downloaded_zip_sha256": "61a5cea48d91d9221513c3cf9d7e4ebd946bcde842265b2bc35292f2174961ee",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548332,
+        "name": "Managed setup and FullBand audiosr (ubuntu-22.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548332"
+      },
+      "records": [
+        {
+          "archive_member": "audiosr-fullband.json",
+          "path": "model-fullband-audiosr-ubuntu-22.04/audiosr-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 20829,
+          "sha256": "ec4bc05ac0ccba7931dd592c08e54f421376aafbd76f9658374dae99bed9e952",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 563
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "audiosr",
+            "actual_device": "cpu",
+            "torch_version": "2.9.1+cpu",
+            "torch_hip_version": null,
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": 50,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "passed": true,
+              "applicable": true,
+              "flags": [],
+              "scope": "Gross-corruption regression for the synthetic SR fixture only",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false,
+            "audiosr_conditioning_validation": {
+              "passed": true,
+              "latent_scale_factor": 0.3342401385307312,
+              "conditioning_scale_factor": 0.3342401385307312,
+              "shared_reference_after_load_and_device_placement": true
+            }
+          }
+        },
+        {
+          "archive_member": "audiosr-load-equivalence.json",
+          "path": "model-fullband-audiosr-ubuntu-22.04/audiosr-load-equivalence.json",
+          "record_type": "audiosr_cpu_50_step_copy_load_equivalence",
+          "size_bytes": 17439,
+          "sha256": "e4e36f3cff5077f8fbeb19e99e08fa632cd9144212ba5da5cd025f97b9c98c8f",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 504
+          },
+          "summary": {
+            "status": "passed",
+            "private_audio_used": false,
+            "physical_gpu_tested": false,
+            "steps": 50,
+            "seed": 42,
+            "guidance_scale": 3.5,
+            "fixture": {
+              "version": "nonperiodic-stereo-chirps-transients-v1",
+              "channels": "monoMid",
+              "seconds": 2.0
+            },
+            "comparison": {
+              "fixed_copy_max_abs_error": 0.0,
+              "fixed_copy_rmse": 0.0,
+              "fixed_copy_bit_identical": true,
+              "stale_scale_rmse": 0.08808273071293701,
+              "reference_rms": 0.06630806807691801,
+              "stale_scale_relative_rmse": 1.3283863226230657
+            },
+            "perceptual_quality_verified": false
+          }
+        },
+        {
+          "archive_member": "audiosr-managed-install.json",
+          "path": "model-fullband-audiosr-ubuntu-22.04/audiosr-managed-install.json",
+          "record_type": "packaged_managed_engine_install",
+          "size_bytes": 6854,
+          "sha256": "0ce99d454c89bc941a2f673b3f37542d0eb0e3356bd771e85a255a831ca6e2d1",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 209
+          },
+          "summary": {
+            "engine": "audiosr",
+            "backend": "cpu",
+            "package_version": "0.2.3",
+            "package_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+            "package_target": "x86_64-unknown-linux-gnu",
+            "preinstalled_python_path_supplied": false,
+            "managed_python_inside_fresh_runtime": true,
+            "installer_verified": true,
+            "audiosr_state_regression": {
+              "passed": true,
+              "tests_run": 6,
+              "skipped": 0,
+              "torch_version": "2.9.1+cpu",
+              "audiosr_version": "0.0.7+sonora.4",
+              "actual_compute_device": "cpu",
+              "physical_gpu_tested": false,
+              "purpose": "Actual upstream conditioning input, copy-load equivalence and exact DDIM schedules; not a listening test"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16521102773,
+      "name": "model-fullband-audiosr-windows-2022",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:30:17Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16521102773",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16521102773",
+      "size_bytes": 8876,
+      "github_api_digest": "sha256:020ff104c55a0ae6ad3393680502ead16dffa0362a4cbe94c347e46d8fd57338",
+      "downloaded_zip_sha256": "020ff104c55a0ae6ad3393680502ead16dffa0362a4cbe94c347e46d8fd57338",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548365,
+        "name": "Managed setup and FullBand audiosr (windows-2022)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548365"
+      },
+      "records": [
+        {
+          "archive_member": "audiosr-fullband.json",
+          "path": "model-fullband-audiosr-windows-2022/audiosr-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 21319,
+          "sha256": "adf17627eaee4c133a67b6663c6cd69a66c05126c5e9f23502f468900c46faa8",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 563,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "audiosr",
+            "actual_device": "cpu",
+            "torch_version": "2.9.1+cpu",
+            "torch_hip_version": null,
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": 50,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "passed": true,
+              "applicable": true,
+              "flags": [],
+              "scope": "Gross-corruption regression for the synthetic SR fixture only",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false,
+            "audiosr_conditioning_validation": {
+              "passed": true,
+              "latent_scale_factor": 0.3342401385307312,
+              "conditioning_scale_factor": 0.3342401385307312,
+              "shared_reference_after_load_and_device_placement": true
+            }
+          }
+        },
+        {
+          "archive_member": "audiosr-managed-install.json",
+          "path": "model-fullband-audiosr-windows-2022/audiosr-managed-install.json",
+          "record_type": "packaged_managed_engine_install",
+          "size_bytes": 7036,
+          "sha256": "d01ac0d723ec10be458ae6ed541b1ac915269f35d0a48efe1a55b88c7f0e1918",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 209,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "engine": "audiosr",
+            "backend": "cpu",
+            "package_version": "0.2.3",
+            "package_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+            "package_target": "x86_64-pc-windows-msvc",
+            "preinstalled_python_path_supplied": false,
+            "managed_python_inside_fresh_runtime": true,
+            "installer_verified": true,
+            "audiosr_state_regression": {
+              "passed": true,
+              "tests_run": 6,
+              "skipped": 0,
+              "torch_version": "2.9.1+cpu",
+              "audiosr_version": "0.0.7+sonora.4",
+              "actual_compute_device": "cpu",
+              "physical_gpu_tested": false,
+              "purpose": "Actual upstream conditioning input, copy-load equivalence and exact DDIM schedules; not a listening test"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16520567615,
+      "name": "model-fullband-mpascnet-ubuntu-22.04",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:27:31Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16520567615",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16520567615",
+      "size_bytes": 6057,
+      "github_api_digest": "sha256:a358ac6da280ff7eba3ddc1bdd425de9d17a7d059d0f389a669d15eeb0edc3bf",
+      "downloaded_zip_sha256": "a358ac6da280ff7eba3ddc1bdd425de9d17a7d059d0f389a669d15eeb0edc3bf",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548460,
+        "name": "Managed setup and FullBand mpascnet (ubuntu-22.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548460"
+      },
+      "records": [
+        {
+          "archive_member": "mpascnet-fullband.json",
+          "path": "model-fullband-mpascnet-ubuntu-22.04/mpascnet-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 15007,
+          "sha256": "31b75152460041a97344686dba7ca414a6eb1890fdba1122141dc56064b9f48b",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 452
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "mpascnet",
+            "actual_device": "cpu",
+            "torch_version": "2.8.0+cpu",
+            "torch_hip_version": null,
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": null,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "applicable": false,
+              "scope": "Spectral measurements only; this engine has no SR anomaly gate",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false
+          }
+        },
+        {
+          "archive_member": "mpascnet-managed-install.json",
+          "path": "model-fullband-mpascnet-ubuntu-22.04/mpascnet-managed-install.json",
+          "record_type": "packaged_managed_engine_install",
+          "size_bytes": 4605,
+          "sha256": "259789dadd9cae4e96c7454d93aa79016e281e6125abfaed654170defc2368dc",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 142
+          },
+          "summary": {
+            "engine": "mpascnet",
+            "backend": "cpu",
+            "package_version": "0.2.3",
+            "package_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+            "package_target": "x86_64-unknown-linux-gnu",
+            "preinstalled_python_path_supplied": false,
+            "managed_python_inside_fresh_runtime": true,
+            "installer_verified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 16520967479,
+      "name": "model-fullband-mpascnet-windows-2022",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:27:29Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16520967479",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16520967479",
+      "size_bytes": 6047,
+      "github_api_digest": "sha256:47d6ce2d246037e4af89bd4f5f5ee8b4e3f375919e472ff8e175b9870a8d26c2",
+      "downloaded_zip_sha256": "47d6ce2d246037e4af89bd4f5f5ee8b4e3f375919e472ff8e175b9870a8d26c2",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548291,
+        "name": "Managed setup and FullBand mpascnet (windows-2022)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548291"
+      },
+      "records": [
+        {
+          "archive_member": "mpascnet-fullband.json",
+          "path": "model-fullband-mpascnet-windows-2022/mpascnet-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 15389,
+          "sha256": "70741cc429da8d1fe09bb73c92369441c755bcd834d91f815e4a0cb4e3fa0aaa",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 452,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "mpascnet",
+            "actual_device": "cpu",
+            "torch_version": "2.8.0+cpu",
+            "torch_hip_version": null,
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": null,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "applicable": false,
+              "scope": "Spectral measurements only; this engine has no SR anomaly gate",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false
+          }
+        },
+        {
+          "archive_member": "mpascnet-managed-install.json",
+          "path": "model-fullband-mpascnet-windows-2022/mpascnet-managed-install.json",
+          "record_type": "packaged_managed_engine_install",
+          "size_bytes": 4745,
+          "sha256": "97a1087ffbc7058ddd866b88b1b4c207d2177dc1559224fb0332ffb3d197f6f9",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 143,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "engine": "mpascnet",
+            "backend": "cpu",
+            "package_version": "0.2.3",
+            "package_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+            "package_target": "x86_64-pc-windows-msvc",
+            "preinstalled_python_path_supplied": false,
+            "managed_python_inside_fresh_runtime": true,
+            "installer_verified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 16522525677,
+      "name": "model-fullband-universr-ubuntu-22.04",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:31:57Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16522525677",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16522525677",
+      "size_bytes": 6410,
+      "github_api_digest": "sha256:826ecf95172ef7ef64b92a27ba207cde49ef266744ab89356f4e59d7de6a7690",
+      "downloaded_zip_sha256": "826ecf95172ef7ef64b92a27ba207cde49ef266744ab89356f4e59d7de6a7690",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548304,
+        "name": "Managed setup and FullBand universr (ubuntu-22.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548304"
+      },
+      "records": [
+        {
+          "archive_member": "universr-fullband.json",
+          "path": "model-fullband-universr-ubuntu-22.04/universr-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 16099,
+          "sha256": "fd0c689a8332e44c46e8b54cbaddf462182b582a65508fc7230fa9f8f4dd2a23",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 470
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "universr",
+            "actual_device": "cpu",
+            "torch_version": "2.8.0+cpu",
+            "torch_hip_version": null,
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": 4,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "passed": true,
+              "applicable": true,
+              "flags": [],
+              "scope": "Gross-corruption regression for the synthetic SR fixture only",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false
+          }
+        },
+        {
+          "archive_member": "universr-managed-install.json",
+          "path": "model-fullband-universr-ubuntu-22.04/universr-managed-install.json",
+          "record_type": "packaged_managed_engine_install",
+          "size_bytes": 4758,
+          "sha256": "908cfbfcca36876751ae1b0caa87af8a066d02b0ec2610ae00920a00cb8e2745",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 0,
+            "lf_without_cr_count": 147
+          },
+          "summary": {
+            "engine": "universr",
+            "backend": "cpu",
+            "package_version": "0.2.3",
+            "package_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+            "package_target": "x86_64-unknown-linux-gnu",
+            "preinstalled_python_path_supplied": false,
+            "managed_python_inside_fresh_runtime": true,
+            "installer_verified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 16522311084,
+      "name": "model-fullband-universr-windows-2022",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:30:47Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16522311084",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16522311084",
+      "size_bytes": 6419,
+      "github_api_digest": "sha256:5e7d0ed514e883cf066460b01a29edfb92fb3ba9ea81a35691a4823c00963eb2",
+      "downloaded_zip_sha256": "5e7d0ed514e883cf066460b01a29edfb92fb3ba9ea81a35691a4823c00963eb2",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548369,
+        "name": "Managed setup and FullBand universr (windows-2022)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548369"
+      },
+      "records": [
+        {
+          "archive_member": "universr-fullband.json",
+          "path": "model-fullband-universr-windows-2022/universr-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 16503,
+          "sha256": "c1b5d4a6434f6d38d47add2abf46b5b9075820924db96a9ed4031891430bd3eb",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 470,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "universr",
+            "actual_device": "cpu",
+            "torch_version": "2.8.0+cpu",
+            "torch_hip_version": null,
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": 4,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "passed": true,
+              "applicable": true,
+              "flags": [],
+              "scope": "Gross-corruption regression for the synthetic SR fixture only",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false
+          }
+        },
+        {
+          "archive_member": "universr-managed-install.json",
+          "path": "model-fullband-universr-windows-2022/universr-managed-install.json",
+          "record_type": "packaged_managed_engine_install",
+          "size_bytes": 4904,
+          "sha256": "3c903861e45c029ccb61ee159b1e0e54234f95ea65f37b0aa6ff6d8d858a0d4a",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 148,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "engine": "universr",
+            "backend": "cpu",
+            "package_version": "0.2.3",
+            "package_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+            "package_target": "x86_64-pc-windows-msvc",
+            "preinstalled_python_path_supplied": false,
+            "managed_python_inside_fresh_runtime": true,
+            "installer_verified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 16520819674,
+      "name": "windows-rocm-audiosr-regression",
+      "run_id": 48781282599,
+      "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+      "created_at": "2026-12-11T12:41:40Z",
+      "api_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16520819674",
+      "web_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/artifacts/16520819674",
+      "size_bytes": 10946,
+      "github_api_digest": "sha256:8c38db8ede8d205cc26dbaf462f442d1db9b36f622c1b3f62ece3b3bb37d0306",
+      "downloaded_zip_sha256": "8c38db8ede8d205cc26dbaf462f442d1db9b36f622c1b3f62ece3b3bb37d0306",
+      "github_api_digest_verified": true,
+      "job": {
+        "id": 149973548229,
+        "name": "Windows AMD wheels / AudioSR import and CPU FullBand regression",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599/job/149973548229"
+      },
+      "records": [
+        {
+          "archive_member": "audiosr-windows-rocm-cpu-fullband.json",
+          "path": "windows-rocm-audiosr-regression/audiosr-windows-rocm-cpu-fullband.json",
+          "record_type": "official_checkpoint_cpu_fullband_and_highband",
+          "size_bytes": 21414,
+          "sha256": "2394c38af371c3a5d8a3674d47d788c86e0f5d20221ee3c27da343480a5d60c4",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 563,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "status": "passed",
+            "engine": "audiosr",
+            "actual_device": "cpu",
+            "torch_version": "2.9.1+rocm7.2.1",
+            "torch_hip_version": "7.2.53211-158bd99533",
+            "physical_gpu_tested": false,
+            "private_audio_used": false,
+            "fixture_seconds": 2.0,
+            "default_steps": 50,
+            "default_steps_and_blocks_used": true,
+            "fusion_modes": [
+              "full-band",
+              "high-band"
+            ],
+            "candidate_spectral_validation": {
+              "passed": true,
+              "applicable": true,
+              "flags": [],
+              "scope": "Gross-corruption regression for the synthetic SR fixture only",
+              "perceptual_quality_verified": false
+            },
+            "perceptual_quality_verified": false,
+            "audiosr_conditioning_validation": {
+              "passed": true,
+              "latent_scale_factor": 0.3342401385307312,
+              "conditioning_scale_factor": 0.3342401385307312,
+              "shared_reference_after_load_and_device_placement": true
+            }
+          }
+        },
+        {
+          "archive_member": "audiosr-windows-rocm-import.json",
+          "path": "windows-rocm-audiosr-regression/audiosr-windows-rocm-import.json",
+          "record_type": "windows_amd_wheel_import_and_cpu_inference",
+          "size_bytes": 12674,
+          "sha256": "b95b740835e4ba0d2e5c3c9087afabafa08e4c05576d1398bbe26442b9c8dfe4",
+          "byte_identical_to_archive_member": true,
+          "line_endings": {
+            "crlf_count": 297,
+            "lf_without_cr_count": 0
+          },
+          "summary": {
+            "status": "passed",
+            "actual_compute_device": "cpu",
+            "physical_gpu_tested": false,
+            "managed_rocm_install_verified": false,
+            "actual_checkpoint_cpu_inference": true,
+            "audiosr_ddim_steps": 50,
+            "fullband_and_highband_passed": true,
+            "inference_import": {
+              "torch_version": "2.9.1+rocm7.2.1",
+              "torch_hip_version": "7.2.53211-158bd99533",
+              "distributed_available": false,
+              "distributed_group_present": false,
+              "audiosr_version": "0.0.7+sonora.4",
+              "inference_import_passed": true,
+              "clap_imported": false,
+              "distributed_nn_imported": false,
+              "actual_compute_device": "cpu",
+              "physical_gpu_tested": false
+            },
+            "audiosr_state_regression": {
+              "passed": true,
+              "tests_run": 6,
+              "skipped": 0,
+              "torch_version": "2.9.1+rocm7.2.1",
+              "audiosr_version": "0.0.7+sonora.4",
+              "actual_compute_device": "cpu",
+              "physical_gpu_tested": false,
+              "purpose": "Actual upstream conditioning input, copy-load equivalence and exact DDIM schedules; not a listening test"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-12-11T12:26:29.862325+00:00",
+  "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+  "run_id": 48781282599,
+  "run_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599",
+  "status": "passed",
+  "native_platform_count": 3,
+  "jobs": [
+    {
+      "target": "aarch64-apple-darwin",
+      "job_id": 149970084162,
+      "job_name": "Verify and package (aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_sha256": "652c7d0b1fcce843a579a8e315761619dde48251de6f800194fffc988b86de94",
+      "decoded_log_bytes": 154830,
+      "log_scope": "SHA-256 of UTF-8 re-encoding of the GitHub connector decoded job log",
+      "core_tests_passed": 21,
+      "desktop_tests_passed": 23,
+      "intentionally_ignored_tests": [
+        "jobs::tests::worker_child_wait_fixture"
+      ],
+      "new_desktop_regressions": {
+        "app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch": "2026-12-11T12:21:14.4527050Z test app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch ... ok",
+        "app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked": "2026-12-11T12:21:14.2036510Z test app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked ... ok",
+        "jobs::tests::python_worker_ignores_inherited_python_home_and_module_path": "2026-12-11T12:21:14.6499880Z test jobs::tests::python_worker_ignores_inherited_python_home_and_module_path ... ok"
+      },
+      "core_regressions": {
+        "bypass_is_exact_even_above_ceiling": "2026-12-11T12:21:12.7737470Z test bypass_is_exact_even_above_ceiling ... ok",
+        "invalid_and_cancelled_jobs_never_produce_audio": "2026-12-11T12:21:12.8821200Z test invalid_and_cancelled_jobs_never_produce_audio ... ok",
+        "high_band_keeps_side_and_protects_low_band": "2026-12-11T12:21:12.9137330Z test high_band_keeps_side_and_protects_low_band ... ok",
+        "silence_cannot_be_filled_with_generated_noise": "2026-12-11T12:21:13.2810560Z test silence_cannot_be_filled_with_generated_noise ... ok",
+        "fullband_mono_candidate_preserves_existing_side": "2026-12-11T12:21:12.8598880Z test fullband_mono_candidate_preserves_existing_side ... ok",
+        "linked_ceiling_and_dc_cleanup_do_not_clip": "2026-12-11T12:21:12.9357540Z test linked_ceiling_and_dc_cleanup_do_not_clip ... ok",
+        "wav_roundtrip_and_no_clobber": "2026-12-11T12:21:13.3442340Z test wav_roundtrip_and_no_clobber ... ok",
+        "mismatched_candidate_is_rejected": "2026-12-11T12:21:12.9496350Z test mismatched_candidate_is_rejected ... ok",
+        "resampling_preserves_duration_and_constant_stereo": "2026-12-11T12:21:13.0973430Z test resampling_preserves_duration_and_constant_stereo ... ok",
+        "resampling_rejects_aliasing_on_downsample": "2026-12-11T12:21:13.1074060Z test resampling_rejects_aliasing_on_downsample ... ok",
+        "analysis_uses_channel_power_not_cancelling_mono_sum": "2026-12-11T12:21:12.7530210Z test analysis_uses_channel_power_not_cancelling_mono_sum ... ok",
+        "zero_strength_is_identity_below_ceiling": "2026-12-11T12:21:13.4266170Z test zero_strength_is_identity_below_ceiling ... ok",
+        "shared_dc_does_not_make_unrelated_candidates_match": "2026-12-11T12:21:13.1274940Z test shared_dc_does_not_make_unrelated_candidates_match ... ok",
+        "one_shared_delay_and_gain_are_recovered": "2026-12-11T12:21:13.0872610Z test one_shared_delay_and_gain_are_recovered ... ok",
+        "exact_mono_mid_candidate_matches_side_dominated_stereo": "2026-12-11T12:21:13.0772020Z test exact_mono_mid_candidate_matches_side_dominated_stereo ... ok",
+        "side_only_stereo_rejects_invented_mono_mid": "2026-12-11T12:21:13.1375590Z test side_only_stereo_rejects_invented_mono_mid ... ok",
+        "identical_dc_only_candidate_is_a_valid_identity": "2026-12-11T12:21:12.8720600Z test identical_dc_only_candidate_is_a_valid_identity ... ok",
+        "truncated_wav_is_rejected_instead_of_becoming_shorter_audio": "2026-12-11T12:21:13.3643690Z test truncated_wav_is_rejected_instead_of_becoming_shorter_audio ... ok",
+        "large_downsampling_ratios_preserve_passband_and_reject_aliases": "2026-12-11T12:21:13.9479070Z test large_downsampling_ratios_preserve_passband_and_reject_aliases ... ok",
+        "resampling_short_inputs_retains_duration_dc_and_channel_linking": "2026-12-11T12:21:13.3340640Z test resampling_short_inputs_retains_duration_dc_and_channel_linking ... ok",
+        "analysis_does_not_count_dc_window_leakage_as_audio_bandwidth": "2026-12-11T12:21:12.7636890Z test analysis_does_not_count_dc_window_leakage_as_audio_bandwidth ... ok"
+      },
+      "rust_test_summaries": [
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 21,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 23,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "required_steps": {
+        "Check formatting": "success",
+        "Lint Rust": "success",
+        "Test Rust audio and application logic": "success",
+        "Test worker validation and audio stitching": "success",
+        "Test full-band contracts and AudioSR compatibility packaging": "success",
+        "Build native release executables": "success",
+        "Bootstrap managed Python through the native runtime manager": "success",
+        "Exercise CLI and headless desktop entry points": "success",
+        "Assemble portable archive and checksums": "success",
+        "Upload portable packages": "success"
+      },
+      "desktop_renderer_capture": "skipped"
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "job_id": 149970084648,
+      "job_name": "Verify and package (x86_64-pc-windows-msvc)",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_sha256": "7de5507f008558f64bf0c9630b1b643de3026ec4089a81f5a1b5818ee26f6234",
+      "decoded_log_bytes": 147682,
+      "log_scope": "SHA-256 of UTF-8 re-encoding of the GitHub connector decoded job log",
+      "core_tests_passed": 21,
+      "desktop_tests_passed": 23,
+      "intentionally_ignored_tests": [
+        "jobs::tests::worker_child_wait_fixture"
+      ],
+      "new_desktop_regressions": {
+        "app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch": "2026-12-11T12:22:17.7988776Z test app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch ... ok",
+        "app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked": "2026-12-11T12:22:17.7804743Z test app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked ... ok",
+        "jobs::tests::python_worker_ignores_inherited_python_home_and_module_path": "2026-12-11T12:22:19.2670379Z test jobs::tests::python_worker_ignores_inherited_python_home_and_module_path ... ok"
+      },
+      "core_regressions": {
+        "bypass_is_exact_even_above_ceiling": "2026-12-11T12:22:15.9790626Z test bypass_is_exact_even_above_ceiling ... ok",
+        "invalid_and_cancelled_jobs_never_produce_audio": "2026-12-11T12:22:16.0053449Z test invalid_and_cancelled_jobs_never_produce_audio ... ok",
+        "high_band_keeps_side_and_protects_low_band": "2026-12-11T12:22:16.2032935Z test high_band_keeps_side_and_protects_low_band ... ok",
+        "silence_cannot_be_filled_with_generated_noise": "2026-12-11T12:22:16.6020250Z test silence_cannot_be_filled_with_generated_noise ... ok",
+        "fullband_mono_candidate_preserves_existing_side": "2026-12-11T12:22:16.1058747Z test fullband_mono_candidate_preserves_existing_side ... ok",
+        "linked_ceiling_and_dc_cleanup_do_not_clip": "2026-12-11T12:22:16.1439973Z test linked_ceiling_and_dc_cleanup_do_not_clip ... ok",
+        "wav_roundtrip_and_no_clobber": "2026-12-11T12:22:16.5443522Z test wav_roundtrip_and_no_clobber ... ok",
+        "mismatched_candidate_is_rejected": "2026-12-11T12:22:16.1635750Z test mismatched_candidate_is_rejected ... ok",
+        "resampling_preserves_duration_and_constant_stereo": "2026-12-11T12:22:16.2358326Z test resampling_preserves_duration_and_constant_stereo ... ok",
+        "resampling_rejects_aliasing_on_downsample": "2026-12-11T12:22:16.2652217Z test resampling_rejects_aliasing_on_downsample ... ok",
+        "analysis_uses_channel_power_not_cancelling_mono_sum": "2026-12-11T12:22:15.9602518Z test analysis_uses_channel_power_not_cancelling_mono_sum ... ok",
+        "zero_strength_is_identity_below_ceiling": "2026-12-11T12:22:16.6624920Z test zero_strength_is_identity_below_ceiling ... ok",
+        "shared_dc_does_not_make_unrelated_candidates_match": "2026-12-11T12:22:16.4016274Z test shared_dc_does_not_make_unrelated_candidates_match ... ok",
+        "one_shared_delay_and_gain_are_recovered": "2026-12-11T12:22:16.3434079Z test one_shared_delay_and_gain_are_recovered ... ok",
+        "exact_mono_mid_candidate_matches_side_dominated_stereo": "2026-12-11T12:22:16.4091533Z test exact_mono_mid_candidate_matches_side_dominated_stereo ... ok",
+        "side_only_stereo_rejects_invented_mono_mid": "2026-12-11T12:22:16.4249003Z test side_only_stereo_rejects_invented_mono_mid ... ok",
+        "identical_dc_only_candidate_is_a_valid_identity": "2026-12-11T12:22:16.0043061Z test identical_dc_only_candidate_is_a_valid_identity ... ok",
+        "truncated_wav_is_rejected_instead_of_becoming_shorter_audio": "2026-12-11T12:22:16.5354842Z test truncated_wav_is_rejected_instead_of_becoming_shorter_audio ... ok",
+        "large_downsampling_ratios_preserve_passband_and_reject_aliases": "2026-12-11T12:22:17.3564670Z test large_downsampling_ratios_preserve_passband_and_reject_aliases ... ok",
+        "resampling_short_inputs_retains_duration_dc_and_channel_linking": "2026-12-11T12:22:16.6107756Z test resampling_short_inputs_retains_duration_dc_and_channel_linking ... ok",
+        "analysis_does_not_count_dc_window_leakage_as_audio_bandwidth": "2026-12-11T12:22:15.9697858Z test analysis_does_not_count_dc_window_leakage_as_audio_bandwidth ... ok"
+      },
+      "rust_test_summaries": [
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 21,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 23,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "required_steps": {
+        "Check formatting": "success",
+        "Lint Rust": "success",
+        "Test Rust audio and application logic": "success",
+        "Test worker validation and audio stitching": "success",
+        "Test full-band contracts and AudioSR compatibility packaging": "success",
+        "Build native release executables": "success",
+        "Bootstrap managed Python through the native runtime manager": "success",
+        "Exercise CLI and headless desktop entry points": "success",
+        "Assemble portable archive and checksums": "success",
+        "Upload portable packages": "success"
+      },
+      "desktop_renderer_capture": "skipped"
+    },
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "job_id": 149970084535,
+      "job_name": "Verify and package (x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "decoded_log_sha256": "02e6c276ac9d0d12cbe0ef41b226247930365a4bb968c0efc2c3d289aa9f37ba",
+      "decoded_log_bytes": 202592,
+      "log_scope": "SHA-256 of UTF-8 re-encoding of the GitHub connector decoded job log",
+      "core_tests_passed": 21,
+      "desktop_tests_passed": 23,
+      "intentionally_ignored_tests": [
+        "jobs::tests::worker_child_wait_fixture"
+      ],
+      "new_desktop_regressions": {
+        "app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch": "2026-12-11T12:21:22.0432370Z test app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch ... ok",
+        "app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked": "2026-12-11T12:21:22.0300495Z test app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked ... ok",
+        "jobs::tests::python_worker_ignores_inherited_python_home_and_module_path": "2026-12-11T12:21:22.0993490Z test jobs::tests::python_worker_ignores_inherited_python_home_and_module_path ... ok"
+      },
+      "core_regressions": {
+        "bypass_is_exact_even_above_ceiling": "2026-12-11T12:21:20.8673866Z test bypass_is_exact_even_above_ceiling ... ok",
+        "invalid_and_cancelled_jobs_never_produce_audio": "2026-12-11T12:21:20.8850095Z test invalid_and_cancelled_jobs_never_produce_audio ... ok",
+        "high_band_keeps_side_and_protects_low_band": "2026-12-11T12:21:20.9916845Z test high_band_keeps_side_and_protects_low_band ... ok",
+        "silence_cannot_be_filled_with_generated_noise": "2026-12-11T12:21:21.2268782Z test silence_cannot_be_filled_with_generated_noise ... ok",
+        "fullband_mono_candidate_preserves_existing_side": "2026-12-11T12:21:20.9360387Z test fullband_mono_candidate_preserves_existing_side ... ok",
+        "linked_ceiling_and_dc_cleanup_do_not_clip": "2026-12-11T12:21:20.9570262Z test linked_ceiling_and_dc_cleanup_do_not_clip ... ok",
+        "wav_roundtrip_and_no_clobber": "2026-12-11T12:21:21.1560367Z test wav_roundtrip_and_no_clobber ... ok",
+        "mismatched_candidate_is_rejected": "2026-12-11T12:21:20.9690224Z test mismatched_candidate_is_rejected ... ok",
+        "resampling_preserves_duration_and_constant_stereo": "2026-12-11T12:21:21.0140361Z test resampling_preserves_duration_and_constant_stereo ... ok",
+        "resampling_rejects_aliasing_on_downsample": "2026-12-11T12:21:21.0370210Z test resampling_rejects_aliasing_on_downsample ... ok",
+        "analysis_uses_channel_power_not_cancelling_mono_sum": "2026-12-11T12:21:20.8580362Z test analysis_uses_channel_power_not_cancelling_mono_sum ... ok",
+        "zero_strength_is_identity_below_ceiling": "2026-12-11T12:21:21.2362099Z test zero_strength_is_identity_below_ceiling ... ok",
+        "shared_dc_does_not_make_unrelated_candidates_match": "2026-12-11T12:21:21.1131469Z test shared_dc_does_not_make_unrelated_candidates_match ... ok",
+        "one_shared_delay_and_gain_are_recovered": "2026-12-11T12:21:21.0722386Z test one_shared_delay_and_gain_are_recovered ... ok",
+        "exact_mono_mid_candidate_matches_side_dominated_stereo": "2026-12-11T12:21:21.1181441Z test exact_mono_mid_candidate_matches_side_dominated_stereo ... ok",
+        "side_only_stereo_rejects_invented_mono_mid": "2026-12-11T12:21:21.1280354Z test side_only_stereo_rejects_invented_mono_mid ... ok",
+        "identical_dc_only_candidate_is_a_valid_identity": "2026-12-11T12:21:20.8830203Z test identical_dc_only_candidate_is_a_valid_identity ... ok",
+        "truncated_wav_is_rejected_instead_of_becoming_shorter_audio": "2026-12-11T12:21:21.1550970Z test truncated_wav_is_rejected_instead_of_becoming_shorter_audio ... ok",
+        "large_downsampling_ratios_preserve_passband_and_reject_aliases": "2026-12-11T12:21:21.8020848Z test large_downsampling_ratios_preserve_passband_and_reject_aliases ... ok",
+        "resampling_short_inputs_retains_duration_dc_and_channel_linking": "2026-12-11T12:21:21.3047352Z test resampling_short_inputs_retains_duration_dc_and_channel_linking ... ok",
+        "analysis_does_not_count_dc_window_leakage_as_audio_bandwidth": "2026-12-11T12:21:20.8640172Z test analysis_does_not_count_dc_window_leakage_as_audio_bandwidth ... ok"
+      },
+      "rust_test_summaries": [
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 21,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 23,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "required_steps": {
+        "Check formatting": "success",
+        "Lint Rust": "success",
+        "Test Rust audio and application logic": "success",
+        "Test worker validation and audio stitching": "success",
+        "Test full-band contracts and AudioSR compatibility packaging": "success",
+        "Build native release executables": "success",
+        "Bootstrap managed Python through the native runtime manager": "success",
+        "Exercise CLI and headless desktop entry points": "success",
+        "Assemble portable archive and checksums": "success",
+        "Upload portable packages": "success"
+      },
+      "desktop_renderer_capture": "success"
+    }
+  ],
+  "pending_targets": [],
+  "scope": {
+    "new_desktop_regressions_verified_per_platform": 3,
+    "full_native_core_suite_verified": true,
+    "full_native_desktop_suite_verified": true,
+    "physical_gpu_tested": false,
+    "actual_audio_device_playback_tested": false,
+    "model_inference_attested_by_this_report": false,
+    "release_publication_attested_by_this_report": false
+  }
+}

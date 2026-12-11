@@ -1,0 +1,2 @@
+# Preserve exact original CI JSON bytes, including Windows CRLF.
+*.json -text

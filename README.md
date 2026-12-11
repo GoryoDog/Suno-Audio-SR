@@ -8,6 +8,7 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 
 - [論文調査と復元方針](docs/research-ja.md)
 - [使い方・モデル導入](docs/usage-ja.md)
+- [おすすめの処理順・複数段の比較](docs/processing-order-ja.md)
 - [評価方法と検証範囲](docs/evaluation.md)
 - [v0.2.3 の追加監査・修正・検証](docs/validation-v0.2.3.md) / [v0.2.2 のAudioSR候補ノイズ修正](docs/validation-v0.2.2.md) / [v0.2.1 のWindows ROCm修正](docs/validation-v0.2.1.md)
 - [Radeon・Python自動導入の仕組み](docs/radeon-and-setup-ja.md)
@@ -18,7 +19,7 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 
 ## 画面
 
-**v0.2.3の追加監査:** AudioSRの実行ステップ数、SRの帯域設定、Python環境の一致、逆相寄りのステレオの位置合わせ、途中切れファイル、極端なレート変換を修正しました。既定のAudioSR 50 steps、互換wheel、モデル重みは維持しています。[再現条件・回帰試験・確認範囲](docs/validation-v0.2.3.md)。
+**v0.2.3の追加監査:** AudioSRの実行ステップ数、SRの帯域設定、Python環境の一致、逆相寄りのステレオの位置合わせ、途中切れファイル、極端なレート変換、DCを含むスペクトル診断を修正しました。既定のAudioSR 50 steps、互換wheel、モデル重みは維持しています。[再現条件・回帰試験・確認範囲](docs/validation-v0.2.3.md)。
 
 **v0.2.0 / v0.2.1でAudioSRのAI candidateが高いノイズになる場合:** v0.2.2では、重み読み込み後に条件入力のスケールが初期値のまま残る不具合を修正しました。新しい配布フォルダーのアプリで候補を生成し直してください。既存の管理Python・AudioSR `.4`・モデル重みはそのまま使えます。候補自体を保存する **Export AI candidate** も追加しました。[原因・確認範囲・更新手順](docs/validation-v0.2.2.md)。
 

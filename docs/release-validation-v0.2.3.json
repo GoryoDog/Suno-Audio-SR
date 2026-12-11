@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-12-11T12:43:31.981246+00:00",
+  "source_commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+  "version": "0.2.3",
+  "run_id": 48781282599,
+  "run_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48781282599",
+  "workflow_status": "completed",
+  "workflow_conclusion": "success",
+  "release": {
+    "id": 478162307,
+    "tag": "v0.2.3",
+    "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.3",
+    "published_at": "2026-12-11T12:41:58Z",
+    "draft": false,
+    "prerelease": false,
+    "tag_commit_verified": "2abbfa246b09a27c1d65ed5469c1a65588af0891"
+  },
+  "jobs": [
+    {
+      "id": 149970084162,
+      "name": "Verify and package (aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149970084535,
+      "name": "Verify and package (x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149970084648,
+      "name": "Verify and package (x86_64-pc-windows-msvc)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548229,
+      "name": "Windows AMD wheels / AudioSR import and CPU FullBand regression",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548291,
+      "name": "Managed setup and FullBand mpascnet (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548304,
+      "name": "Managed setup and FullBand universr (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548332,
+      "name": "Managed setup and FullBand audiosr (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548355,
+      "name": "Managed setup and FullBand apollo (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548365,
+      "name": "Managed setup and FullBand audiosr (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548369,
+      "name": "Managed setup and FullBand universr (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548390,
+      "name": "Managed setup and FullBand apollo (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149973548460,
+      "name": "Managed setup and FullBand mpascnet (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149982173663,
+      "name": "Publish verified tag to GitHub Releases",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "assets": [
+    {
+      "id": 865353156,
+      "name": "SHA256SUMS",
+      "size": 348,
+      "digest": "sha256:c25f0346ddfc6bc953bd72bd8524c9e4373a3103c18c26659282850830d2f93d",
+      "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.3/SHA256SUMS",
+      "download_sha256": "c25f0346ddfc6bc953bd72bd8524c9e4373a3103c18c26659282850830d2f93d",
+      "download_verified": true
+    },
+    {
+      "id": 865353153,
+      "name": "sonora-restore-0.2.3-aarch64-apple-darwin.tar.gz",
+      "size": 6584675,
+      "digest": "sha256:77a71ba3edeb43ffca544bd8c972c36cfb9e2f1e932198ca77540a443080d632",
+      "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.3/sonora-restore-0.2.3-aarch64-apple-darwin.tar.gz",
+      "download_sha256": "77a71ba3edeb43ffca544bd8c972c36cfb9e2f1e932198ca77540a443080d632",
+      "download_verified": true,
+      "build_info": {
+        "version": "0.2.3",
+        "commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+        "target": "aarch64-apple-darwin",
+        "built_at_utc": "2026-12-11T12:23:23.508397+00:00",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.5",
+        "python": "3.11.9",
+        "validation": {
+          "rust_tests": "passed",
+          "worker_contract_tests": "passed",
+          "cli_smoke": "passed",
+          "desktop_headless_smoke": "passed",
+          "managed_python_bootstrap": "passed",
+          "desktop_renderer_capture": "not_tested",
+          "real_audio_device": "not_tested",
+          "ml_checkpoint_inference": "not_tested",
+          "perceptual_improvement": "not_tested"
+        },
+        "model_weights_included": false,
+        "code_signed": false
+      },
+      "checksums_manifest_match": true,
+      "bundled_fix_files": [
+        {
+          "path": "engines/adapters.py",
+          "package_sha256": "2cd0dc3c6a914c7fefe721ecacdee5310367910424436057488e21141d6f3cd2",
+          "source_sha256": "2cd0dc3c6a914c7fefe721ecacdee5310367910424436057488e21141d6f3cd2",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/audiosr_memory.py",
+          "package_sha256": "b965a9955a4311f367bc40c324ba88c5642235353e071f0645fec749ec265d45",
+          "source_sha256": "b965a9955a4311f367bc40c324ba88c5642235353e071f0645fec749ec265d45",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/inference_contracts.py",
+          "package_sha256": "b04479f580b2960c923c891bfd776b1ef2ab3926d540fe3651be6a01f1919a28",
+          "source_sha256": "b04479f580b2960c923c891bfd776b1ef2ab3926d540fe3651be6a01f1919a28",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/audio_runtime.py",
+          "package_sha256": "e0b9a755341190c82ad7de83dc236489f0d224e6ca5b841d424ad46470256088",
+          "source_sha256": "e0b9a755341190c82ad7de83dc236489f0d224e6ca5b841d424ad46470256088",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/devices.py",
+          "package_sha256": "df18ac20b764043581b9036e5d92ba325c4a5250c7fd887ca2eab2dcac2b1360",
+          "source_sha256": "df18ac20b764043581b9036e5d92ba325c4a5250c7fd887ca2eab2dcac2b1360",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_inference_contracts.py",
+          "package_sha256": "14ab58643091815c2fc55cd45d9471a758f57e72143c764651c108e8bca788b7",
+          "source_sha256": "14ab58643091815c2fc55cd45d9471a758f57e72143c764651c108e8bca788b7",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_audiosr_scale.py",
+          "package_sha256": "9baa2cb751ab3db1cdc6b023411127204229f5a95c541eeb95b9b5a41996f7ba",
+          "source_sha256": "9baa2cb751ab3db1cdc6b023411127204229f5a95c541eeb95b9b5a41996f7ba",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_devices.py",
+          "package_sha256": "99d9f9a1d3c5b79f14c9e794feb92d40e859acaff8c3386e2e48a5e03d3b2b39",
+          "source_sha256": "99d9f9a1d3c5b79f14c9e794feb92d40e859acaff8c3386e2e48a5e03d3b2b39",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_runtime.py",
+          "package_sha256": "a08de85af129f574228fd242cd4ed62fdb731a5c07b86a1e43104b5e1f001fcd",
+          "source_sha256": "a08de85af129f574228fd242cd4ed62fdb731a5c07b86a1e43104b5e1f001fcd",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "scripts/ci_fullband.py",
+          "package_sha256": "1a4d0095e6e7c160b5f499c1bab491a310557806bae3a347a9aceb17212cf300",
+          "source_sha256": "1a4d0095e6e7c160b5f499c1bab491a310557806bae3a347a9aceb17212cf300",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/candidate_diagnostics.py",
+          "package_sha256": "2a271e74b9d6f13c618fe6ec38d147263bc853fae4d0c3436704d6e9f3b49a8e",
+          "source_sha256": "2a271e74b9d6f13c618fe6ec38d147263bc853fae4d0c3436704d6e9f3b49a8e",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/worker.py",
+          "package_sha256": "5abd2e74457ebbc4934641e9228793ae9eaca4b16a9eab7dce6fa3cea1105e1b",
+          "source_sha256": "5abd2e74457ebbc4934641e9228793ae9eaca4b16a9eab7dce6fa3cea1105e1b",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "scripts/test_audiosr_equivalence.py",
+          "package_sha256": "696ee22da8c72f07e324818fd979df4039b1a9571736f906429c297abf3d868d",
+          "source_sha256": "696ee22da8c72f07e324818fd979df4039b1a9571736f906429c297abf3d868d",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        }
+      ],
+      "macho_arm64_verified": true
+    },
+    {
+      "id": 865353160,
+      "name": "sonora-restore-0.2.3-x86_64-pc-windows-msvc.zip",
+      "size": 7482433,
+      "digest": "sha256:d41ae0162617f9e8b332c8c07ac39e8f0c93062ac83cb4e3baa409439afcd541",
+      "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.3/sonora-restore-0.2.3-x86_64-pc-windows-msvc.zip",
+      "download_sha256": "d41ae0162617f9e8b332c8c07ac39e8f0c93062ac83cb4e3baa409439afcd541",
+      "download_verified": true,
+      "build_info": {
+        "version": "0.2.3",
+        "commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+        "target": "x86_64-pc-windows-msvc",
+        "built_at_utc": "2026-12-11T12:25:47.156127+00:00",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+        "python": "3.11.9",
+        "validation": {
+          "rust_tests": "passed",
+          "worker_contract_tests": "passed",
+          "cli_smoke": "passed",
+          "desktop_headless_smoke": "passed",
+          "managed_python_bootstrap": "passed",
+          "desktop_renderer_capture": "not_tested",
+          "real_audio_device": "not_tested",
+          "ml_checkpoint_inference": "not_tested",
+          "perceptual_improvement": "not_tested"
+        },
+        "model_weights_included": false,
+        "code_signed": false
+      },
+      "checksums_manifest_match": true,
+      "bundled_fix_files": [
+        {
+          "path": "engines/adapters.py",
+          "package_sha256": "8256095b6aa47bd3266996c2e1bddd9409f0ccaf1da20c64ebe111b91da85803",
+          "source_sha256": "2cd0dc3c6a914c7fefe721ecacdee5310367910424436057488e21141d6f3cd2",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/audiosr_memory.py",
+          "package_sha256": "95f345ff685fa7826befa84483a0c1a5c5afd9d378d737a02cdee1712b7d4a90",
+          "source_sha256": "b965a9955a4311f367bc40c324ba88c5642235353e071f0645fec749ec265d45",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/inference_contracts.py",
+          "package_sha256": "deff96767d5ae5ddf6e4c510c887d05213eda644607cc5e137a2bb542a31e7d3",
+          "source_sha256": "b04479f580b2960c923c891bfd776b1ef2ab3926d540fe3651be6a01f1919a28",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/audio_runtime.py",
+          "package_sha256": "fb957132df5ed057f6abac69a21bb372489fe782e02338af0f9367bdbb529189",
+          "source_sha256": "e0b9a755341190c82ad7de83dc236489f0d224e6ca5b841d424ad46470256088",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/devices.py",
+          "package_sha256": "c26aea2264574b166e9eebad1df8528bffbc2a0a3c06bc8164aa39ae22b6bace",
+          "source_sha256": "df18ac20b764043581b9036e5d92ba325c4a5250c7fd887ca2eab2dcac2b1360",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_inference_contracts.py",
+          "package_sha256": "95e7521ca1287d6276eb0eb68111a9ccf188cfe148df5f281127751d676a2d03",
+          "source_sha256": "14ab58643091815c2fc55cd45d9471a758f57e72143c764651c108e8bca788b7",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_audiosr_scale.py",
+          "package_sha256": "bbef2bd746334778e0d25e7424cacfeaebe15ea74fa1be3e2fe07fe36104d14f",
+          "source_sha256": "9baa2cb751ab3db1cdc6b023411127204229f5a95c541eeb95b9b5a41996f7ba",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_devices.py",
+          "package_sha256": "3c19c96845b39b0442648f70ac7cb2be9fa6f66b6d4a19542cbbe3037c846e2d",
+          "source_sha256": "99d9f9a1d3c5b79f14c9e794feb92d40e859acaff8c3386e2e48a5e03d3b2b39",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_runtime.py",
+          "package_sha256": "ffe8d72042ada683a9082b21a15868208669f6f11c7fd26aa4d76e02fcf0329b",
+          "source_sha256": "a08de85af129f574228fd242cd4ed62fdb731a5c07b86a1e43104b5e1f001fcd",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "scripts/ci_fullband.py",
+          "package_sha256": "61ac36e804220b43744b04c4eb6daae514b9796d2665253c48379f9350a7a307",
+          "source_sha256": "1a4d0095e6e7c160b5f499c1bab491a310557806bae3a347a9aceb17212cf300",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/candidate_diagnostics.py",
+          "package_sha256": "c6aa8c8bc81b2b2789e452175e4db5bc025e27d65348a1e43da0d7d523db465c",
+          "source_sha256": "2a271e74b9d6f13c618fe6ec38d147263bc853fae4d0c3436704d6e9f3b49a8e",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/worker.py",
+          "package_sha256": "2516f8e92e48e4566dd0e0d53bbfb6910df525ded6f1444809c10a8857f900af",
+          "source_sha256": "5abd2e74457ebbc4934641e9228793ae9eaca4b16a9eab7dce6fa3cea1105e1b",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "scripts/test_audiosr_equivalence.py",
+          "package_sha256": "3df8f7f86c0e06aa1d5678caee05ea32242cf54f8bbc4235b114ae2ff440d824",
+          "source_sha256": "696ee22da8c72f07e324818fd979df4039b1a9571736f906429c297abf3d868d",
+          "byte_identical": false,
+          "lf_normalized_identical": true
+        }
+      ],
+      "pe_x86_64_verified": true
+    },
+    {
+      "id": 865353158,
+      "name": "sonora-restore-0.2.3-x86_64-unknown-linux-gnu.tar.gz",
+      "size": 9691943,
+      "digest": "sha256:1f051f5e762a3fc7f4bbc9a9ce4d3170c7345454e23d1a517d317fd07b7cbb2d",
+      "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.3/sonora-restore-0.2.3-x86_64-unknown-linux-gnu.tar.gz",
+      "download_sha256": "1f051f5e762a3fc7f4bbc9a9ce4d3170c7345454e23d1a517d317fd07b7cbb2d",
+      "download_verified": true,
+      "build_info": {
+        "version": "0.2.3",
+        "commit": "2abbfa246b09a27c1d65ed5469c1a65588af0891",
+        "target": "x86_64-unknown-linux-gnu",
+        "built_at_utc": "2026-12-11T12:24:36.844248+00:00",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+        "python": "3.11.18",
+        "validation": {
+          "rust_tests": "passed",
+          "worker_contract_tests": "passed",
+          "cli_smoke": "passed",
+          "desktop_headless_smoke": "passed",
+          "managed_python_bootstrap": "passed",
+          "desktop_renderer_capture": "passed",
+          "real_audio_device": "not_tested",
+          "ml_checkpoint_inference": "not_tested",
+          "perceptual_improvement": "not_tested"
+        },
+        "model_weights_included": false,
+        "code_signed": false
+      },
+      "checksums_manifest_match": true,
+      "bundled_fix_files": [
+        {
+          "path": "engines/adapters.py",
+          "package_sha256": "2cd0dc3c6a914c7fefe721ecacdee5310367910424436057488e21141d6f3cd2",
+          "source_sha256": "2cd0dc3c6a914c7fefe721ecacdee5310367910424436057488e21141d6f3cd2",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/audiosr_memory.py",
+          "package_sha256": "b965a9955a4311f367bc40c324ba88c5642235353e071f0645fec749ec265d45",
+          "source_sha256": "b965a9955a4311f367bc40c324ba88c5642235353e071f0645fec749ec265d45",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/inference_contracts.py",
+          "package_sha256": "b04479f580b2960c923c891bfd776b1ef2ab3926d540fe3651be6a01f1919a28",
+          "source_sha256": "b04479f580b2960c923c891bfd776b1ef2ab3926d540fe3651be6a01f1919a28",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/audio_runtime.py",
+          "package_sha256": "e0b9a755341190c82ad7de83dc236489f0d224e6ca5b841d424ad46470256088",
+          "source_sha256": "e0b9a755341190c82ad7de83dc236489f0d224e6ca5b841d424ad46470256088",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/devices.py",
+          "package_sha256": "df18ac20b764043581b9036e5d92ba325c4a5250c7fd887ca2eab2dcac2b1360",
+          "source_sha256": "df18ac20b764043581b9036e5d92ba325c4a5250c7fd887ca2eab2dcac2b1360",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_inference_contracts.py",
+          "package_sha256": "14ab58643091815c2fc55cd45d9471a758f57e72143c764651c108e8bca788b7",
+          "source_sha256": "14ab58643091815c2fc55cd45d9471a758f57e72143c764651c108e8bca788b7",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_audiosr_scale.py",
+          "package_sha256": "9baa2cb751ab3db1cdc6b023411127204229f5a95c541eeb95b9b5a41996f7ba",
+          "source_sha256": "9baa2cb751ab3db1cdc6b023411127204229f5a95c541eeb95b9b5a41996f7ba",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_devices.py",
+          "package_sha256": "99d9f9a1d3c5b79f14c9e794feb92d40e859acaff8c3386e2e48a5e03d3b2b39",
+          "source_sha256": "99d9f9a1d3c5b79f14c9e794feb92d40e859acaff8c3386e2e48a5e03d3b2b39",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/tests/test_runtime.py",
+          "package_sha256": "a08de85af129f574228fd242cd4ed62fdb731a5c07b86a1e43104b5e1f001fcd",
+          "source_sha256": "a08de85af129f574228fd242cd4ed62fdb731a5c07b86a1e43104b5e1f001fcd",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "scripts/ci_fullband.py",
+          "package_sha256": "1a4d0095e6e7c160b5f499c1bab491a310557806bae3a347a9aceb17212cf300",
+          "source_sha256": "1a4d0095e6e7c160b5f499c1bab491a310557806bae3a347a9aceb17212cf300",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/candidate_diagnostics.py",
+          "package_sha256": "2a271e74b9d6f13c618fe6ec38d147263bc853fae4d0c3436704d6e9f3b49a8e",
+          "source_sha256": "2a271e74b9d6f13c618fe6ec38d147263bc853fae4d0c3436704d6e9f3b49a8e",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "engines/worker.py",
+          "package_sha256": "5abd2e74457ebbc4934641e9228793ae9eaca4b16a9eab7dce6fa3cea1105e1b",
+          "source_sha256": "5abd2e74457ebbc4934641e9228793ae9eaca4b16a9eab7dce6fa3cea1105e1b",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        },
+        {
+          "path": "scripts/test_audiosr_equivalence.py",
+          "package_sha256": "696ee22da8c72f07e324818fd979df4039b1a9571736f906429c297abf3d868d",
+          "source_sha256": "696ee22da8c72f07e324818fd979df4039b1a9571736f906429c297abf3d868d",
+          "byte_identical": true,
+          "lf_normalized_identical": true
+        }
+      ],
+      "elf_x86_64_verified": true
+    }
+  ],
+  "ci_evidence_index": "../engines/validation/ci-v0.2.3/index.json",
+  "scope": {
+    "all_13_jobs_successful": true,
+    "managed_python_bootstrap_platforms": 3,
+    "real_model_cpu_platform_engine_jobs": 8,
+    "windows_amd_wheel_cpu_regression": true,
+    "physical_radeon_gpu_tested": false,
+    "actual_audio_device_playback_tested": false,
+    "subjective_listening_quality_verified": false,
+    "private_audio_published": false
+  }
+}
