@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "version": "0.2.4",
+  "attempts": [
+    {
+      "source_commit": "ab264429b0492f4e13143d6a58cc820501791c74",
+      "workflow_run_id": 48790566610,
+      "workflow_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48790566610",
+      "blocking_job": {
+        "id": 150002197617,
+        "name": "Verify and package (x86_64-pc-windows-msvc)",
+        "conclusion": "failure",
+        "step": "Test Rust audio and application logic",
+        "test": "process::tests::batch_cancellation_terminates_nested_native_installer_descendants",
+        "desktop_passed": 25,
+        "desktop_failed": 1,
+        "desktop_ignored": 2,
+        "core_passed": 21
+      },
+      "observed_failure": "Cancellation readiness was never received; the captured line tail was empty. The assertion failed before the descendant-survival assertion.",
+      "log_excerpt": "2026-12-11T13:20:55.5765874Z ---- process::tests::batch_cancellation_terminates_nested_native_installer_descendants stdout ----\r\n2026-12-11T13:20:55.5766816Z \r\n2026-12-11T13:20:55.5767415Z thread 'process::tests::batch_cancellation_terminates_nested_native_installer_descendants' (4744) panicked at crates\\sonora-desktop\\src\\process.rs:389:9:\r\n2026-12-11T13:20:55.5767954Z \r\n2026-12-11T13:20:55.5768229Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\r\n2026-12-11T13:20:55.5768572Z \r\n2026-12-11T13:20:55.5768576Z \r\n2026-12-11T13:20:55.5768683Z failures:\r\n2026-12-11T13:20:55.5769075Z     process::tests::batch_cancellation_terminates_nested_native_installer_descendants\r\n2026-12-11T13:20:55.5769420Z \r\n2026-12-11T13:20:55.5769719Z test result: FAILED. 25 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 31.59s\r\n2026-12-11T13:20:55.5770245Z \r\n2026-12-11T13:20:55.5796139Z \u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `-p sonora-desktop --bin sonora-restore`\r\n2026-12-11T13:20:55.5910569Z ##[error]Process completed with exit code 101.\r\n2026-12-11T13:20:55.6390900Z Post job cleanup.\r\n2026-12-11T13:20:55.8236336Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-12-11T13:20:55.8510732Z git version 2.56.1.windows.2\r\n2026-12-11T13:20:55.8585700Z Temporarily overriding HOME='D:\\a\\_temp\\86da95ab-15fc-4c4b-96a0-3cee3191ffb6' before making global git config changes\r\n2026-12-11T13:20:55.8586666Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-12-11T13:20:55.8599397Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\Suno-Audio-SR\\Suno-Audio-SR\r",
+      "fix": {
+        "commit": "d7c0484b225b8e30e02be814dd124edfecd08b4a",
+        "path": "crates/sonora-desktop/src/process.rs",
+        "scope": "Test fixture only; production cancellation logic unchanged.",
+        "change": "Pass stdin=DEVNULL, stdout=sys.stdout and stderr=sys.stderr to the nested Windows GUI-subsystem fixture, so STARTF_USESTDHANDLES is enabled as in the production coordinator. Propagate fixture errors and include process result when readiness is missing."
+      },
+      "release_published_from_this_attempt": false
+    }
+  ],
+  "final_candidate": {
+    "source_commit": "d7c0484b225b8e30e02be814dd124edfecd08b4a",
+    "workflow_run_id": 48791564510
+  }
+}

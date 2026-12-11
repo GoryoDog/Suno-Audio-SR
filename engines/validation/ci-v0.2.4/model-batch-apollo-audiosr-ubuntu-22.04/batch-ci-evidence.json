@@ -1,0 +1,1485 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "utc_time": "2026-12-11T13:31:55.858839+00:00",
+  "purpose": "Packaged native directory batch with real Apollo and AudioSR, retained intermediates and verified resume",
+  "private_audio_used": false,
+  "physical_gpu_tested": false,
+  "requested_backend": "cpu",
+  "actual_compute_device": "cpu",
+  "preinstalled_python_path_supplied": false,
+  "perceptual_quality_verified": false,
+  "limitations": [
+    "Public synthetic fixture only; no claim of improved music quality.",
+    "Hosted CPU execution does not verify physical Radeon/CUDA/MPS hardware.",
+    "Side preservation is checked for mono AudioSR relative to the Apollo fused input; stereo Apollo may change Side."
+  ],
+  "package_version": "0.2.4",
+  "source_commit": "d7c0484b225b8e30e02be814dd124edfecd08b4a",
+  "package_target": "x86_64-unknown-linux-gnu",
+  "workflow_run_id": "48791564510",
+  "backend": "cpu",
+  "threads": 2,
+  "fixtures": {
+    "version": "nonperiodic-stereo-chirps-transients-v1",
+    "files": [
+      {
+        "relative_input": "\u97f3\u697d \u30c6\u30b9\u30c8.WAV",
+        "seed": 42,
+        "seconds": 2.0,
+        "sample_rate": 48000,
+        "frames": 96000,
+        "channels": 2,
+        "file_sha256": "5335390ff02bf7968c8907820eafe415d0615d5a21728c300ed0084af6c751dd",
+        "pcm_sha256": "b2ae8437f880d94dbe403e54dd87dcafb5328202040b34551a50751959be6498"
+      },
+      {
+        "relative_input": "\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav",
+        "seed": 43,
+        "seconds": 2.0,
+        "sample_rate": 48000,
+        "frames": 96000,
+        "channels": 2,
+        "file_sha256": "80601f58b4a22e597ef367e2e7af7fc1e110626b4582c3a8c944592f77452cfa",
+        "pcm_sha256": "637456911a82950d289364a3b3edfb150b377aa8dfb2356b38b8aae943aab164"
+      }
+    ],
+    "uppercase_extension": true,
+    "nested_duplicate_stem": true
+  },
+  "preflight": {
+    "native_help_passed": true,
+    "missing_input_rejected": true,
+    "no_runtime_or_model_directory_created": true
+  },
+  "initial_execution": {
+    "returncode": 0,
+    "results": [
+      {
+        "event": "result",
+        "operation": "batch",
+        "schema_version": 1,
+        "status": "completed",
+        "input_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90",
+        "output_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143",
+        "discovered": 2,
+        "processed": 2,
+        "skipped": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "blocked": 0,
+        "executed_stages": 8,
+        "review_required": 0,
+        "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality.",
+        "files": [
+          {
+            "relative_input": "\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav",
+            "status": "processed",
+            "manifest": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/manifest.json",
+            "final_output": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/04-final.wav",
+            "review_required": false,
+            "candidate_diagnostics": [
+              {
+                "stage": "apollo_candidate",
+                "engine": "apollo",
+                "flags": [],
+                "warnings": [],
+                "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/01-apollo-candidate.result.json"
+              },
+              {
+                "stage": "audiosr_candidate",
+                "engine": "audiosr",
+                "flags": [],
+                "warnings": [],
+                "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/03-audiosr-candidate.result.json"
+              }
+            ],
+            "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality."
+          },
+          {
+            "relative_input": "\u97f3\u697d \u30c6\u30b9\u30c8.WAV",
+            "status": "processed",
+            "manifest": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/manifest.json",
+            "final_output": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/04-final.wav",
+            "review_required": false,
+            "candidate_diagnostics": [
+              {
+                "stage": "apollo_candidate",
+                "engine": "apollo",
+                "flags": [],
+                "warnings": [],
+                "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/01-apollo-candidate.result.json"
+              },
+              {
+                "stage": "audiosr_candidate",
+                "engine": "audiosr",
+                "flags": [],
+                "warnings": [],
+                "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/03-audiosr-candidate.result.json"
+              }
+            ],
+            "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality."
+          }
+        ],
+        "configuration": {
+          "backend": "cpu",
+          "apollo_strength": 0.25,
+          "audiosr_strength": 0.25,
+          "cutoff": 12000.0,
+          "transition": 2000.0,
+          "residual_db": -12.0,
+          "ceiling_dbfs": -1.0,
+          "remove_dc": false,
+          "audiosr_steps": 50,
+          "seed": 42,
+          "threads": 2,
+          "runtime_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883",
+          "model_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Models \u30e2\u30c7\u30eb"
+        },
+        "finished_at_utc": "2026-12-11T13:39:51.192876+00:00",
+        "summary": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/batch-runs/dd2e2d23e8924d12ba96bae1bcc5bb0c/summary.json"
+      }
+    ],
+    "errors": [],
+    "stage_start_count": 8,
+    "wall_seconds": 474.92
+  },
+  "initial": {
+    "launcher": "packaged_native",
+    "result": {
+      "event": "result",
+      "operation": "batch",
+      "schema_version": 1,
+      "status": "completed",
+      "input_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90",
+      "output_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143",
+      "discovered": 2,
+      "processed": 2,
+      "skipped": 0,
+      "failed": 0,
+      "interrupted": 0,
+      "blocked": 0,
+      "executed_stages": 8,
+      "review_required": 0,
+      "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality.",
+      "files": [
+        {
+          "relative_input": "\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav",
+          "status": "processed",
+          "manifest": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/manifest.json",
+          "final_output": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/04-final.wav",
+          "review_required": false,
+          "candidate_diagnostics": [
+            {
+              "stage": "apollo_candidate",
+              "engine": "apollo",
+              "flags": [],
+              "warnings": [],
+              "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/01-apollo-candidate.result.json"
+            },
+            {
+              "stage": "audiosr_candidate",
+              "engine": "audiosr",
+              "flags": [],
+              "warnings": [],
+              "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/03-audiosr-candidate.result.json"
+            }
+          ],
+          "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality."
+        },
+        {
+          "relative_input": "\u97f3\u697d \u30c6\u30b9\u30c8.WAV",
+          "status": "processed",
+          "manifest": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/manifest.json",
+          "final_output": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/04-final.wav",
+          "review_required": false,
+          "candidate_diagnostics": [
+            {
+              "stage": "apollo_candidate",
+              "engine": "apollo",
+              "flags": [],
+              "warnings": [],
+              "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/01-apollo-candidate.result.json"
+            },
+            {
+              "stage": "audiosr_candidate",
+              "engine": "audiosr",
+              "flags": [],
+              "warnings": [],
+              "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/03-audiosr-candidate.result.json"
+            }
+          ],
+          "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality."
+        }
+      ],
+      "configuration": {
+        "backend": "cpu",
+        "apollo_strength": 0.25,
+        "audiosr_strength": 0.25,
+        "cutoff": 12000.0,
+        "transition": 2000.0,
+        "residual_db": -12.0,
+        "ceiling_dbfs": -1.0,
+        "remove_dc": false,
+        "audiosr_steps": 50,
+        "seed": 42,
+        "threads": 2,
+        "runtime_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883",
+        "model_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Models \u30e2\u30c7\u30eb"
+      },
+      "finished_at_utc": "2026-12-11T13:39:51.192876+00:00",
+      "summary": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/batch-runs/dd2e2d23e8924d12ba96bae1bcc5bb0c/summary.json"
+    },
+    "stage_start_count": 8,
+    "wall_seconds": 474.92
+  },
+  "managed_setup": {
+    "configuration_sha256": "70007f9df66b338c9f7782b0367ab24f4d4ea4077ec83516b8445aaaffb837b2",
+    "tools_sha256": "1f4ac265b5718996a668e4c6ba9947b8b5d170d21c3bdcf8d78276392179af75",
+    "tool_files_verified": 24,
+    "engines": {
+      "apollo": {
+        "python": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883/environments/restoration-cpu-py311-torch280/bin/python",
+        "environment": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883/environments/restoration-cpu-py311-torch280",
+        "profile_id": "cpu-torch280",
+        "package_versions": {
+          "antlr4-python3-runtime": "4.9.3",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "charset-normalizer": "3.5.3",
+          "einops": "0.8.2",
+          "filelock": "4.2.4",
+          "fsspec": "2026.9.0",
+          "huggingface-hub": "0.28.1",
+          "idna": "3.22",
+          "jinja2": "3.1.6",
+          "markupsafe": "3.0.3",
+          "mpmath": "1.3.0",
+          "networkx": "3.6.1",
+          "numpy": "1.26.4",
+          "omegaconf": "2.3.0",
+          "packaging": "26.4",
+          "pip": "25.3",
+          "pycparser": "3.12",
+          "pyyaml": "6.0.4",
+          "requests": "2.34.2",
+          "rotary-embedding-torch": "0.3.5",
+          "scipy": "1.13.1",
+          "setuptools": "80.9.0",
+          "soundfile": "0.13.1",
+          "sympy": "1.14.0",
+          "torch": "2.8.0+cpu",
+          "tqdm": "4.70.1",
+          "typing-extensions": "4.16.0",
+          "urllib3": "2.8.0",
+          "wheel": "0.45.1"
+        },
+        "backend": "cpu",
+        "actual_device": "cpu",
+        "verified": true
+      },
+      "audiosr": {
+        "python": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883/environments/audiosr-cpu-py312-torch291-audiosrs3/bin/python",
+        "environment": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883/environments/audiosr-cpu-py312-torch291-audiosrs3",
+        "profile_id": "cpu-torch291-audiosrs3",
+        "package_versions": {
+          "attrs": "26.1.0",
+          "audioread": "3.1.0",
+          "audiosr": "0.0.7+sonora.4",
+          "babel": "2.19.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "chardet": "5.2.0",
+          "charset-normalizer": "3.5.3",
+          "cloudpickle": "3.1.3",
+          "contourpy": "1.3.3",
+          "csvw": "4.2.0",
+          "cycler": "0.12.1",
+          "decorator": "5.3.2",
+          "dlinfo": "2.0.0",
+          "einops": "0.8.1",
+          "filelock": "4.2.4",
+          "fonttools": "4.69.1",
+          "fsspec": "2026.9.0",
+          "ftfy": "6.3.1",
+          "hf-xet": "1.8.2",
+          "huggingface-hub": "0.35.3",
+          "idna": "3.22",
+          "isodate": "0.7.2",
+          "jinja2": "3.1.6",
+          "joblib": "1.6.0",
+          "jsonschema": "4.26.0",
+          "jsonschema-specifications": "2025.9.1",
+          "kiwisolver": "1.5.1",
+          "language-tags": "1.3.2",
+          "lazy-loader": "0.6",
+          "librosa": "0.10.2.post1",
+          "llvmlite": "0.43.0",
+          "markupsafe": "3.0.3",
+          "matplotlib": "3.9.4",
+          "mpmath": "1.3.0",
+          "msgpack": "1.2.4",
+          "narwhals": "2.31.0",
+          "networkx": "3.7",
+          "numba": "0.60.0",
+          "numpy": "1.26.4",
+          "packaging": "26.4",
+          "pandas": "2.2.3",
+          "phonemizer": "3.3.0",
+          "pillow": "13.0.0",
+          "pip": "25.3",
+          "platformdirs": "4.14.10",
+          "pooch": "1.9.0",
+          "progressbar2": "4.5.0",
+          "pycparser": "3.12",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "4.0.0",
+          "python-utils": "5.0.0",
+          "pytz": "2026.6",
+          "pyyaml": "6.0.2",
+          "rdflib": "7.6.0",
+          "referencing": "0.37.0",
+          "regex": "2026.12.10",
+          "requests": "2.34.2",
+          "rfc3986": "1.5.0",
+          "rpds-py": "2026.9.1",
+          "safetensors": "0.8.0",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.13.1",
+          "segments": "2.4.0",
+          "setuptools": "80.9.0",
+          "soundfile": "0.13.1",
+          "soxr": "1.2.0",
+          "sympy": "1.14.0",
+          "termcolor": "3.4.0",
+          "threadpoolctl": "3.8.0",
+          "timm": "1.0.15",
+          "tokenizers": "0.22.2",
+          "torch": "2.9.1+cpu",
+          "torchaudio": "2.9.1+cpu",
+          "torchlibrosa": "0.1.0",
+          "torchvision": "0.24.1+cpu",
+          "tqdm": "4.67.1",
+          "transformers": "4.56.2",
+          "typing-extensions": "4.16.0",
+          "tzdata": "2026.6",
+          "unidecode": "1.4.0",
+          "uritemplate": "4.2.0",
+          "urllib3": "2.8.0",
+          "wcwidth": "0.9.6",
+          "wheel": "0.45.1"
+        },
+        "backend": "cpu",
+        "actual_device": "cpu",
+        "verified": true
+      }
+    }
+  },
+  "files": [
+    {
+      "relative_input": "\u97f3\u697d \u30c6\u30b9\u30c8.WAV",
+      "source": {
+        "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90/\u97f3\u697d \u30c6\u30b9\u30c8.WAV",
+        "sha256": "5335390ff02bf7968c8907820eafe415d0615d5a21728c300ed0084af6c751dd",
+        "bytes": 768088,
+        "relative_path": "\u97f3\u697d \u30c6\u30b9\u30c8.WAV"
+      },
+      "manifest_sha256": "2c38b85cb2c4db4b3f18bca43f9bbbd1d8fc2bba1fea1fed9d288996496d18f3",
+      "configuration": {
+        "backend": "cpu",
+        "apollo_strength": 0.25,
+        "audiosr_strength": 0.25,
+        "cutoff": 12000.0,
+        "transition": 2000.0,
+        "residual_db": -12.0,
+        "ceiling_dbfs": -1.0,
+        "remove_dc": false,
+        "audiosr_steps": 50,
+        "seed": 42,
+        "threads": 2,
+        "runtime_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883",
+        "model_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Models \u30e2\u30c7\u30eb"
+      },
+      "configuration_sha256": "70007f9df66b338c9f7782b0367ab24f4d4ea4077ec83516b8445aaaffb837b2",
+      "tools_sha256": "1f4ac265b5718996a668e4c6ba9947b8b5d170d21c3bdcf8d78276392179af75",
+      "stages": [
+        {
+          "stage": "apollo_candidate",
+          "input": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90/\u97f3\u697d \u30c6\u30b9\u30c8.WAV",
+            "sha256": "5335390ff02bf7968c8907820eafe415d0615d5a21728c300ed0084af6c751dd",
+            "bytes": 768088
+          },
+          "output": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/01-apollo-candidate.wav",
+            "sha256": "8e3d483264c3ba1c46687f4b9e8dd573396d4949e548ae4f9ad97b8233d1b484",
+            "bytes": 705688
+          },
+          "result_sha256": "f89e28ee9571bb1134de91b6dabb8097fe71df73c7fe27f1972b859196315e71",
+          "record_sha256": "b9f3928df09d3500e9c26c3520079cbf37260f7586f611d5242f058ad7ec732b",
+          "pcm_sha256": "04c45626535f4cd529a3d59e39b928d8500534bcdb4acac93eea593c59f0d0ff",
+          "sample_rate": 44100,
+          "frames": 88200,
+          "channels": 2,
+          "backend": {
+            "requested_device": "cpu",
+            "actual_device": "cpu",
+            "backend": "cpu",
+            "torch_device": "cpu",
+            "torch_version": "2.8.0+cpu",
+            "torch_cuda_version": null,
+            "torch_hip_version": null,
+            "gpu_name": null,
+            "gpu_arch": null,
+            "cpu_fallback": false,
+            "fallback_reason": null,
+            "fft_device": "cpu",
+            "fft_fallback_reason": null,
+            "kernel_probe": {
+              "passed": true,
+              "neural": {
+                "passed": true,
+                "device": "cpu",
+                "operations": [
+                  "matmul",
+                  "conv1d",
+                  "group_norm",
+                  "silu",
+                  "conv2d",
+                  "scaled_dot_product_attention"
+                ]
+              },
+              "fft": {
+                "passed": true,
+                "device": "cpu",
+                "fft_sizes": [
+                  882,
+                  1024,
+                  2048
+                ],
+                "roundtrip_max_error": 4.76837158203125e-07
+              },
+              "physical_gpu_tested": false
+            }
+          },
+          "default_configuration": {
+            "default_steps": null,
+            "default_chunk_seconds": 3.0,
+            "default_overlap_seconds": 0.5,
+            "default_context_seconds": 0.5,
+            "default_steps_and_blocks_used": true,
+            "worker_model_block_frames_including_context": 176400,
+            "fixture_shorter_than_default_retained_chunk": true,
+            "worker_padding": "Real neighboring context; reflect padding when the recording ends; cropped and normalized overlap-add"
+          },
+          "model_revision": "c68bd80fdd9c0d93d2f4a833cb154624f660a561",
+          "weights_sha256": [
+            "99d9af7f1ff20e63c393035513a655392818d66b4d7fc23d658175c1f15e8d76"
+          ],
+          "candidate_spectral_validation": {
+            "applicable": false,
+            "scope": "Spectral measurements only; this engine has no SR anomaly gate",
+            "perceptual_quality_verified": false
+          },
+          "managed_python": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883/environments/restoration-cpu-py311-torch280/bin/python",
+          "nonidentity_rms": 0.004200728249206716,
+          "worker_reference_matches_staged_input": {
+            "passed": true,
+            "numeric_fields_checked": 21,
+            "relative_tolerance": 1e-06,
+            "absolute_tolerance": 1e-12,
+            "maximum_absolute_difference": 0.0,
+            "scope": "Sampled reference spectrum recomputed from the staged PCM; combined with command and file/PCM hashes, not a unique waveform signature"
+          }
+        },
+        {
+          "stage": "apollo_fullband",
+          "input": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/01-apollo-candidate.wav",
+            "sha256": "8e3d483264c3ba1c46687f4b9e8dd573396d4949e548ae4f9ad97b8233d1b484",
+            "bytes": 705688
+          },
+          "output": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/02-apollo-fullband.wav",
+            "sha256": "bea5c8b0e89b7b8a5b447489418af8eb40f2b1d5fc4cbfa28b37aaa4798d26a1",
+            "bytes": 768068
+          },
+          "result_sha256": "4b9d3fbbcc285ecfbab8ae25af4a0a9e0ef379c80b619f33fe2eda3cc4270ac7",
+          "record_sha256": "793f065ef7dd0d6f496a781663f7b9f4d07993ccc665d5b3460af218b7175cbb",
+          "pcm_sha256": "db47bc44de041e788b28c072520af678d3160d789bf44070ce9b7ff748df4cf8",
+          "sample_rate": 48000,
+          "frames": 96000,
+          "channels": 2,
+          "fusion_checks": {
+            "finite": true,
+            "source_rate_frames_channels_preserved": true,
+            "nonzero_residual": true,
+            "difference_rms_after_linked_gain": 0.0005636668184073638,
+            "residual_rms_below_10khz": 0.0005622273718975237,
+            "residual_rms_above_14khz": 1.0458225145246978e-05,
+            "side_preservation_required": false,
+            "side_max_absolute_error_after_linked_gain": null,
+            "sample_peak": 0.32013025879859924,
+            "sample_peak_ceiling_met": true
+          },
+          "rust_report": {
+            "version": "0.2.4",
+            "input_pcm_sha256": "b2ae8437f880d94dbe403e54dd87dcafb5328202040b34551a50751959be6498",
+            "candidate_pcm_sha256": "04c45626535f4cd529a3d59e39b928d8500534bcdb4acac93eea593c59f0d0ff",
+            "output_pcm_sha256": "db47bc44de041e788b28c072520af678d3160d789bf44070ce9b7ff748df4cf8",
+            "input": {
+              "sample_rate": 48000,
+              "channels": 2,
+              "frames": 96000,
+              "duration_seconds": 2.0,
+              "peak_dbfs": -9.897000627746644,
+              "rms_dbfs": -22.46322470586619,
+              "dc_offset": [
+                -0.00023299805007019595,
+                -0.0003708885974714425
+              ],
+              "near_clip_percent": 0.0,
+              "stereo_correlation": 0.7215588172795052,
+              "side_to_mid_db": -7.911878730077091,
+              "bandwidth_hz": 8027.3438,
+              "spectral_centroid_hz": 834.67847
+            },
+            "output": {
+              "sample_rate": 48000,
+              "channels": 2,
+              "frames": 96000,
+              "duration_seconds": 2.0,
+              "peak_dbfs": -9.893465485678126,
+              "rms_dbfs": -22.462941614753255,
+              "dc_offset": [
+                -0.00021676690411872337,
+                -0.0003566019456710568
+              ],
+              "near_clip_percent": 0.0,
+              "stereo_correlation": 0.7207492043929852,
+              "side_to_mid_db": -7.897226963249224,
+              "bandwidth_hz": 8039.0625,
+              "spectral_centroid_hz": 834.94666
+            },
+            "options": {
+              "mode": "full_band",
+              "strength": 0.25,
+              "cutoff_hz": 12000.0,
+              "transition_hz": 2000.0,
+              "max_residual_db": -12.0,
+              "remove_dc": false,
+              "ceiling_dbfs": -1.0
+            },
+            "alignment_samples": 0,
+            "candidate_gain_db": -0.3917750178949758,
+            "output_gain_db": 0.0,
+            "residual_rms_dbfs": -64.97955060417328,
+            "warnings": [
+              "Measurements are consistency diagnostics, not a perceptual quality score.",
+              "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+              "Full-band fusion is experimental: vocals, transients, phase and stereo image may change."
+            ]
+          },
+          "report_sha256": "c66c4e4e7b399021ef507bee6c416121e141a29fd6bbb422732a3da6a17bd010"
+        },
+        {
+          "stage": "audiosr_candidate",
+          "input": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/02-apollo-fullband.wav",
+            "sha256": "bea5c8b0e89b7b8a5b447489418af8eb40f2b1d5fc4cbfa28b37aaa4798d26a1",
+            "bytes": 768068
+          },
+          "output": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/03-audiosr-candidate.wav",
+            "sha256": "d606336e7f4f5d4171912ddc0930cd955090ad391bcc7ea89bca26cac220cff2",
+            "bytes": 384080
+          },
+          "result_sha256": "9e3876dfe2f9ff96e88725370c3b089f830c7a317f5d271d4acab981ed8c28e4",
+          "record_sha256": "17d193d53a9b9991469b88f75a64c9ddfaee0dfc6e7b3045338f615feb238a22",
+          "pcm_sha256": "e6b21de47f20cf9a8ce1ed39e859e8b8d58c8ef0afe48bf6c7a3e4755e754d48",
+          "sample_rate": 48000,
+          "frames": 96000,
+          "channels": 1,
+          "backend": {
+            "requested_device": "cpu",
+            "actual_device": "cpu",
+            "backend": "cpu",
+            "torch_device": "cpu",
+            "torch_version": "2.9.1+cpu",
+            "torch_cuda_version": null,
+            "torch_hip_version": null,
+            "gpu_name": null,
+            "gpu_arch": null,
+            "cpu_fallback": false,
+            "fallback_reason": null,
+            "fft_device": "cpu",
+            "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+            "kernel_probe": {
+              "passed": true,
+              "neural": {
+                "passed": true,
+                "device": "cpu",
+                "operations": [
+                  "matmul",
+                  "conv1d",
+                  "group_norm",
+                  "silu",
+                  "conv2d",
+                  "scaled_dot_product_attention"
+                ]
+              },
+              "fft": {
+                "passed": true,
+                "device": "cpu",
+                "fft_sizes": [
+                  882,
+                  1024,
+                  2048
+                ],
+                "roundtrip_max_error": 4.76837158203125e-07
+              },
+              "physical_gpu_tested": false
+            }
+          },
+          "default_configuration": {
+            "default_steps": 50,
+            "default_chunk_seconds": 4.096,
+            "default_overlap_seconds": 1.024,
+            "default_context_seconds": 0.512,
+            "default_steps_and_blocks_used": true,
+            "worker_model_block_frames_including_context": 245760,
+            "fixture_shorter_than_default_retained_chunk": true,
+            "worker_padding": "Real neighboring context; reflect padding when the recording ends; cropped and normalized overlap-add",
+            "upstream_padded_seconds_per_block": 5.12,
+            "upstream_padding_audit": "audiosr0.0.7 utils.read_wav_file: pad to a multiple of 5.12s; latent_t_size follows input features",
+            "input_bandwidth_preparation": "Mono Mid is resampled down to 24kHz and back to 48kHz before AudioSR; upstream also detects/conditions the low-pass band",
+            "upstream_retained_band": "Mel replacement and waveform postprocessing; waveform is normalized to 0.5 peak, then adapter restores source peak scale"
+          },
+          "model_revision": "74a47f49061a1e788e968cc43ad45c0b6243f37d",
+          "weights_sha256": [
+            "8a3506b9619ed32435ce2c115604750c7bddb5ad8502be7b1a3131bde878aa01"
+          ],
+          "candidate_spectral_validation": {
+            "passed": true,
+            "applicable": true,
+            "flags": [],
+            "scope": "Gross-corruption regression for the synthetic SR fixture only",
+            "perceptual_quality_verified": false
+          },
+          "conditioning": {
+            "passed": true,
+            "latent_scale_factor": 0.3342401385307312,
+            "conditioning_scale_factor": 0.3342401385307312,
+            "shared_reference_after_load_and_device_placement": true
+          },
+          "managed_python": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883/environments/audiosr-cpu-py312-torch291-audiosrs3/bin/python",
+          "nonidentity_rms": 0.017461657585391328,
+          "worker_reference_matches_staged_input": {
+            "passed": true,
+            "numeric_fields_checked": 21,
+            "relative_tolerance": 1e-06,
+            "absolute_tolerance": 1e-12,
+            "maximum_absolute_difference": 0.0,
+            "scope": "Sampled reference spectrum recomputed from the staged PCM; combined with command and file/PCM hashes, not a unique waveform signature"
+          }
+        },
+        {
+          "stage": "final_highband",
+          "input": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/03-audiosr-candidate.wav",
+            "sha256": "d606336e7f4f5d4171912ddc0930cd955090ad391bcc7ea89bca26cac220cff2",
+            "bytes": 384080
+          },
+          "output": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/04-final.wav",
+            "sha256": "0b47718fdfc969db7ca6a96e7f78e0bcf489cce9157e4042eecd93a8660a1c54",
+            "bytes": 768068
+          },
+          "result_sha256": "98b0a809e2aba1980f089c62a3313219d494f4fc406c6aaa71e89f018ec44960",
+          "record_sha256": "4ab02f8cc84d9791d6c1ee6109e22653f9bf956b988e439750a9c56097257478",
+          "pcm_sha256": "d56c5cef1c3e97608a0515fc551ef09deaeaf82aae191450d9ca33bc686065b0",
+          "sample_rate": 48000,
+          "frames": 96000,
+          "channels": 2,
+          "fusion_checks": {
+            "finite": true,
+            "source_rate_frames_channels_preserved": true,
+            "nonzero_residual": true,
+            "difference_rms_after_linked_gain": 0.0036840497098065534,
+            "residual_rms_below_10khz": 1.435961849657815e-06,
+            "residual_rms_above_14khz": 0.003544009212312005,
+            "side_preservation_required": true,
+            "side_max_absolute_error_after_linked_gain": 7.450580596923828e-09,
+            "sample_peak": 0.3246067464351654,
+            "sample_peak_ceiling_met": true
+          },
+          "rust_report": {
+            "version": "0.2.4",
+            "input_pcm_sha256": "db47bc44de041e788b28c072520af678d3160d789bf44070ce9b7ff748df4cf8",
+            "candidate_pcm_sha256": "e6b21de47f20cf9a8ce1ed39e859e8b8d58c8ef0afe48bf6c7a3e4755e754d48",
+            "output_pcm_sha256": "d56c5cef1c3e97608a0515fc551ef09deaeaf82aae191450d9ca33bc686065b0",
+            "input": {
+              "sample_rate": 48000,
+              "channels": 2,
+              "frames": 96000,
+              "duration_seconds": 2.0,
+              "peak_dbfs": -9.893465485678126,
+              "rms_dbfs": -22.462941614753255,
+              "dc_offset": [
+                -0.00021676690411872337,
+                -0.0003566019456710568
+              ],
+              "near_clip_percent": 0.0,
+              "stereo_correlation": 0.7207492043929852,
+              "side_to_mid_db": -7.897226963249224,
+              "bandwidth_hz": 8039.0625,
+              "spectral_centroid_hz": 834.94666
+            },
+            "output": {
+              "sample_rate": 48000,
+              "channels": 2,
+              "frames": 96000,
+              "duration_seconds": 2.0,
+              "peak_dbfs": -9.772849165912463,
+              "rms_dbfs": -22.45255985469996,
+              "dc_offset": [
+                -0.00021677305130130738,
+                -0.0003566080982080469
+              ],
+              "near_clip_percent": 0.0,
+              "stereo_correlation": 0.7214159525763281,
+              "side_to_mid_db": -7.909291184149183,
+              "bandwidth_hz": 8882.8125,
+              "spectral_centroid_hz": 877.9536
+            },
+            "options": {
+              "mode": "high_band",
+              "strength": 0.25,
+              "cutoff_hz": 12000.0,
+              "transition_hz": 2000.0,
+              "max_residual_db": -12.0,
+              "remove_dc": false,
+              "ceiling_dbfs": -1.0
+            },
+            "alignment_samples": 0,
+            "candidate_gain_db": 0.7332017138382876,
+            "output_gain_db": 0.0,
+            "residual_rms_dbfs": -48.67349036782941,
+            "warnings": [
+              "Measurements are consistency diagnostics, not a perceptual quality score.",
+              "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+              "High-band mode preserves the original side signal before optional DC correction and linked output gain. Added mid content can still change perceived width.",
+              "The protected band uses a windowed spectral mask; finite-window transition leakage is possible."
+            ]
+          },
+          "report_sha256": "0b434c9cdd8799de5168c68ed922f109649ba3c2f4a91aad390361db453b34a1"
+        }
+      ],
+      "diagnostic_retention": {
+        "exact_worker_diagnostics_retained": true,
+        "review_required": false,
+        "diagnostics": [
+          {
+            "stage": "apollo_candidate",
+            "engine": "apollo",
+            "flags": [],
+            "warnings": [],
+            "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/01-apollo-candidate.result.json"
+          },
+          {
+            "stage": "audiosr_candidate",
+            "engine": "audiosr",
+            "flags": [],
+            "warnings": [],
+            "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/03-audiosr-candidate.result.json"
+          }
+        ],
+        "scope": "Application review flag is advisory; the separate known synthetic SR fixture gate must also pass"
+      },
+      "audiosr_input_is_apollo_fused_output": true,
+      "audiosr_reference_matches_apollo_fused_mid": true,
+      "four_distinct_outputs_retained": true
+    },
+    {
+      "relative_input": "\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav",
+      "source": {
+        "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav",
+        "sha256": "80601f58b4a22e597ef367e2e7af7fc1e110626b4582c3a8c944592f77452cfa",
+        "bytes": 768088,
+        "relative_path": "\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav"
+      },
+      "manifest_sha256": "f90512a33194ba5d2873a9d60b30627c5649eb4779a6f8bc4b1015e917aa00a0",
+      "configuration": {
+        "backend": "cpu",
+        "apollo_strength": 0.25,
+        "audiosr_strength": 0.25,
+        "cutoff": 12000.0,
+        "transition": 2000.0,
+        "residual_db": -12.0,
+        "ceiling_dbfs": -1.0,
+        "remove_dc": false,
+        "audiosr_steps": 50,
+        "seed": 42,
+        "threads": 2,
+        "runtime_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883",
+        "model_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Models \u30e2\u30c7\u30eb"
+      },
+      "configuration_sha256": "70007f9df66b338c9f7782b0367ab24f4d4ea4077ec83516b8445aaaffb837b2",
+      "tools_sha256": "1f4ac265b5718996a668e4c6ba9947b8b5d170d21c3bdcf8d78276392179af75",
+      "stages": [
+        {
+          "stage": "apollo_candidate",
+          "input": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav",
+            "sha256": "80601f58b4a22e597ef367e2e7af7fc1e110626b4582c3a8c944592f77452cfa",
+            "bytes": 768088
+          },
+          "output": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/01-apollo-candidate.wav",
+            "sha256": "c8291dbb5ebf8718872392c1b1ba7fc0cf36ba2e7a6c8d688ca1b735b9d223a7",
+            "bytes": 705688
+          },
+          "result_sha256": "c299e02d833350cd99cabc3ec19e1581981367429eb77297213ee586158efeb8",
+          "record_sha256": "1f2d65cb749d5752efb129b0aae953d7ebe87e5a6aedb6c4277d838267987864",
+          "pcm_sha256": "446c0bda3825319ac439a4552d756230df717f4a63e44858e0fab2abbd410bf7",
+          "sample_rate": 44100,
+          "frames": 88200,
+          "channels": 2,
+          "backend": {
+            "requested_device": "cpu",
+            "actual_device": "cpu",
+            "backend": "cpu",
+            "torch_device": "cpu",
+            "torch_version": "2.8.0+cpu",
+            "torch_cuda_version": null,
+            "torch_hip_version": null,
+            "gpu_name": null,
+            "gpu_arch": null,
+            "cpu_fallback": false,
+            "fallback_reason": null,
+            "fft_device": "cpu",
+            "fft_fallback_reason": null,
+            "kernel_probe": {
+              "passed": true,
+              "neural": {
+                "passed": true,
+                "device": "cpu",
+                "operations": [
+                  "matmul",
+                  "conv1d",
+                  "group_norm",
+                  "silu",
+                  "conv2d",
+                  "scaled_dot_product_attention"
+                ]
+              },
+              "fft": {
+                "passed": true,
+                "device": "cpu",
+                "fft_sizes": [
+                  882,
+                  1024,
+                  2048
+                ],
+                "roundtrip_max_error": 4.76837158203125e-07
+              },
+              "physical_gpu_tested": false
+            }
+          },
+          "default_configuration": {
+            "default_steps": null,
+            "default_chunk_seconds": 3.0,
+            "default_overlap_seconds": 0.5,
+            "default_context_seconds": 0.5,
+            "default_steps_and_blocks_used": true,
+            "worker_model_block_frames_including_context": 176400,
+            "fixture_shorter_than_default_retained_chunk": true,
+            "worker_padding": "Real neighboring context; reflect padding when the recording ends; cropped and normalized overlap-add"
+          },
+          "model_revision": "c68bd80fdd9c0d93d2f4a833cb154624f660a561",
+          "weights_sha256": [
+            "99d9af7f1ff20e63c393035513a655392818d66b4d7fc23d658175c1f15e8d76"
+          ],
+          "candidate_spectral_validation": {
+            "applicable": false,
+            "scope": "Spectral measurements only; this engine has no SR anomaly gate",
+            "perceptual_quality_verified": false
+          },
+          "managed_python": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883/environments/restoration-cpu-py311-torch280/bin/python",
+          "nonidentity_rms": 0.004304470875696867,
+          "worker_reference_matches_staged_input": {
+            "passed": true,
+            "numeric_fields_checked": 21,
+            "relative_tolerance": 1e-06,
+            "absolute_tolerance": 1e-12,
+            "maximum_absolute_difference": 0.0,
+            "scope": "Sampled reference spectrum recomputed from the staged PCM; combined with command and file/PCM hashes, not a unique waveform signature"
+          }
+        },
+        {
+          "stage": "apollo_fullband",
+          "input": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/01-apollo-candidate.wav",
+            "sha256": "c8291dbb5ebf8718872392c1b1ba7fc0cf36ba2e7a6c8d688ca1b735b9d223a7",
+            "bytes": 705688
+          },
+          "output": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/02-apollo-fullband.wav",
+            "sha256": "20f2b1d451b7db77a355d0b3a3ae4d56e4814c282e8da628f177e72ce2840526",
+            "bytes": 768068
+          },
+          "result_sha256": "29067a1016f90490387c66b5045083b19b7b3b58a70fba3335c4d26d6903145f",
+          "record_sha256": "ec2cc55584ce415b1a8c702ac1bab75779063b2d0dbddf67973fb1fb0230ecf3",
+          "pcm_sha256": "45fef45e41d2a44cc85a46f4deb3f1d04bd1fa99024d70068f02b5b119bbbbcf",
+          "sample_rate": 48000,
+          "frames": 96000,
+          "channels": 2,
+          "fusion_checks": {
+            "finite": true,
+            "source_rate_frames_channels_preserved": true,
+            "nonzero_residual": true,
+            "difference_rms_after_linked_gain": 0.0005901382185448551,
+            "residual_rms_below_10khz": 0.0005886065599118401,
+            "residual_rms_above_14khz": 1.0157476878216773e-05,
+            "side_preservation_required": false,
+            "side_max_absolute_error_after_linked_gain": null,
+            "sample_peak": 0.32190847396850586,
+            "sample_peak_ceiling_met": true
+          },
+          "rust_report": {
+            "version": "0.2.4",
+            "input_pcm_sha256": "637456911a82950d289364a3b3edfb150b377aa8dfb2356b38b8aae943aab164",
+            "candidate_pcm_sha256": "446c0bda3825319ac439a4552d756230df717f4a63e44858e0fab2abbd410bf7",
+            "output_pcm_sha256": "45fef45e41d2a44cc85a46f4deb3f1d04bd1fa99024d70068f02b5b119bbbbcf",
+            "input": {
+              "sample_rate": 48000,
+              "channels": 2,
+              "frames": 96000,
+              "duration_seconds": 2.0,
+              "peak_dbfs": -9.897000627746644,
+              "rms_dbfs": -22.135650696279136,
+              "dc_offset": [
+                -0.0003207635463526965,
+                -0.00029462216576294154
+              ],
+              "near_clip_percent": 0.0,
+              "stereo_correlation": 0.7256276139752927,
+              "side_to_mid_db": -7.986060768138087,
+              "bandwidth_hz": 8050.7812,
+              "spectral_centroid_hz": 822.83594
+            },
+            "output": {
+              "sample_rate": 48000,
+              "channels": 2,
+              "frames": 96000,
+              "duration_seconds": 2.0,
+              "peak_dbfs": -9.845351814574624,
+              "rms_dbfs": -22.13573293516625,
+              "dc_offset": [
+                -0.00030316052963030415,
+                -0.00027705185324138407
+              ],
+              "near_clip_percent": 0.0,
+              "stereo_correlation": 0.7247674622791731,
+              "side_to_mid_db": -7.970302445563312,
+              "bandwidth_hz": 8074.2188,
+              "spectral_centroid_hz": 822.58966
+            },
+            "options": {
+              "mode": "full_band",
+              "strength": 0.25,
+              "cutoff_hz": 12000.0,
+              "transition_hz": 2000.0,
+              "max_residual_db": -12.0,
+              "remove_dc": false,
+              "ceiling_dbfs": -1.0
+            },
+            "alignment_samples": 0,
+            "candidate_gain_db": -0.3844978045048054,
+            "output_gain_db": 0.0,
+            "residual_rms_dbfs": -64.58092517322144,
+            "warnings": [
+              "Measurements are consistency diagnostics, not a perceptual quality score.",
+              "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+              "Full-band fusion is experimental: vocals, transients, phase and stereo image may change."
+            ]
+          },
+          "report_sha256": "790f61e2d5e7edb18cd25005cd1254cdee9692509a7dedf00d91e43432a4bb37"
+        },
+        {
+          "stage": "audiosr_candidate",
+          "input": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/02-apollo-fullband.wav",
+            "sha256": "20f2b1d451b7db77a355d0b3a3ae4d56e4814c282e8da628f177e72ce2840526",
+            "bytes": 768068
+          },
+          "output": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/03-audiosr-candidate.wav",
+            "sha256": "5dfcbde297a21f6cc2f634386e8dc877b18a610ec16fd78a777c71cabfa5fba1",
+            "bytes": 384080
+          },
+          "result_sha256": "287a4be1d4b9d702a0a8df9489b0e00d0b4ec2014c88b63d7d0018ebc3856b0d",
+          "record_sha256": "a026737526c7a1eb544825ae00335842d5f1a121e5d08f92a7ed6f4061b2a78e",
+          "pcm_sha256": "0feabdcc9b3d789b06a8ef0a586779e1cc62527b0d1165e18dd38ce4f1b88b57",
+          "sample_rate": 48000,
+          "frames": 96000,
+          "channels": 1,
+          "backend": {
+            "requested_device": "cpu",
+            "actual_device": "cpu",
+            "backend": "cpu",
+            "torch_device": "cpu",
+            "torch_version": "2.9.1+cpu",
+            "torch_cuda_version": null,
+            "torch_hip_version": null,
+            "gpu_name": null,
+            "gpu_arch": null,
+            "cpu_fallback": false,
+            "fallback_reason": null,
+            "fft_device": "cpu",
+            "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+            "kernel_probe": {
+              "passed": true,
+              "neural": {
+                "passed": true,
+                "device": "cpu",
+                "operations": [
+                  "matmul",
+                  "conv1d",
+                  "group_norm",
+                  "silu",
+                  "conv2d",
+                  "scaled_dot_product_attention"
+                ]
+              },
+              "fft": {
+                "passed": true,
+                "device": "cpu",
+                "fft_sizes": [
+                  882,
+                  1024,
+                  2048
+                ],
+                "roundtrip_max_error": 4.76837158203125e-07
+              },
+              "physical_gpu_tested": false
+            }
+          },
+          "default_configuration": {
+            "default_steps": 50,
+            "default_chunk_seconds": 4.096,
+            "default_overlap_seconds": 1.024,
+            "default_context_seconds": 0.512,
+            "default_steps_and_blocks_used": true,
+            "worker_model_block_frames_including_context": 245760,
+            "fixture_shorter_than_default_retained_chunk": true,
+            "worker_padding": "Real neighboring context; reflect padding when the recording ends; cropped and normalized overlap-add",
+            "upstream_padded_seconds_per_block": 5.12,
+            "upstream_padding_audit": "audiosr0.0.7 utils.read_wav_file: pad to a multiple of 5.12s; latent_t_size follows input features",
+            "input_bandwidth_preparation": "Mono Mid is resampled down to 24kHz and back to 48kHz before AudioSR; upstream also detects/conditions the low-pass band",
+            "upstream_retained_band": "Mel replacement and waveform postprocessing; waveform is normalized to 0.5 peak, then adapter restores source peak scale"
+          },
+          "model_revision": "74a47f49061a1e788e968cc43ad45c0b6243f37d",
+          "weights_sha256": [
+            "8a3506b9619ed32435ce2c115604750c7bddb5ad8502be7b1a3131bde878aa01"
+          ],
+          "candidate_spectral_validation": {
+            "passed": true,
+            "applicable": true,
+            "flags": [],
+            "scope": "Gross-corruption regression for the synthetic SR fixture only",
+            "perceptual_quality_verified": false
+          },
+          "conditioning": {
+            "passed": true,
+            "latent_scale_factor": 0.3342401385307312,
+            "conditioning_scale_factor": 0.3342401385307312,
+            "shared_reference_after_load_and_device_placement": true
+          },
+          "managed_python": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883/environments/audiosr-cpu-py312-torch291-audiosrs3/bin/python",
+          "nonidentity_rms": 0.022639371814190963,
+          "worker_reference_matches_staged_input": {
+            "passed": true,
+            "numeric_fields_checked": 21,
+            "relative_tolerance": 1e-06,
+            "absolute_tolerance": 1e-12,
+            "maximum_absolute_difference": 0.0,
+            "scope": "Sampled reference spectrum recomputed from the staged PCM; combined with command and file/PCM hashes, not a unique waveform signature"
+          }
+        },
+        {
+          "stage": "final_highband",
+          "input": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/03-audiosr-candidate.wav",
+            "sha256": "5dfcbde297a21f6cc2f634386e8dc877b18a610ec16fd78a777c71cabfa5fba1",
+            "bytes": 384080
+          },
+          "output": {
+            "path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/04-final.wav",
+            "sha256": "94684c1f0659164bcb508a43ef3d541a69c23f2e824c6301b1757cf46ace258c",
+            "bytes": 768068
+          },
+          "result_sha256": "bb44d00c74854b128cf1a81652f7264845848e7af8cf5def44f51426a5748cb3",
+          "record_sha256": "c99a9383eea36a01ee86e316a615f461e059a6622b17ebcf80dd7d1ebe85a15c",
+          "pcm_sha256": "53fc8733f0269c472090b58faf1aa0734ddd87a80a91e1af4f0cf65109b91c51",
+          "sample_rate": 48000,
+          "frames": 96000,
+          "channels": 2,
+          "fusion_checks": {
+            "finite": true,
+            "source_rate_frames_channels_preserved": true,
+            "nonzero_residual": true,
+            "difference_rms_after_linked_gain": 0.004780948293096177,
+            "residual_rms_below_10khz": 3.388138232431752e-07,
+            "residual_rms_above_14khz": 0.004650093603393563,
+            "side_preservation_required": true,
+            "side_max_absolute_error_after_linked_gain": 7.450580596923828e-09,
+            "sample_peak": 0.3191874623298645,
+            "sample_peak_ceiling_met": true
+          },
+          "rust_report": {
+            "version": "0.2.4",
+            "input_pcm_sha256": "45fef45e41d2a44cc85a46f4deb3f1d04bd1fa99024d70068f02b5b119bbbbcf",
+            "candidate_pcm_sha256": "0feabdcc9b3d789b06a8ef0a586779e1cc62527b0d1165e18dd38ce4f1b88b57",
+            "output_pcm_sha256": "53fc8733f0269c472090b58faf1aa0734ddd87a80a91e1af4f0cf65109b91c51",
+            "input": {
+              "sample_rate": 48000,
+              "channels": 2,
+              "frames": 96000,
+              "duration_seconds": 2.0,
+              "peak_dbfs": -9.845351814574624,
+              "rms_dbfs": -22.13573293516625,
+              "dc_offset": [
+                -0.00030316052963030415,
+                -0.00027705185324138407
+              ],
+              "near_clip_percent": 0.0,
+              "stereo_correlation": 0.7247674622791731,
+              "side_to_mid_db": -7.970302445563312,
+              "bandwidth_hz": 8074.2188,
+              "spectral_centroid_hz": 822.58966
+            },
+            "output": {
+              "sample_rate": 48000,
+              "channels": 2,
+              "frames": 96000,
+              "duration_seconds": 2.0,
+              "peak_dbfs": -9.919083521106293,
+              "rms_dbfs": -22.11952845777656,
+              "dc_offset": [
+                -0.0003031613285580003,
+                -0.00027705263381892564
+              ],
+              "near_clip_percent": 0.0,
+              "stereo_correlation": 0.7257925009835361,
+              "side_to_mid_db": -7.989087198135694,
+              "bandwidth_hz": 9398.4375,
+              "spectral_centroid_hz": 890.29645
+            },
+            "options": {
+              "mode": "high_band",
+              "strength": 0.25,
+              "cutoff_hz": 12000.0,
+              "transition_hz": 2000.0,
+              "max_residual_db": -12.0,
+              "remove_dc": false,
+              "ceiling_dbfs": -1.0
+            },
+            "alignment_samples": 0,
+            "candidate_gain_db": 0.897957467691286,
+            "output_gain_db": 0.0,
+            "residual_rms_dbfs": -46.40971906519781,
+            "warnings": [
+              "Measurements are consistency diagnostics, not a perceptual quality score.",
+              "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+              "High-band mode preserves the original side signal before optional DC correction and linked output gain. Added mid content can still change perceived width.",
+              "The protected band uses a windowed spectral mask; finite-window transition leakage is possible."
+            ]
+          },
+          "report_sha256": "52004fa71e5aa373104e5ab9e1293b32216694b3d67d447fafaa8b6fbec4effb"
+        }
+      ],
+      "diagnostic_retention": {
+        "exact_worker_diagnostics_retained": true,
+        "review_required": false,
+        "diagnostics": [
+          {
+            "stage": "apollo_candidate",
+            "engine": "apollo",
+            "flags": [],
+            "warnings": [],
+            "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/01-apollo-candidate.result.json"
+          },
+          {
+            "stage": "audiosr_candidate",
+            "engine": "audiosr",
+            "flags": [],
+            "warnings": [],
+            "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/03-audiosr-candidate.result.json"
+          }
+        ],
+        "scope": "Application review flag is advisory; the separate known synthetic SR fixture gate must also pass"
+      },
+      "audiosr_input_is_apollo_fused_output": true,
+      "audiosr_reference_matches_apollo_fused_mid": true,
+      "four_distinct_outputs_retained": true
+    }
+  ],
+  "managed_python_inside_fresh_runtime": true,
+  "resume_execution": {
+    "returncode": 0,
+    "results": [
+      {
+        "event": "result",
+        "operation": "batch",
+        "schema_version": 1,
+        "status": "completed",
+        "input_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90",
+        "output_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143",
+        "discovered": 2,
+        "processed": 0,
+        "skipped": 2,
+        "failed": 0,
+        "interrupted": 0,
+        "blocked": 0,
+        "executed_stages": 0,
+        "review_required": 0,
+        "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality.",
+        "files": [
+          {
+            "relative_input": "\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav",
+            "status": "skipped",
+            "manifest": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/manifest.json",
+            "final_output": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/04-final.wav",
+            "review_required": false,
+            "candidate_diagnostics": [
+              {
+                "stage": "apollo_candidate",
+                "engine": "apollo",
+                "flags": [],
+                "warnings": [],
+                "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/01-apollo-candidate.result.json"
+              },
+              {
+                "stage": "audiosr_candidate",
+                "engine": "audiosr",
+                "flags": [],
+                "warnings": [],
+                "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/03-audiosr-candidate.result.json"
+              }
+            ],
+            "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality."
+          },
+          {
+            "relative_input": "\u97f3\u697d \u30c6\u30b9\u30c8.WAV",
+            "status": "skipped",
+            "manifest": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/manifest.json",
+            "final_output": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/04-final.wav",
+            "review_required": false,
+            "candidate_diagnostics": [
+              {
+                "stage": "apollo_candidate",
+                "engine": "apollo",
+                "flags": [],
+                "warnings": [],
+                "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/01-apollo-candidate.result.json"
+              },
+              {
+                "stage": "audiosr_candidate",
+                "engine": "audiosr",
+                "flags": [],
+                "warnings": [],
+                "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/03-audiosr-candidate.result.json"
+              }
+            ],
+            "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality."
+          }
+        ],
+        "configuration": {
+          "backend": "cpu",
+          "apollo_strength": 0.25,
+          "audiosr_strength": 0.25,
+          "cutoff": 12000.0,
+          "transition": 2000.0,
+          "residual_db": -12.0,
+          "ceiling_dbfs": -1.0,
+          "remove_dc": false,
+          "audiosr_steps": 50,
+          "seed": 42,
+          "threads": 2,
+          "runtime_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883",
+          "model_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Models \u30e2\u30c7\u30eb"
+        },
+        "finished_at_utc": "2026-12-11T13:39:51.895452+00:00",
+        "summary": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/batch-runs/47884a0b73874be7bf80995ccb6e62bb/summary.json"
+      }
+    ],
+    "errors": [],
+    "stage_start_count": 0,
+    "wall_seconds": 0.515
+  },
+  "resume": {
+    "launcher": "packaged_native",
+    "launcher_executable": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/package/sonora-restore-0.2.4-x86_64-unknown-linux-gnu/sonora-restore",
+    "powershell_version": null,
+    "windows_powershell_5_1_exercised": false,
+    "result": {
+      "event": "result",
+      "operation": "batch",
+      "schema_version": 1,
+      "status": "completed",
+      "input_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90",
+      "output_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143",
+      "discovered": 2,
+      "processed": 0,
+      "skipped": 2,
+      "failed": 0,
+      "interrupted": 0,
+      "blocked": 0,
+      "executed_stages": 0,
+      "review_required": 0,
+      "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality.",
+      "files": [
+        {
+          "relative_input": "\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav",
+          "status": "skipped",
+          "manifest": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/manifest.json",
+          "final_output": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/04-final.wav",
+          "review_required": false,
+          "candidate_diagnostics": [
+            {
+              "stage": "apollo_candidate",
+              "engine": "apollo",
+              "flags": [],
+              "warnings": [],
+              "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/01-apollo-candidate.result.json"
+            },
+            {
+              "stage": "audiosr_candidate",
+              "engine": "audiosr",
+              "flags": [],
+              "warnings": [],
+              "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u5165\u308c\u5b50 \u30d5\u30a9\u30eb\u30c0/\u97f3\u697d \u30c6\u30b9\u30c8.wav/attempt-0001/03-audiosr-candidate.result.json"
+            }
+          ],
+          "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality."
+        },
+        {
+          "relative_input": "\u97f3\u697d \u30c6\u30b9\u30c8.WAV",
+          "status": "skipped",
+          "manifest": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/manifest.json",
+          "final_output": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/04-final.wav",
+          "review_required": false,
+          "candidate_diagnostics": [
+            {
+              "stage": "apollo_candidate",
+              "engine": "apollo",
+              "flags": [],
+              "warnings": [],
+              "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/01-apollo-candidate.result.json"
+            },
+            {
+              "stage": "audiosr_candidate",
+              "engine": "audiosr",
+              "flags": [],
+              "warnings": [],
+              "result_path": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/\u97f3\u697d \u30c6\u30b9\u30c8.WAV/attempt-0001/03-audiosr-candidate.result.json"
+            }
+          ],
+          "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality."
+        }
+      ],
+      "configuration": {
+        "backend": "cpu",
+        "apollo_strength": 0.25,
+        "audiosr_strength": 0.25,
+        "cutoff": 12000.0,
+        "transition": 2000.0,
+        "residual_db": -12.0,
+        "ceiling_dbfs": -1.0,
+        "remove_dc": false,
+        "audiosr_steps": 50,
+        "seed": 42,
+        "threads": 2,
+        "runtime_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883",
+        "model_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Models \u30e2\u30c7\u30eb"
+      },
+      "finished_at_utc": "2026-12-11T13:39:51.895452+00:00",
+      "summary": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/batch-runs/47884a0b73874be7bf80995ccb6e62bb/summary.json"
+    },
+    "executed_stages": 0,
+    "all_per_file_artifacts_unchanged": true,
+    "artifacts_checked": 47,
+    "snapshot_sha256": "c42e43076640778b85a9579ec9d756f0ced7571ce2c3dcc1b13c0a64fe2a4a16",
+    "hashes_sizes_and_mtimes_checked": true
+  },
+  "stale_execution": {
+    "returncode": 1,
+    "results": [
+      {
+        "event": "result",
+        "operation": "batch",
+        "schema_version": 1,
+        "status": "failed",
+        "input_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Input \u97f3\u6e90",
+        "output_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143",
+        "discovered": 2,
+        "processed": 0,
+        "skipped": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "blocked": 2,
+        "executed_stages": 0,
+        "review_required": 0,
+        "quality_note": "Execution completion is not a perceptual-quality verdict. Audition the retained candidates and final output against the original; absence of diagnostic flags does not establish quality.",
+        "files": [],
+        "configuration": {
+          "backend": "cpu",
+          "apollo_strength": 0.25,
+          "audiosr_strength": 0.3,
+          "cutoff": 12000.0,
+          "transition": 2000.0,
+          "residual_db": -12.0,
+          "ceiling_dbfs": -1.0,
+          "remove_dc": false,
+          "audiosr_steps": 50,
+          "seed": 42,
+          "threads": 2,
+          "runtime_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Runtime Python \u74b0\u5883",
+          "model_dir": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Models \u30e2\u30c7\u30eb"
+        },
+        "error": "ValueError: Resume configuration mismatch; choose the original settings or a new output directory.",
+        "finished_at_utc": "2026-12-11T13:39:52.315607+00:00",
+        "summary": "/home/runner/work/Suno-Audio-SR/Suno-Audio-SR/batch-evidence/Output \u5fa9\u5143/batch-runs/624d7312a7044c95ad9061889aa22667/summary.json"
+      }
+    ],
+    "errors": [
+      {
+        "event": "error",
+        "operation": "batch",
+        "message": "ValueError: Resume configuration mismatch; choose the original settings or a new output directory."
+      }
+    ],
+    "stage_start_count": 0,
+    "wall_seconds": 0.412
+  },
+  "stale_resume": {
+    "changed_setting": "audiosr_strength",
+    "before": 0.25,
+    "requested": 0.3,
+    "rejected": true,
+    "configuration_mismatch_reported": true,
+    "executed_stages": 0,
+    "nonzero_exit_status": 1,
+    "all_per_file_artifacts_unchanged": true,
+    "artifacts_checked": 47,
+    "snapshot_sha256": "c42e43076640778b85a9579ec9d756f0ced7571ce2c3dcc1b13c0a64fe2a4a16",
+    "hashes_sizes_and_mtimes_checked": true
+  },
+  "original_inputs_preserved": {
+    "all_per_file_artifacts_unchanged": true,
+    "artifacts_checked": 2,
+    "snapshot_sha256": "e1a0ae472aac196da3835517879db87638a56b2e9e6bd6ccdeff6cbd9a57d7ed",
+    "hashes_sizes_and_mtimes_checked": true
+  }
+}

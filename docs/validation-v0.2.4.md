@@ -36,4 +36,53 @@ batch CIは同じrunの配布アーカイブを使用し、管理Pythonを新規
 
 完全resumeでは推論の再実行0回、成果物・manifest・report・logのbytesとmtime不変を求めます。設定変更後のresumeは推論前に拒否することを確認します。Windowsでは、このresumeを同梱PowerShell wrapper経由でも実行します。
 
-CI実行結果・公開assetの照合・byte保持したJSONの証跡は、公開完了後にここへ追記します。hosted CIのモデル処理はCPUです。Radeon実機、実オーディオデバイス、主観的な改善や処理順の最適性を検証したとは扱いません。
+hosted CIのモデル処理はCPUです。Radeon実機、実オーディオデバイス、主観的な改善や処理順の最適性を検証したとは扱いません。実行結果は以下に記録しています。
+
+
+## 最終CIの実行結果
+
+検証したソースは `d7c0484b225b8e30e02be814dd124edfecd08b4a`、[Actions run 48791564510](https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48791564510)です。**native 3件、実モデル8件、Windows AMD wheel 1件、一括処理2件、公開1件の全15ジョブが成功しました。**
+
+| 検証 | 実際の結果 |
+|---|---|
+| Windows x64 / Linux x64 / macOS arm64 | 各OSでRust core 21件・desktop 26件成功、fmt・Clippy・release build・管理Python bootstrap・CLI・headless GUI・配布作成が成功 |
+| Linux実GUI | 通常画面とSetup画面を実native rendererで起動し、各1220×840のPNGを保存 |
+| Apollo / MPASCNet / AudioSR / UniverSR × Windows / Linux | GUIと共通のRuntimeManagerで新規環境を導入し、固定checkpointのCPU候補生成・Rust FullBand / HighBand・書き出しを実行。8件すべて成功 |
+| Apollo→AudioSRの一括処理 × Windows / Linux | 各OSで日本語・空白・入れ子・大文字拡張子を含む合成WAV 2本、8段階。各入力の4出力と全段の由来を照合 |
+| PowerShell | Windows標準のPowerShell **5.1.20348.5773** で同梱wrapperから正常resume。5.1側の引数転送を実行 |
+| AudioSRの50-step読み込み比較 | Linuxで修正版と独立copy-load参照の96,000 samplesがbit単位で一致、最大絶対誤差0・RMSE 0 |
+| Windows AMD wheel | 旧distributed import失敗の再現、修正版import、実upstream回帰6件・skip 0、50-step CPU推論と両融合が成功 |
+
+[native実ログの検証記録](../engines/validation/batch-v0.2.4/native-ci-tests.json)に各testの成功行と件数を保存しています。Rust ignored 2件は親試験から明示起動されるsubprocess fixtureです。軽量native CIのPython workerは68成功・モデル依存の任意試験10 skip。script suiteはLinux64成功、macOS63成功・Linux専用1 skip、Windows61成功・Unix／symlink関連3 skipでした。実checkpointの検証は、別のモデルジョブで実行しています。
+
+### 一括処理の信号・再開の照合
+
+両OSの2入力それぞれで、AudioSR workerが記録したreference 21数値と、保存済みApollo融合WAVのmono Midから再計算した値が一致し、**最大絶対差は0.0**でした。コマンド引数、ファイルSHA、Rust PCM hashの照合と併用しています。AudioSRは通常の50 steps、latent／conditioning scaleは両方 `0.3342401385307312`、shared referenceも確認できました。既知合成fixtureのspectral flagsは全件空でした。
+
+正常resumeでは **推論・融合stage 0回**、各OSで**47成果物のSHA・サイズ・mtimeがすべて不変**でした。AudioSR strengthを0.25から0.30へ変えたresumeは、configuration mismatchを報告して終了コード1、stage 0回で拒否し、保存済み成果物も不変でした。元の入力WAVもbytes・mtimeを維持しています。
+
+AudioSR後の最終Side成分はApollo融合結果を基準に照合し、linked gainを考慮した最大絶対誤差は全4例で `7.450580596923828e-09` でした。Apollo自体はstereoを処理するため、ここで保持を確認しているのは最初の原音ではなく、**Apollo融合後のSide**です。
+
+- [Windows batchの元JSON](../engines/validation/ci-v0.2.4/model-batch-apollo-audiosr-windows-2022/batch-ci-evidence.json)
+- [Linux batchの元JSON](../engines/validation/ci-v0.2.4/model-batch-apollo-audiosr-ubuntu-22.04/batch-ci-evidence.json)
+- [AudioSRの独立copy-load比較](../engines/validation/ci-v0.2.4/model-fullband-audiosr-ubuntu-22.04/audiosr-load-equivalence.json)
+
+これらは短い公開可能な合成信号の実行・信号整合性検証です。任意の長さやジャンルの楽曲で聴感が改善すること、物理Radeonのkernel実行を証明するものではありません。
+
+### 最初のCI試行で修正した試験側の問題
+
+最初のWindows試行では、nested cancellation試験のready行を受け取れず失敗し、公開を停止しました。試験用PythonがWindows GUI subsystemの子exeを標準ハンドル未指定で起動していたことが、空のcaptureと30秒待機の原因でした。production coordinatorと同様に標準入力・出力・エラーを明示し、fixtureエラーも伝えるよう修正しました。終了処理本体は変更していません。最終runでは、Windowsを含む3OSで同じ子孫終了試験が成功しています。[初回試行と修正の記録](../engines/validation/batch-v0.2.4/pre-release-attempts.json)を残しました。
+
+## CI証跡と公開アーカイブ
+
+[CI証跡index](../engines/validation/ci-v0.2.4/index.json)から、環境・モデル・batch検証の**14 artifact ZIP / 24 JSON**を確認できます。ZIPのGitHub API digest・サイズを検査し、JSONはWindows CRLFを含め元のbytesのまま保存しました。音源・モデル重みは含めていません。
+
+**2026年12月11日 22:41:26 JST**、[v0.2.4](https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.4)を公開しました。tagは上記の検証済みコミットを指しています。
+
+公開後の3OSアーカイブと `SHA256SUMS` を再ダウンロードし、GitHub asset digest・manifest・`BUILD_INFO.json` のversion／source commit／targetを照合しました。同梱の修正・batch・回帰に関わる19ファイルもソースと照合し、Windowsの改行変換はLF正規化した一致として別に記録しています。Windows PE x86_64、Linux ELF x86_64、macOS Mach-O arm64の実行形式も一致しました。
+
+Windows ZIPは **7,664,327 bytes**、SHA-256は次のとおりです。
+
+`6174a26864a0613fee309d991d3ca7322f52ca23fd8508df7db6e46d50c1c1c4`
+
+詳細は [release-validation-v0.2.4.json](release-validation-v0.2.4.json) に保存しています。内部 `BUILD_INFO.json` はnative build段階の記録であり、その後の実モデル・batch検証は上記の独立したCI証跡に記録しています。

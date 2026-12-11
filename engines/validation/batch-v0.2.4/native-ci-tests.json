@@ -1,0 +1,790 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-12-11T13:34:14.749186+00:00",
+  "release_version": "0.2.4",
+  "source_commit": "d7c0484b225b8e30e02be814dd124edfecd08b4a",
+  "run_id": 48791564510,
+  "run_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48791564510",
+  "status": "passed",
+  "native_platform_count": 3,
+  "jobs": [
+    {
+      "target": "aarch64-apple-darwin",
+      "job_id": 150005898665,
+      "job_name": "Verify and package (aarch64-apple-darwin)",
+      "job_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48791564510/job/150005898665",
+      "status": "completed",
+      "conclusion": "success",
+      "source_commit_evidence": "2026-12-11T13:24:05.5979330Z d7c0484b225b8e30e02be814dd124edfecd08b4a",
+      "decoded_log_sha256": "d02bb3a5b436ad9180aeb3e41362d447c5d9d648f53974b6b77cc7b7f7da3946",
+      "decoded_log_bytes": 162154,
+      "log_hash_scope": "SHA-256 of UTF-8 re-encoding of the complete GitHub connector decoded job log",
+      "rust": {
+        "command": "cargo test --workspace --locked",
+        "core_passed": 21,
+        "desktop_passed": 26,
+        "failed": 0,
+        "ignored": 2,
+        "ignored_fixture_evidence": {
+          "jobs::tests::worker_child_wait_fixture": "2026-12-11T13:26:53.8445340Z test jobs::tests::worker_child_wait_fixture ... ignored, Subprocess fixture, launched only by the shutdown cancellation test",
+          "process::tests::nested_batch_installer_fixture": "2026-12-11T13:26:55.0263560Z test process::tests::nested_batch_installer_fixture ... ignored, Subprocess fixture for nested batch cancellation"
+        },
+        "ignored_scope": "These are subprocess-only fixtures; the parent cancellation regressions invoke them explicitly. They are not disabled product behavior tests.",
+        "new_batch_regressions": {
+          "batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend": "2026-12-11T13:26:53.5368300Z test batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend ... ok",
+          "batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved": "2026-12-11T13:26:53.6876890Z test batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved ... ok",
+          "process::tests::batch_cancellation_terminates_nested_native_installer_descendants": "2026-12-11T13:26:56.2812320Z test process::tests::batch_cancellation_terminates_nested_native_installer_descendants ... ok"
+        },
+        "core_test_evidence": {
+          "bypass_is_exact_even_above_ceiling": "2026-12-11T13:26:50.8716850Z test bypass_is_exact_even_above_ceiling ... ok",
+          "invalid_and_cancelled_jobs_never_produce_audio": "2026-12-11T13:26:51.0353750Z test invalid_and_cancelled_jobs_never_produce_audio ... ok",
+          "high_band_keeps_side_and_protects_low_band": "2026-12-11T13:26:51.0756170Z test high_band_keeps_side_and_protects_low_band ... ok",
+          "silence_cannot_be_filled_with_generated_noise": "2026-12-11T13:26:51.6109180Z test silence_cannot_be_filled_with_generated_noise ... ok",
+          "fullband_mono_candidate_preserves_existing_side": "2026-12-11T13:26:50.9920140Z test fullband_mono_candidate_preserves_existing_side ... ok",
+          "linked_ceiling_and_dc_cleanup_do_not_clip": "2026-12-11T13:26:51.1206390Z test linked_ceiling_and_dc_cleanup_do_not_clip ... ok",
+          "wav_roundtrip_and_no_clobber": "2026-12-11T13:26:51.6812650Z test wav_roundtrip_and_no_clobber ... ok",
+          "mismatched_candidate_is_rejected": "2026-12-11T13:26:51.1470250Z test mismatched_candidate_is_rejected ... ok",
+          "resampling_preserves_duration_and_constant_stereo": "2026-12-11T13:26:51.3340450Z test resampling_preserves_duration_and_constant_stereo ... ok",
+          "resampling_rejects_aliasing_on_downsample": "2026-12-11T13:26:51.3541550Z test resampling_rejects_aliasing_on_downsample ... ok",
+          "analysis_uses_channel_power_not_cancelling_mono_sum": "2026-12-11T13:26:50.8514920Z test analysis_uses_channel_power_not_cancelling_mono_sum ... ok",
+          "zero_strength_is_identity_below_ceiling": "2026-12-11T13:26:51.8185360Z test zero_strength_is_identity_below_ceiling ... ok",
+          "shared_dc_does_not_make_unrelated_candidates_match": "2026-12-11T13:26:51.3943910Z test shared_dc_does_not_make_unrelated_candidates_match ... ok",
+          "one_shared_delay_and_gain_are_recovered": "2026-12-11T13:26:51.3239460Z test one_shared_delay_and_gain_are_recovered ... ok",
+          "exact_mono_mid_candidate_matches_side_dominated_stereo": "2026-12-11T13:26:51.2937270Z test exact_mono_mid_candidate_matches_side_dominated_stereo ... ok",
+          "side_only_stereo_rejects_invented_mono_mid": "2026-12-11T13:26:51.4146520Z test side_only_stereo_rejects_invented_mono_mid ... ok",
+          "identical_dc_only_candidate_is_a_valid_identity": "2026-12-11T13:26:51.0235880Z test identical_dc_only_candidate_is_a_valid_identity ... ok",
+          "truncated_wav_is_rejected_instead_of_becoming_shorter_audio": "2026-12-11T13:26:51.7215090Z test truncated_wav_is_rejected_instead_of_becoming_shorter_audio ... ok",
+          "large_downsampling_ratios_preserve_passband_and_reject_aliases": "2026-12-11T13:26:52.5693960Z test large_downsampling_ratios_preserve_passband_and_reject_aliases ... ok",
+          "resampling_short_inputs_retains_duration_dc_and_channel_linking": "2026-12-11T13:26:51.6632980Z test resampling_short_inputs_retains_duration_dc_and_channel_linking ... ok",
+          "analysis_does_not_count_dc_window_leakage_as_audio_bandwidth": "2026-12-11T13:26:50.8616310Z test analysis_does_not_count_dc_window_leakage_as_audio_bandwidth ... ok"
+        },
+        "desktop_test_evidence": {
+          "app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch": "2026-12-11T13:26:53.5230150Z test app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch ... ok",
+          "app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked": "2026-12-11T13:26:53.0924470Z test app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked ... ok",
+          "app::tests::saved_environment_restores_paths_and_cannot_leak_to_another_engine": "2026-12-11T13:26:53.1770680Z test app::tests::saved_environment_restores_paths_and_cannot_leak_to_another_engine ... ok",
+          "app::tests::native_layout_builds_at_supported_window_sizes": "2026-12-11T13:26:53.1026690Z test app::tests::native_layout_builds_at_supported_window_sizes ... ok",
+          "app::tests::engine_setup_is_visible_by_the_second_frame": "2026-12-11T13:26:53.5471440Z test app::tests::engine_setup_is_visible_by_the_second_frame ... ok",
+          "app::tests::silent_or_invalid_display_values_do_not_produce_infinities": "2026-12-11T13:26:53.1903420Z test app::tests::silent_or_invalid_display_values_do_not_produce_infinities ... ok",
+          "batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend": "2026-12-11T13:26:53.5368300Z test batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend ... ok",
+          "batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved": "2026-12-11T13:26:53.6876890Z test batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved ... ok",
+          "jobs::tests::python_worker_ignores_inherited_python_home_and_module_path": "2026-12-11T13:26:53.7922510Z test jobs::tests::python_worker_ignores_inherited_python_home_and_module_path ... ok",
+          "jobs::tests::python_worker_transports_japanese_json_and_paths_as_utf8": "2026-12-11T13:26:53.8334060Z test jobs::tests::python_worker_transports_japanese_json_and_paths_as_utf8 ... ok",
+          "jobs::tests::export_does_not_leave_a_report_when_wav_already_exists": "2026-12-11T13:26:55.0057780Z test jobs::tests::export_does_not_leave_a_report_when_wav_already_exists ... ok",
+          "jobs::tests::export_does_not_replace_an_existing_report": "2026-12-11T13:26:55.0161280Z test jobs::tests::export_does_not_replace_an_existing_report ... ok",
+          "jobs::tests::candidate_export_preserves_float_pcm_and_provenance_without_rendering": "2026-12-11T13:26:53.6171030Z test jobs::tests::candidate_export_preserves_float_pcm_and_provenance_without_rendering ... ok",
+          "jobs::tests::candidate_export_refuses_either_existing_file": "2026-12-11T13:26:53.5676060Z test jobs::tests::candidate_export_refuses_either_existing_file ... ok",
+          "jobs::tests::dropping_a_job_terminates_its_owned_subprocess": "2026-12-11T13:26:53.5877500Z test jobs::tests::dropping_a_job_terminates_its_owned_subprocess ... ok",
+          "tests::headless_installer_preserves_paths_with_spaces_without_shell_parsing": "2026-12-11T13:26:56.2818500Z test tests::headless_installer_preserves_paths_with_spaces_without_shell_parsing ... ok",
+          "tests::desktop_pipeline_round_trip_is_non_destructive": "2026-12-11T13:27:00.1839710Z test tests::desktop_pipeline_round_trip_is_non_destructive ... ok",
+          "playback::tests::source_keeps_channel_interleaving_and_stops_exactly": "2026-12-11T13:26:53.8446110Z test playback::tests::source_keeps_channel_interleaving_and_stops_exactly ... ok",
+          "process::tests::batch_cancellation_terminates_nested_native_installer_descendants": "2026-12-11T13:26:56.2812320Z test process::tests::batch_cancellation_terminates_nested_native_installer_descendants ... ok",
+          "process::tests::cancellation_terminates_a_subprocess_and_its_grandchild": "2026-12-11T13:26:57.2889960Z test process::tests::cancellation_terminates_a_subprocess_and_its_grandchild ... ok",
+          "runtime::tests::engine_and_backend_switching_never_reuses_another_environment": "2026-12-11T13:26:55.0670880Z test runtime::tests::engine_and_backend_switching_never_reuses_another_environment ... ok",
+          "runtime::tests::audiosr_upgrade_requires_new_import_evidence_and_retains_repair_paths": "2026-12-11T13:26:55.0365910Z test runtime::tests::audiosr_upgrade_requires_new_import_evidence_and_retains_repair_paths ... ok",
+          "runtime::tests::discovery_restores_shared_engine_markers_without_python_execution": "2026-12-11T13:26:55.0569110Z test runtime::tests::discovery_restores_shared_engine_markers_without_python_execution ... ok",
+          "runtime::tests::legacy_environment_is_discovered_but_requires_a_real_check": "2026-12-11T13:26:55.0772420Z test runtime::tests::legacy_environment_is_discovered_but_requires_a_real_check ... ok",
+          "runtime::tests::bootstrap_manifest_pins_platforms_and_rejects_changed_content": "2026-12-11T13:26:55.0468440Z test runtime::tests::bootstrap_manifest_pins_platforms_and_rejects_changed_content ... ok",
+          "runtime::tests::runtime_extraction_rejects_links_and_never_writes_archive_paths": "2026-12-11T13:26:55.0872750Z test runtime::tests::runtime_extraction_rejects_links_and_never_writes_archive_paths ... ok"
+        },
+        "summaries": [
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:50.8082140Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          },
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:50.8246770Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          },
+          {
+            "passed": 21,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:52.5694970Z test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s"
+          },
+          {
+            "passed": 26,
+            "failed": 0,
+            "ignored": 2,
+            "evidence": "2026-12-11T13:27:00.2025440Z test result: ok. 26 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 7.60s"
+          },
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:27:00.4621070Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          }
+        ]
+      },
+      "python": {
+        "worker": {
+          "command": "python -m unittest discover -s engines/tests -v",
+          "discovered": 78,
+          "passed": 68,
+          "failed": 0,
+          "skipped": 10,
+          "ran_evidence": "2026-12-11T13:27:15.7987020Z Ran 78 tests in 6.468s",
+          "summary_evidence": "2026-12-11T13:27:15.7987490Z OK (skipped=10)",
+          "skipped_tests": [
+            {
+              "name": "test_adapter_models.ApolloHybridTests.test_split_fft_forward_matches_official_cpu_forward",
+              "reason": "Set SONORA_TEST_MODEL_DIR to opt into real-model adapter validation.",
+              "evidence": "2026-12-11T13:27:09.3307070Z test_split_fft_forward_matches_official_cpu_forward (test_adapter_models.ApolloHybridTests.test_split_fft_forward_matches_official_cpu_forward) ... skipped 'Set SONORA_TEST_MODEL_DIR to opt into real-model adapter validation.'"
+            },
+            {
+              "name": "test_audiosr_memory.AudioSRMemoryTests.test_conditioning_encoder_is_the_original_forward_and_state",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:09.3310980Z test_conditioning_encoder_is_the_original_forward_and_state (test_audiosr_memory.AudioSRMemoryTests.test_conditioning_encoder_is_the_original_forward_and_state) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_adapter_binds_after_assign_loading",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:09.3316010Z test_adapter_binds_after_assign_loading (test_audiosr_scale.AudioSRScaleTests.test_adapter_binds_after_assign_loading) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:09.3319510Z test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load (test_audiosr_scale.AudioSRScaleTests.test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_rebind_after_buffer_conversion_and_reject_invalid_scale",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:09.3323150Z test_rebind_after_buffer_conversion_and_reject_invalid_scale (test_audiosr_scale.AudioSRScaleTests.test_rebind_after_buffer_conversion_and_reject_invalid_scale) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScheduleTests.test_old_arbitrary_step_acceptance_crashes_or_misreports_work",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:09.3326700Z test_old_arbitrary_step_acceptance_crashes_or_misreports_work (test_audiosr_scale.AudioSRScheduleTests.test_old_arbitrary_step_acceptance_crashes_or_misreports_work) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScheduleTests.test_supported_steps_exactly_match_real_upstream_schedules",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:09.3330080Z test_supported_steps_exactly_match_real_upstream_schedules (test_audiosr_scale.AudioSRScheduleTests.test_supported_steps_exactly_match_real_upstream_schedules) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_actual_cpu_neural_and_fft_operations",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:27:09.5040510Z test_actual_cpu_neural_and_fft_operations (test_devices.RealCpuProbeTests.test_actual_cpu_neural_and_fft_operations) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_actual_cpu_only_runtime_refuses_rocm",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:27:09.5041630Z test_actual_cpu_only_runtime_refuses_rocm (test_devices.RealCpuProbeTests.test_actual_cpu_only_runtime_refuses_rocm) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_neural_device_guard_includes_registered_buffers",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:27:09.5042860Z test_neural_device_guard_includes_registered_buffers (test_devices.RealCpuProbeTests.test_neural_device_guard_includes_registered_buffers) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            }
+          ]
+        },
+        "scripts": {
+          "command": "python -m unittest discover -s scripts/tests -v",
+          "discovered": 64,
+          "passed": 63,
+          "failed": 0,
+          "skipped": 1,
+          "ran_evidence": "2026-12-11T13:27:34.6626310Z Ran 64 tests in 17.507s",
+          "summary_evidence": "2026-12-11T13:27:34.6675960Z OK (skipped=1)",
+          "skipped_tests": [
+            {
+              "name": "test_batch_restore.BatchTests.test_sigterm_retains_interruption_and_kills_a_stubborn_grandchild",
+              "reason": "This check inspects Linux process states",
+              "evidence": "2026-12-11T13:27:30.5278450Z test_sigterm_retains_interruption_and_kills_a_stubborn_grandchild (test_batch_restore.BatchTests.test_sigterm_retains_interruption_and_kills_a_stubborn_grandchild) ... skipped 'This check inspects Linux process states'"
+            }
+          ]
+        }
+      },
+      "formatting": {
+        "command": "cargo fmt --all -- --check",
+        "status": "passed"
+      },
+      "clippy": {
+        "status": "passed",
+        "command_evidence": "2026-12-11T13:24:17.0008400Z cargo clippy --workspace --all-targets --locked -- -D warnings"
+      },
+      "native_smoke": {
+        "status": "passed",
+        "summary_evidence": "2026-12-11T13:30:51.8714100Z {\"native_smoke\": \"passed\", \"ml_inference\": \"not_run\"}",
+        "cli_self_test": {
+          "checks": [
+            "bypass_identity",
+            "dc_correction",
+            "finite_audio",
+            "unicode_path",
+            "float_wav_roundtrip",
+            "overwrite_protection"
+          ],
+          "neural_model_tested": false,
+          "status": "passed",
+          "version": "0.2.4"
+        },
+        "cli_self_test_evidence": "2026-12-11T13:30:45.0232710Z {\"checks\":[\"bypass_identity\",\"dc_correction\",\"finite_audio\",\"unicode_path\",\"float_wav_roundtrip\",\"overwrite_protection\"],\"neural_model_tested\":false,\"status\":\"passed\",\"version\":\"0.2.4\"}",
+        "headless_desktop_exit_checked": true,
+        "headless_desktop_stdout_evidence": "2026-12-11T13:30:48.6003220Z Sonora desktop smoke test passed (no display or audio device required).",
+        "scope": "CI executes sonora self-test and sonora-restore --smoke-test with checked exit codes, then synthetic WAV demo/analyze/cleanup, matching audio dimensions, finite samples and overwrite rejection. The final JSON line is emitted only after these checks. No physical audio device or neural inference is exercised here."
+      },
+      "desktop_renderer": {
+        "status": "not_run_on_this_platform",
+        "evidence": [],
+        "scope": "Linux uses Xvfb and software OpenGL, checks two distinct PNG captures of normal and Setup views; other platforms run native layout tests and the headless pipeline, without a window capture."
+      },
+      "managed_python_bootstrap": {
+        "status": "passed",
+        "evidence": "2026-12-11T13:30:40.5307630Z Native bootstrap and automatic Python discovery passed; no neural inference claimed by this step.",
+        "artifact_name": "managed-bootstrap-aarch64-apple-darwin",
+        "artifact_contents_read_for_this_report": false,
+        "assertions_in_successful_ci_step": [
+          "Exactly one operation=bootstrap result",
+          "bootstrap_verified=true and verified=false",
+          "Managed Python file resolves inside the isolated runtime directory containing Japanese text and spaces",
+          "The returned interpreter executes and reports Python 3.11"
+        ],
+        "scope": "Managed uv/Python bootstrap and automatic interpreter discovery only; engine environments, checkpoints and inference are verified by separate jobs."
+      },
+      "required_step_results": {
+        "Check out the exact triggering commit": "success",
+        "Check formatting": "success",
+        "Lint Rust": "success",
+        "Test Rust audio and application logic": "success",
+        "Test worker validation and audio stitching": "success",
+        "Test full-band contracts and AudioSR compatibility packaging": "success",
+        "Build native release executables": "success",
+        "Bootstrap managed Python through the native runtime manager": "success",
+        "Upload native Python bootstrap evidence": "success",
+        "Exercise CLI and headless desktop entry points": "success",
+        "Assemble portable archive and checksums": "success",
+        "Upload portable packages": "success"
+      }
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "job_id": 150005898123,
+      "job_name": "Verify and package (x86_64-pc-windows-msvc)",
+      "job_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48791564510/job/150005898123",
+      "status": "completed",
+      "conclusion": "success",
+      "source_commit_evidence": "2026-12-11T13:24:09.7199527Z d7c0484b225b8e30e02be814dd124edfecd08b4a",
+      "decoded_log_sha256": "c8f3e41f2a05ce4437b94a3e8b0bcda5cca43685f89321c4441b3530d9eafacc",
+      "decoded_log_bytes": 155167,
+      "log_hash_scope": "SHA-256 of UTF-8 re-encoding of the complete GitHub connector decoded job log",
+      "rust": {
+        "command": "cargo test --workspace --locked",
+        "core_passed": 21,
+        "desktop_passed": 26,
+        "failed": 0,
+        "ignored": 2,
+        "ignored_fixture_evidence": {
+          "jobs::tests::worker_child_wait_fixture": "2026-12-11T13:26:59.3200627Z test jobs::tests::worker_child_wait_fixture ... ignored, Subprocess fixture, launched only by the shutdown cancellation test",
+          "process::tests::nested_batch_installer_fixture": "2026-12-11T13:26:59.5421893Z test process::tests::nested_batch_installer_fixture ... ignored, Subprocess fixture for nested batch cancellation"
+        },
+        "ignored_scope": "These are subprocess-only fixtures; the parent cancellation regressions invoke them explicitly. They are not disabled product behavior tests.",
+        "new_batch_regressions": {
+          "batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend": "2026-12-11T13:26:58.3292656Z test batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend ... ok",
+          "batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved": "2026-12-11T13:26:59.6804193Z test batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved ... ok",
+          "process::tests::batch_cancellation_terminates_nested_native_installer_descendants": "2026-12-11T13:27:01.9035409Z test process::tests::batch_cancellation_terminates_nested_native_installer_descendants ... ok"
+        },
+        "core_test_evidence": {
+          "bypass_is_exact_even_above_ceiling": "2026-12-11T13:26:56.4919207Z test bypass_is_exact_even_above_ceiling ... ok",
+          "invalid_and_cancelled_jobs_never_produce_audio": "2026-12-11T13:26:56.5213646Z test invalid_and_cancelled_jobs_never_produce_audio ... ok",
+          "high_band_keeps_side_and_protects_low_band": "2026-12-11T13:26:56.7225608Z test high_band_keeps_side_and_protects_low_band ... ok",
+          "silence_cannot_be_filled_with_generated_noise": "2026-12-11T13:26:57.1202554Z test silence_cannot_be_filled_with_generated_noise ... ok",
+          "fullband_mono_candidate_preserves_existing_side": "2026-12-11T13:26:56.6188417Z test fullband_mono_candidate_preserves_existing_side ... ok",
+          "linked_ceiling_and_dc_cleanup_do_not_clip": "2026-12-11T13:26:56.6579282Z test linked_ceiling_and_dc_cleanup_do_not_clip ... ok",
+          "wav_roundtrip_and_no_clobber": "2026-12-11T13:26:57.1200615Z test wav_roundtrip_and_no_clobber ... ok",
+          "mismatched_candidate_is_rejected": "2026-12-11T13:26:56.6791916Z test mismatched_candidate_is_rejected ... ok",
+          "resampling_preserves_duration_and_constant_stereo": "2026-12-11T13:26:56.7573729Z test resampling_preserves_duration_and_constant_stereo ... ok",
+          "resampling_rejects_aliasing_on_downsample": "2026-12-11T13:26:56.7879380Z test resampling_rejects_aliasing_on_downsample ... ok",
+          "analysis_uses_channel_power_not_cancelling_mono_sum": "2026-12-11T13:26:56.4718791Z test analysis_uses_channel_power_not_cancelling_mono_sum ... ok",
+          "zero_strength_is_identity_below_ceiling": "2026-12-11T13:26:57.2525564Z test zero_strength_is_identity_below_ceiling ... ok",
+          "shared_dc_does_not_make_unrelated_candidates_match": "2026-12-11T13:26:56.9212460Z test shared_dc_does_not_make_unrelated_candidates_match ... ok",
+          "one_shared_delay_and_gain_are_recovered": "2026-12-11T13:26:56.8643371Z test one_shared_delay_and_gain_are_recovered ... ok",
+          "exact_mono_mid_candidate_matches_side_dominated_stereo": "2026-12-11T13:26:56.9218418Z test exact_mono_mid_candidate_matches_side_dominated_stereo ... ok",
+          "side_only_stereo_rejects_invented_mono_mid": "2026-12-11T13:26:56.9433755Z test side_only_stereo_rejects_invented_mono_mid ... ok",
+          "identical_dc_only_candidate_is_a_valid_identity": "2026-12-11T13:26:56.5200368Z test identical_dc_only_candidate_is_a_valid_identity ... ok",
+          "truncated_wav_is_rejected_instead_of_becoming_shorter_audio": "2026-12-11T13:26:57.0755117Z test truncated_wav_is_rejected_instead_of_becoming_shorter_audio ... ok",
+          "large_downsampling_ratios_preserve_passband_and_reject_aliases": "2026-12-11T13:26:57.8690140Z test large_downsampling_ratios_preserve_passband_and_reject_aliases ... ok",
+          "resampling_short_inputs_retains_duration_dc_and_channel_linking": "2026-12-11T13:26:57.1402203Z test resampling_short_inputs_retains_duration_dc_and_channel_linking ... ok",
+          "analysis_does_not_count_dc_window_leakage_as_audio_bandwidth": "2026-12-11T13:26:56.4835005Z test analysis_does_not_count_dc_window_leakage_as_audio_bandwidth ... ok"
+        },
+        "desktop_test_evidence": {
+          "app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch": "2026-12-11T13:26:58.3240757Z test app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch ... ok",
+          "app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked": "2026-12-11T13:26:58.3109752Z test app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked ... ok",
+          "app::tests::saved_environment_restores_paths_and_cannot_leak_to_another_engine": "2026-12-11T13:26:57.9137777Z test app::tests::saved_environment_restores_paths_and_cannot_leak_to_another_engine ... ok",
+          "app::tests::native_layout_builds_at_supported_window_sizes": "2026-12-11T13:26:58.3324103Z test app::tests::native_layout_builds_at_supported_window_sizes ... ok",
+          "app::tests::engine_setup_is_visible_by_the_second_frame": "2026-12-11T13:26:58.6788891Z test app::tests::engine_setup_is_visible_by_the_second_frame ... ok",
+          "app::tests::silent_or_invalid_display_values_do_not_produce_infinities": "2026-12-11T13:26:58.3114746Z test app::tests::silent_or_invalid_display_values_do_not_produce_infinities ... ok",
+          "batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend": "2026-12-11T13:26:58.3292656Z test batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend ... ok",
+          "batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved": "2026-12-11T13:26:59.6804193Z test batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved ... ok",
+          "jobs::tests::python_worker_ignores_inherited_python_home_and_module_path": "2026-12-11T13:26:59.5396907Z test jobs::tests::python_worker_ignores_inherited_python_home_and_module_path ... ok",
+          "jobs::tests::python_worker_transports_japanese_json_and_paths_as_utf8": "2026-12-11T13:26:59.5347116Z test jobs::tests::python_worker_transports_japanese_json_and_paths_as_utf8 ... ok",
+          "jobs::tests::export_does_not_leave_a_report_when_wav_already_exists": "2026-12-11T13:26:59.2367328Z test jobs::tests::export_does_not_leave_a_report_when_wav_already_exists ... ok",
+          "jobs::tests::export_does_not_replace_an_existing_report": "2026-12-11T13:26:59.3198854Z test jobs::tests::export_does_not_replace_an_existing_report ... ok",
+          "jobs::tests::candidate_export_preserves_float_pcm_and_provenance_without_rendering": "2026-12-11T13:26:58.4144566Z test jobs::tests::candidate_export_preserves_float_pcm_and_provenance_without_rendering ... ok",
+          "jobs::tests::candidate_export_refuses_either_existing_file": "2026-12-11T13:26:58.3430192Z test jobs::tests::candidate_export_refuses_either_existing_file ... ok",
+          "jobs::tests::dropping_a_job_terminates_its_owned_subprocess": "2026-12-11T13:26:58.3466365Z test jobs::tests::dropping_a_job_terminates_its_owned_subprocess ... ok",
+          "tests::headless_installer_preserves_paths_with_spaces_without_shell_parsing": "2026-12-11T13:26:59.6814419Z test tests::headless_installer_preserves_paths_with_spaces_without_shell_parsing ... ok",
+          "tests::desktop_pipeline_round_trip_is_non_destructive": "2026-12-11T13:27:02.5562770Z test tests::desktop_pipeline_round_trip_is_non_destructive ... ok",
+          "playback::tests::source_keeps_channel_interleaving_and_stops_exactly": "2026-12-11T13:26:59.3201863Z test playback::tests::source_keeps_channel_interleaving_and_stops_exactly ... ok",
+          "process::tests::batch_cancellation_terminates_nested_native_installer_descendants": "2026-12-11T13:27:01.9035409Z test process::tests::batch_cancellation_terminates_nested_native_installer_descendants ... ok",
+          "process::tests::cancellation_terminates_a_subprocess_and_its_grandchild": "2026-12-11T13:27:01.8995286Z test process::tests::cancellation_terminates_a_subprocess_and_its_grandchild ... ok",
+          "runtime::tests::engine_and_backend_switching_never_reuses_another_environment": "2026-12-11T13:26:59.5597757Z test runtime::tests::engine_and_backend_switching_never_reuses_another_environment ... ok",
+          "runtime::tests::audiosr_upgrade_requires_new_import_evidence_and_retains_repair_paths": "2026-12-11T13:26:59.5439952Z test runtime::tests::audiosr_upgrade_requires_new_import_evidence_and_retains_repair_paths ... ok",
+          "runtime::tests::discovery_restores_shared_engine_markers_without_python_execution": "2026-12-11T13:26:59.5526054Z test runtime::tests::discovery_restores_shared_engine_markers_without_python_execution ... ok",
+          "runtime::tests::legacy_environment_is_discovered_but_requires_a_real_check": "2026-12-11T13:26:59.5651362Z test runtime::tests::legacy_environment_is_discovered_but_requires_a_real_check ... ok",
+          "runtime::tests::bootstrap_manifest_pins_platforms_and_rejects_changed_content": "2026-12-11T13:26:59.5458935Z test runtime::tests::bootstrap_manifest_pins_platforms_and_rejects_changed_content ... ok",
+          "runtime::tests::runtime_extraction_rejects_links_and_never_writes_archive_paths": "2026-12-11T13:26:59.5688485Z test runtime::tests::runtime_extraction_rejects_links_and_never_writes_archive_paths ... ok"
+        },
+        "summaries": [
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:56.4401898Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          },
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:56.4493116Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          },
+          {
+            "passed": 21,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:57.8690858Z test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s"
+          },
+          {
+            "passed": 26,
+            "failed": 0,
+            "ignored": 2,
+            "evidence": "2026-12-11T13:27:02.5563768Z test result: ok. 26 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 4.67s"
+          },
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:27:02.6407922Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          }
+        ]
+      },
+      "python": {
+        "worker": {
+          "command": "python -m unittest discover -s engines/tests -v",
+          "discovered": 78,
+          "passed": 68,
+          "failed": 0,
+          "skipped": 10,
+          "ran_evidence": "2026-12-11T13:27:34.8876925Z Ran 78 tests in 14.586s",
+          "summary_evidence": "2026-12-11T13:27:34.8877331Z OK (skipped=10)",
+          "skipped_tests": [
+            {
+              "name": "test_adapter_models.ApolloHybridTests.test_split_fft_forward_matches_official_cpu_forward",
+              "reason": "Set SONORA_TEST_MODEL_DIR to opt into real-model adapter validation.",
+              "evidence": "2026-12-11T13:27:20.3017267Z test_split_fft_forward_matches_official_cpu_forward (test_adapter_models.ApolloHybridTests.test_split_fft_forward_matches_official_cpu_forward) ... skipped 'Set SONORA_TEST_MODEL_DIR to opt into real-model adapter validation.'"
+            },
+            {
+              "name": "test_audiosr_memory.AudioSRMemoryTests.test_conditioning_encoder_is_the_original_forward_and_state",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:20.3018987Z test_conditioning_encoder_is_the_original_forward_and_state (test_audiosr_memory.AudioSRMemoryTests.test_conditioning_encoder_is_the_original_forward_and_state) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_adapter_binds_after_assign_loading",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:20.3020308Z test_adapter_binds_after_assign_loading (test_audiosr_scale.AudioSRScaleTests.test_adapter_binds_after_assign_loading) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:20.3021588Z test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load (test_audiosr_scale.AudioSRScaleTests.test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_rebind_after_buffer_conversion_and_reject_invalid_scale",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:20.3022980Z test_rebind_after_buffer_conversion_and_reject_invalid_scale (test_audiosr_scale.AudioSRScaleTests.test_rebind_after_buffer_conversion_and_reject_invalid_scale) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScheduleTests.test_old_arbitrary_step_acceptance_crashes_or_misreports_work",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:20.3024265Z test_old_arbitrary_step_acceptance_crashes_or_misreports_work (test_audiosr_scale.AudioSRScheduleTests.test_old_arbitrary_step_acceptance_crashes_or_misreports_work) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScheduleTests.test_supported_steps_exactly_match_real_upstream_schedules",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:27:20.3025567Z test_supported_steps_exactly_match_real_upstream_schedules (test_audiosr_scale.AudioSRScheduleTests.test_supported_steps_exactly_match_real_upstream_schedules) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_actual_cpu_neural_and_fft_operations",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:27:20.5688040Z test_actual_cpu_neural_and_fft_operations (test_devices.RealCpuProbeTests.test_actual_cpu_neural_and_fft_operations) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_actual_cpu_only_runtime_refuses_rocm",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:27:20.5689165Z test_actual_cpu_only_runtime_refuses_rocm (test_devices.RealCpuProbeTests.test_actual_cpu_only_runtime_refuses_rocm) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_neural_device_guard_includes_registered_buffers",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:27:20.5690293Z test_neural_device_guard_includes_registered_buffers (test_devices.RealCpuProbeTests.test_neural_device_guard_includes_registered_buffers) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            }
+          ]
+        },
+        "scripts": {
+          "command": "python -m unittest discover -s scripts/tests -v",
+          "discovered": 64,
+          "passed": 61,
+          "failed": 0,
+          "skipped": 3,
+          "ran_evidence": "2026-12-11T13:27:50.9280473Z Ran 64 tests in 15.298s",
+          "summary_evidence": "2026-12-11T13:27:50.9280901Z OK (skipped=3)",
+          "skipped_tests": [
+            {
+              "name": "test_batch_restore.BatchTests.test_managed_python_symlink_is_preserved_in_worker_argv",
+              "reason": "Unix venv executable symlink contract",
+              "evidence": "2026-12-11T13:27:42.8262781Z test_managed_python_symlink_is_preserved_in_worker_argv (test_batch_restore.BatchTests.test_managed_python_symlink_is_preserved_in_worker_argv) ... skipped 'Unix venv executable symlink contract'"
+            },
+            {
+              "name": "test_batch_restore.BatchTests.test_sigterm_retains_interruption_and_kills_a_stubborn_grandchild",
+              "reason": "Unix signal and /proc process-group regression",
+              "evidence": "2026-12-11T13:27:48.1004682Z test_sigterm_retains_interruption_and_kills_a_stubborn_grandchild (test_batch_restore.BatchTests.test_sigterm_retains_interruption_and_kills_a_stubborn_grandchild) ... skipped 'Unix signal and /proc process-group regression'"
+            },
+            {
+              "name": "test_batch_restore.BatchTests.test_symlink_input_output_and_resume_path_traversal_are_rejected",
+              "reason": "Unprivileged Windows jobs do not always permit symlink creation",
+              "evidence": "2026-12-11T13:27:48.6169595Z test_symlink_input_output_and_resume_path_traversal_are_rejected (test_batch_restore.BatchTests.test_symlink_input_output_and_resume_path_traversal_are_rejected) ... skipped 'Unprivileged Windows jobs do not always permit symlink creation'"
+            }
+          ]
+        }
+      },
+      "formatting": {
+        "command": "cargo fmt --all -- --check",
+        "status": "passed"
+      },
+      "clippy": {
+        "status": "passed",
+        "command_evidence": "2026-12-11T13:24:27.3525942Z cargo clippy --workspace --all-targets --locked -- -D warnings"
+      },
+      "native_smoke": {
+        "status": "passed",
+        "summary_evidence": "2026-12-11T13:31:01.5821008Z {\"native_smoke\": \"passed\", \"ml_inference\": \"not_run\"}",
+        "cli_self_test": {
+          "checks": [
+            "bypass_identity",
+            "dc_correction",
+            "finite_audio",
+            "unicode_path",
+            "float_wav_roundtrip",
+            "overwrite_protection"
+          ],
+          "neural_model_tested": false,
+          "status": "passed",
+          "version": "0.2.4"
+        },
+        "cli_self_test_evidence": "2026-12-11T13:30:57.7945046Z {\"checks\":[\"bypass_identity\",\"dc_correction\",\"finite_audio\",\"unicode_path\",\"float_wav_roundtrip\",\"overwrite_protection\"],\"neural_model_tested\":false,\"status\":\"passed\",\"version\":\"0.2.4\"}",
+        "headless_desktop_exit_checked": true,
+        "headless_desktop_stdout_evidence": null,
+        "scope": "CI executes sonora self-test and sonora-restore --smoke-test with checked exit codes, then synthetic WAV demo/analyze/cleanup, matching audio dimensions, finite samples and overwrite rejection. The final JSON line is emitted only after these checks. No physical audio device or neural inference is exercised here."
+      },
+      "desktop_renderer": {
+        "status": "not_run_on_this_platform",
+        "evidence": [],
+        "scope": "Linux uses Xvfb and software OpenGL, checks two distinct PNG captures of normal and Setup views; other platforms run native layout tests and the headless pipeline, without a window capture."
+      },
+      "managed_python_bootstrap": {
+        "status": "passed",
+        "evidence": "2026-12-11T13:30:55.6402188Z Native bootstrap and automatic Python discovery passed; no neural inference claimed by this step.",
+        "artifact_name": "managed-bootstrap-x86_64-pc-windows-msvc",
+        "artifact_contents_read_for_this_report": false,
+        "assertions_in_successful_ci_step": [
+          "Exactly one operation=bootstrap result",
+          "bootstrap_verified=true and verified=false",
+          "Managed Python file resolves inside the isolated runtime directory containing Japanese text and spaces",
+          "The returned interpreter executes and reports Python 3.11"
+        ],
+        "scope": "Managed uv/Python bootstrap and automatic interpreter discovery only; engine environments, checkpoints and inference are verified by separate jobs."
+      },
+      "required_step_results": {
+        "Check out the exact triggering commit": "success",
+        "Check formatting": "success",
+        "Lint Rust": "success",
+        "Test Rust audio and application logic": "success",
+        "Test worker validation and audio stitching": "success",
+        "Test full-band contracts and AudioSR compatibility packaging": "success",
+        "Build native release executables": "success",
+        "Bootstrap managed Python through the native runtime manager": "success",
+        "Upload native Python bootstrap evidence": "success",
+        "Exercise CLI and headless desktop entry points": "success",
+        "Assemble portable archive and checksums": "success",
+        "Upload portable packages": "success"
+      }
+    },
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "job_id": 150005899157,
+      "job_name": "Verify and package (x86_64-unknown-linux-gnu)",
+      "job_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48791564510/job/150005899157",
+      "status": "completed",
+      "conclusion": "success",
+      "source_commit_evidence": "2026-12-11T13:24:05.1621864Z d7c0484b225b8e30e02be814dd124edfecd08b4a",
+      "decoded_log_sha256": "f8e6785f31a48fa9c1a72dfbed000473b238d85fcae179ab61f0eef6cf795401",
+      "decoded_log_bytes": 208273,
+      "log_hash_scope": "SHA-256 of UTF-8 re-encoding of the complete GitHub connector decoded job log",
+      "rust": {
+        "command": "cargo test --workspace --locked",
+        "core_passed": 21,
+        "desktop_passed": 26,
+        "failed": 0,
+        "ignored": 2,
+        "ignored_fixture_evidence": {
+          "jobs::tests::worker_child_wait_fixture": "2026-12-11T13:26:34.1107585Z test jobs::tests::worker_child_wait_fixture ... ignored, Subprocess fixture, launched only by the shutdown cancellation test",
+          "process::tests::nested_batch_installer_fixture": "2026-12-11T13:26:34.1470192Z test process::tests::nested_batch_installer_fixture ... ignored, Subprocess fixture for nested batch cancellation"
+        },
+        "ignored_scope": "These are subprocess-only fixtures; the parent cancellation regressions invoke them explicitly. They are not disabled product behavior tests.",
+        "new_batch_regressions": {
+          "batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend": "2026-12-11T13:26:33.6104770Z test batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend ... ok",
+          "batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved": "2026-12-11T13:26:34.1453288Z test batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved ... ok",
+          "process::tests::batch_cancellation_terminates_nested_native_installer_descendants": "2026-12-11T13:26:36.5113573Z test process::tests::batch_cancellation_terminates_nested_native_installer_descendants ... ok"
+        },
+        "core_test_evidence": {
+          "bypass_is_exact_even_above_ceiling": "2026-12-11T13:26:32.1405284Z test bypass_is_exact_even_above_ceiling ... ok",
+          "invalid_and_cancelled_jobs_never_produce_audio": "2026-12-11T13:26:32.1689358Z test invalid_and_cancelled_jobs_never_produce_audio ... ok",
+          "high_band_keeps_side_and_protects_low_band": "2026-12-11T13:26:32.3192918Z test high_band_keeps_side_and_protects_low_band ... ok",
+          "silence_cannot_be_filled_with_generated_noise": "2026-12-11T13:26:32.6265590Z test silence_cannot_be_filled_with_generated_noise ... ok",
+          "fullband_mono_candidate_preserves_existing_side": "2026-12-11T13:26:32.2442470Z test fullband_mono_candidate_preserves_existing_side ... ok",
+          "linked_ceiling_and_dc_cleanup_do_not_clip": "2026-12-11T13:26:32.2779453Z test linked_ceiling_and_dc_cleanup_do_not_clip ... ok",
+          "wav_roundtrip_and_no_clobber": "2026-12-11T13:26:32.5359405Z test wav_roundtrip_and_no_clobber ... ok",
+          "mismatched_candidate_is_rejected": "2026-12-11T13:26:32.2929337Z test mismatched_candidate_is_rejected ... ok",
+          "resampling_preserves_duration_and_constant_stereo": "2026-12-11T13:26:32.3469540Z test resampling_preserves_duration_and_constant_stereo ... ok",
+          "resampling_rejects_aliasing_on_downsample": "2026-12-11T13:26:32.3739461Z test resampling_rejects_aliasing_on_downsample ... ok",
+          "analysis_uses_channel_power_not_cancelling_mono_sum": "2026-12-11T13:26:32.1259917Z test analysis_uses_channel_power_not_cancelling_mono_sum ... ok",
+          "zero_strength_is_identity_below_ceiling": "2026-12-11T13:26:32.6578672Z test zero_strength_is_identity_below_ceiling ... ok",
+          "shared_dc_does_not_make_unrelated_candidates_match": "2026-12-11T13:26:32.4829685Z test shared_dc_does_not_make_unrelated_candidates_match ... ok",
+          "one_shared_delay_and_gain_are_recovered": "2026-12-11T13:26:32.4339576Z test one_shared_delay_and_gain_are_recovered ... ok",
+          "exact_mono_mid_candidate_matches_side_dominated_stereo": "2026-12-11T13:26:32.4759659Z test exact_mono_mid_candidate_matches_side_dominated_stereo ... ok",
+          "side_only_stereo_rejects_invented_mono_mid": "2026-12-11T13:26:32.4939444Z test side_only_stereo_rejects_invented_mono_mid ... ok",
+          "identical_dc_only_candidate_is_a_valid_identity": "2026-12-11T13:26:32.1632810Z test identical_dc_only_candidate_is_a_valid_identity ... ok",
+          "truncated_wav_is_rejected_instead_of_becoming_shorter_audio": "2026-12-11T13:26:32.5340018Z test truncated_wav_is_rejected_instead_of_becoming_shorter_audio ... ok",
+          "large_downsampling_ratios_preserve_passband_and_reject_aliases": "2026-12-11T13:26:33.2950536Z test large_downsampling_ratios_preserve_passband_and_reject_aliases ... ok",
+          "resampling_short_inputs_retains_duration_dc_and_channel_linking": "2026-12-11T13:26:32.6684969Z test resampling_short_inputs_retains_duration_dc_and_channel_linking ... ok",
+          "analysis_does_not_count_dc_window_leakage_as_audio_bandwidth": "2026-12-11T13:26:32.1340698Z test analysis_does_not_count_dc_window_leakage_as_audio_bandwidth ... ok"
+        },
+        "desktop_test_evidence": {
+          "app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch": "2026-12-11T13:26:33.6096483Z test app::tests::saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch ... ok",
+          "app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked": "2026-12-11T13:26:33.6061202Z test app::tests::existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked ... ok",
+          "app::tests::saved_environment_restores_paths_and_cannot_leak_to_another_engine": "2026-12-11T13:26:33.3229937Z test app::tests::saved_environment_restores_paths_and_cannot_leak_to_another_engine ... ok",
+          "app::tests::native_layout_builds_at_supported_window_sizes": "2026-12-11T13:26:33.6129884Z test app::tests::native_layout_builds_at_supported_window_sizes ... ok",
+          "app::tests::engine_setup_is_visible_by_the_second_frame": "2026-12-11T13:26:33.8962867Z test app::tests::engine_setup_is_visible_by_the_second_frame ... ok",
+          "app::tests::silent_or_invalid_display_values_do_not_produce_infinities": "2026-12-11T13:26:33.6080277Z test app::tests::silent_or_invalid_display_values_do_not_produce_infinities ... ok",
+          "batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend": "2026-12-11T13:26:33.6104770Z test batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend ... ok",
+          "batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved": "2026-12-11T13:26:34.1453288Z test batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved ... ok",
+          "jobs::tests::python_worker_ignores_inherited_python_home_and_module_path": "2026-12-11T13:26:34.1020866Z test jobs::tests::python_worker_ignores_inherited_python_home_and_module_path ... ok",
+          "jobs::tests::python_worker_transports_japanese_json_and_paths_as_utf8": "2026-12-11T13:26:34.1340095Z test jobs::tests::python_worker_transports_japanese_json_and_paths_as_utf8 ... ok",
+          "jobs::tests::export_does_not_leave_a_report_when_wav_already_exists": "2026-12-11T13:26:34.1106661Z test jobs::tests::export_does_not_leave_a_report_when_wav_already_exists ... ok",
+          "jobs::tests::export_does_not_replace_an_existing_report": "2026-12-11T13:26:34.2235833Z test jobs::tests::export_does_not_replace_an_existing_report ... ok",
+          "jobs::tests::candidate_export_preserves_float_pcm_and_provenance_without_rendering": "2026-12-11T13:26:33.6237262Z test jobs::tests::candidate_export_preserves_float_pcm_and_provenance_without_rendering ... ok",
+          "jobs::tests::candidate_export_refuses_either_existing_file": "2026-12-11T13:26:33.6173612Z test jobs::tests::candidate_export_refuses_either_existing_file ... ok",
+          "jobs::tests::dropping_a_job_terminates_its_owned_subprocess": "2026-12-11T13:26:33.6181334Z test jobs::tests::dropping_a_job_terminates_its_owned_subprocess ... ok",
+          "tests::headless_installer_preserves_paths_with_spaces_without_shell_parsing": "2026-12-11T13:26:34.2237739Z test tests::headless_installer_preserves_paths_with_spaces_without_shell_parsing ... ok",
+          "tests::desktop_pipeline_round_trip_is_non_destructive": "2026-12-11T13:26:35.4990704Z test tests::desktop_pipeline_round_trip_is_non_destructive ... ok",
+          "playback::tests::source_keeps_channel_interleaving_and_stops_exactly": "2026-12-11T13:26:34.1113648Z test playback::tests::source_keeps_channel_interleaving_and_stops_exactly ... ok",
+          "process::tests::batch_cancellation_terminates_nested_native_installer_descendants": "2026-12-11T13:26:36.5113573Z test process::tests::batch_cancellation_terminates_nested_native_installer_descendants ... ok",
+          "process::tests::cancellation_terminates_a_subprocess_and_its_grandchild": "2026-12-11T13:26:36.5102711Z test process::tests::cancellation_terminates_a_subprocess_and_its_grandchild ... ok",
+          "runtime::tests::engine_and_backend_switching_never_reuses_another_environment": "2026-12-11T13:26:34.1486254Z test runtime::tests::engine_and_backend_switching_never_reuses_another_environment ... ok",
+          "runtime::tests::audiosr_upgrade_requires_new_import_evidence_and_retains_repair_paths": "2026-12-11T13:26:34.1473350Z test runtime::tests::audiosr_upgrade_requires_new_import_evidence_and_retains_repair_paths ... ok",
+          "runtime::tests::discovery_restores_shared_engine_markers_without_python_execution": "2026-12-11T13:26:34.1482602Z test runtime::tests::discovery_restores_shared_engine_markers_without_python_execution ... ok",
+          "runtime::tests::legacy_environment_is_discovered_but_requires_a_real_check": "2026-12-11T13:26:34.1495277Z test runtime::tests::legacy_environment_is_discovered_but_requires_a_real_check ... ok",
+          "runtime::tests::bootstrap_manifest_pins_platforms_and_rejects_changed_content": "2026-12-11T13:26:34.1476753Z test runtime::tests::bootstrap_manifest_pins_platforms_and_rejects_changed_content ... ok",
+          "runtime::tests::runtime_extraction_rejects_links_and_never_writes_archive_paths": "2026-12-11T13:26:34.1495992Z test runtime::tests::runtime_extraction_rejects_links_and_never_writes_archive_paths ... ok"
+        },
+        "summaries": [
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:32.1138013Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          },
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:32.1149424Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          },
+          {
+            "passed": 21,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:33.2951265Z test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s"
+          },
+          {
+            "passed": 26,
+            "failed": 0,
+            "ignored": 2,
+            "evidence": "2026-12-11T13:26:36.5114158Z test result: ok. 26 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 3.21s"
+          },
+          {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "evidence": "2026-12-11T13:26:36.5534234Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+          }
+        ]
+      },
+      "python": {
+        "worker": {
+          "command": "python -m unittest discover -s engines/tests -v",
+          "discovered": 78,
+          "passed": 68,
+          "failed": 0,
+          "skipped": 10,
+          "ran_evidence": "2026-12-11T13:26:51.2555193Z Ran 78 tests in 4.345s",
+          "summary_evidence": "2026-12-11T13:26:51.2555606Z OK (skipped=10)",
+          "skipped_tests": [
+            {
+              "name": "test_adapter_models.ApolloHybridTests.test_split_fft_forward_matches_official_cpu_forward",
+              "reason": "Set SONORA_TEST_MODEL_DIR to opt into real-model adapter validation.",
+              "evidence": "2026-12-11T13:26:46.9104628Z test_split_fft_forward_matches_official_cpu_forward (test_adapter_models.ApolloHybridTests.test_split_fft_forward_matches_official_cpu_forward) ... skipped 'Set SONORA_TEST_MODEL_DIR to opt into real-model adapter validation.'"
+            },
+            {
+              "name": "test_audiosr_memory.AudioSRMemoryTests.test_conditioning_encoder_is_the_original_forward_and_state",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:26:46.9105946Z test_conditioning_encoder_is_the_original_forward_and_state (test_audiosr_memory.AudioSRMemoryTests.test_conditioning_encoder_is_the_original_forward_and_state) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_adapter_binds_after_assign_loading",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:26:46.9107028Z test_adapter_binds_after_assign_loading (test_audiosr_scale.AudioSRScaleTests.test_adapter_binds_after_assign_loading) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:26:46.9108178Z test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load (test_audiosr_scale.AudioSRScaleTests.test_assign_reproduces_wrong_conditioning_and_rebinding_matches_copy_load) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScaleTests.test_rebind_after_buffer_conversion_and_reject_invalid_scale",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:26:46.9109581Z test_rebind_after_buffer_conversion_and_reject_invalid_scale (test_audiosr_scale.AudioSRScaleTests.test_rebind_after_buffer_conversion_and_reject_invalid_scale) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScheduleTests.test_old_arbitrary_step_acceptance_crashes_or_misreports_work",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:26:46.9111122Z test_old_arbitrary_step_acceptance_crashes_or_misreports_work (test_audiosr_scale.AudioSRScheduleTests.test_old_arbitrary_step_acceptance_crashes_or_misreports_work) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_audiosr_scale.AudioSRScheduleTests.test_supported_steps_exactly_match_real_upstream_schedules",
+              "reason": "Optional AudioSR package is not installed.",
+              "evidence": "2026-12-11T13:26:46.9112663Z test_supported_steps_exactly_match_real_upstream_schedules (test_audiosr_scale.AudioSRScheduleTests.test_supported_steps_exactly_match_real_upstream_schedules) ... skipped 'Optional AudioSR package is not installed.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_actual_cpu_neural_and_fft_operations",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:26:47.1193152Z test_actual_cpu_neural_and_fft_operations (test_devices.RealCpuProbeTests.test_actual_cpu_neural_and_fft_operations) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_actual_cpu_only_runtime_refuses_rocm",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:26:47.1194635Z test_actual_cpu_only_runtime_refuses_rocm (test_devices.RealCpuProbeTests.test_actual_cpu_only_runtime_refuses_rocm) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            },
+            {
+              "name": "test_devices.RealCpuProbeTests.test_neural_device_guard_includes_registered_buffers",
+              "reason": "Optional PyTorch is not installed in lightweight CI.",
+              "evidence": "2026-12-11T13:26:47.1196351Z test_neural_device_guard_includes_registered_buffers (test_devices.RealCpuProbeTests.test_neural_device_guard_includes_registered_buffers) ... skipped 'Optional PyTorch is not installed in lightweight CI.'"
+            }
+          ]
+        },
+        "scripts": {
+          "command": "python -m unittest discover -s scripts/tests -v",
+          "discovered": 64,
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0,
+          "ran_evidence": "2026-12-11T13:27:05.9181566Z Ran 64 tests in 14.080s",
+          "summary_evidence": "2026-12-11T13:27:05.9181972Z OK",
+          "skipped_tests": []
+        }
+      },
+      "formatting": {
+        "command": "cargo fmt --all -- --check",
+        "status": "passed"
+      },
+      "clippy": {
+        "status": "passed",
+        "command_evidence": "2026-12-11T13:24:53.1740626Z cargo clippy --workspace --all-targets --locked -- -D warnings"
+      },
+      "native_smoke": {
+        "status": "passed",
+        "summary_evidence": "2026-12-11T13:30:42.2231948Z {\"native_smoke\": \"passed\", \"ml_inference\": \"not_run\"}",
+        "cli_self_test": {
+          "checks": [
+            "bypass_identity",
+            "dc_correction",
+            "finite_audio",
+            "unicode_path",
+            "float_wav_roundtrip",
+            "overwrite_protection"
+          ],
+          "neural_model_tested": false,
+          "status": "passed",
+          "version": "0.2.4"
+        },
+        "cli_self_test_evidence": "2026-12-11T13:30:41.0142525Z {\"checks\":[\"bypass_identity\",\"dc_correction\",\"finite_audio\",\"unicode_path\",\"float_wav_roundtrip\",\"overwrite_protection\"],\"neural_model_tested\":false,\"status\":\"passed\",\"version\":\"0.2.4\"}",
+        "headless_desktop_exit_checked": true,
+        "headless_desktop_stdout_evidence": "2026-12-11T13:30:41.6138145Z Sonora desktop smoke test passed (no display or audio device required).",
+        "scope": "CI executes sonora self-test and sonora-restore --smoke-test with checked exit codes, then synthetic WAV demo/analyze/cleanup, matching audio dimensions, finite samples and overwrite rejection. The final JSON line is emitted only after these checks. No physical audio device or neural inference is exercised here."
+      },
+      "desktop_renderer": {
+        "status": "passed",
+        "evidence": [
+          "2026-12-11T13:30:34.3895509Z Native desktop renderer produced gui-linux.png: 1220x840 PNG",
+          "2026-12-11T13:30:34.3896501Z Native desktop renderer produced gui-setup-linux.png: 1220x840 PNG"
+        ],
+        "scope": "Linux uses Xvfb and software OpenGL, checks two distinct PNG captures of normal and Setup views; other platforms run native layout tests and the headless pipeline, without a window capture."
+      },
+      "managed_python_bootstrap": {
+        "status": "passed",
+        "evidence": "2026-12-11T13:29:36.5734527Z Native bootstrap and automatic Python discovery passed; no neural inference claimed by this step.",
+        "artifact_name": "managed-bootstrap-x86_64-unknown-linux-gnu",
+        "artifact_contents_read_for_this_report": false,
+        "assertions_in_successful_ci_step": [
+          "Exactly one operation=bootstrap result",
+          "bootstrap_verified=true and verified=false",
+          "Managed Python file resolves inside the isolated runtime directory containing Japanese text and spaces",
+          "The returned interpreter executes and reports Python 3.11"
+        ],
+        "scope": "Managed uv/Python bootstrap and automatic interpreter discovery only; engine environments, checkpoints and inference are verified by separate jobs."
+      },
+      "required_step_results": {
+        "Check out the exact triggering commit": "success",
+        "Check formatting": "success",
+        "Lint Rust": "success",
+        "Test Rust audio and application logic": "success",
+        "Test worker validation and audio stitching": "success",
+        "Test full-band contracts and AudioSR compatibility packaging": "success",
+        "Build native release executables": "success",
+        "Bootstrap managed Python through the native runtime manager": "success",
+        "Upload native Python bootstrap evidence": "success",
+        "Exercise CLI and headless desktop entry points": "success",
+        "Assemble portable archive and checksums": "success",
+        "Upload portable packages": "success"
+      }
+    }
+  ],
+  "pending_native_targets": [],
+  "scope": {
+    "all_logs_from_one_final_source_run": true,
+    "earlier_failed_attempt_included": false,
+    "core_suite_verified_per_platform": true,
+    "desktop_suite_verified_per_platform": true,
+    "new_batch_rust_regressions_verified_per_platform": 3,
+    "python_counts_include_skips_and_list_each_skip_reason": true,
+    "physical_gpu_tested": false,
+    "physical_audio_playback_tested": false,
+    "neural_checkpoint_inference_attested": false,
+    "powershell_wrapper_execution_attested": false,
+    "release_publication_attested": false,
+    "note": "This report covers the three native verify/package jobs, not overall workflow completion. Actual Apollo/AudioSR inference and the Windows PowerShell batch wrapper are attested by separate model/batch jobs."
+  }
+}

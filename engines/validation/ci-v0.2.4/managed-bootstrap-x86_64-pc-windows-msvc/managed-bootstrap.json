@@ -1,0 +1,66 @@
+{
+  "bootstrap_verified": true,
+  "engine": "apollo",
+  "event": "result",
+  "managed_python": "D:\\a\\_temp\\Sonora bootstrap \u74b0\u5883\\runtime\\python\\cpython-3.11.18-windows-x86_64-none\\python.exe",
+  "note": "Verified uv and managed Python; installation plan resolved. No engine environment or model inference was verified.",
+  "operation": "bootstrap",
+  "plan": {
+    "audiosr_compat_version": null,
+    "backend": "cpu",
+    "compat_audiosr": false,
+    "device": "cpu",
+    "downloads_model": false,
+    "engine": "apollo",
+    "environment": "D:\\a\\_temp\\Sonora bootstrap \u74b0\u5883\\environments\\restoration-cpu-py311-torch280",
+    "environment_root": "D:\\a\\_temp\\Sonora bootstrap \u74b0\u5883\\environments",
+    "event": "result",
+    "family": "restoration",
+    "folder": "restoration-cpu-py311-torch280",
+    "hardware": {
+      "devices": [
+        {
+          "driver": "10.0.20348.1",
+          "identifier": "VMBUS\\{DA0A7802-E377-4AAC-8E77-0558EB1073F8}\\{5620E0C7-8062-4DCE-AEB7-520C7EF76171}",
+          "name": "Microsoft Hyper-V Video",
+          "vendor": "other"
+        }
+      ],
+      "note": "Enumeration selects an installation candidate; only an actual runtime/operator probe verifies acceleration.",
+      "system": "Windows",
+      "warnings": []
+    },
+    "hardware_validation": "Requires an actual local operator probe; this profile is not evidence of a hardware test.",
+    "machine": "amd64",
+    "model_dir": "C:\\Users\\runneradmin\\AppData\\Local\\sonora-restore\\models",
+    "operation": "plan",
+    "prerequisites": [],
+    "profile_id": "cpu-torch280",
+    "python": "D:\\a\\_temp\\Sonora bootstrap \u74b0\u5883\\environments\\restoration-cpu-py311-torch280\\Scripts\\python.exe",
+    "python_for_gui": "D:\\a\\_temp\\Sonora bootstrap \u74b0\u5883\\environments\\restoration-cpu-py311-torch280\\Scripts\\python.exe",
+    "python_minor": "3.11",
+    "python_version": "3.11",
+    "ready": false,
+    "requested_backend": "cpu",
+    "requirements": "requirements-restoration.txt",
+    "resolved_backend": "cpu",
+    "schema_version": 1,
+    "sdk_packages": [],
+    "selection_reason": null,
+    "sources": [
+      "https://pytorch.org/get-started/previous-versions/"
+    ],
+    "system": "Windows",
+    "torch_index": "https://download.pytorch.org/whl/cpu",
+    "torch_packages": [
+      "torch==2.8.0+cpu"
+    ],
+    "torch_version": "2.8.0",
+    "verified": false
+  },
+  "ready": false,
+  "requested_backend": "cpu",
+  "runtime_dir": "D:\\a\\_temp\\Sonora bootstrap \u74b0\u5883",
+  "uv_version": "0.13.14",
+  "verified": false
+}
