@@ -4,7 +4,7 @@ The Rust application decodes, diagnoses, compares, mixes and exports audio. The
 optional Python workers generate candidates using the authors’ published neural
 weights. An inference/integration pass does not establish better music quality.
 See [the research](../docs/research-ja.md), [listening protocol](../docs/evaluation.md)
-and [current validation evidence](../docs/validation-v0.2.0.md).
+and [current validation evidence](../docs/validation-v0.2.1.md).
 
 ## Engines and normal settings
 

@@ -1,0 +1,361 @@
+{
+  "schema_version": 2,
+  "utc_time": "2026-12-11T06:53:50.493423+00:00",
+  "status": "passed",
+  "purpose": "Real official checkpoint -> Rust FullBand and HighBand execution/preservation; no perceptual quality, recovered truth, or speed ranking",
+  "engine": "universr",
+  "requested_device": "cpu",
+  "environment": {
+    "platform": "Linux",
+    "machine": "x86_64",
+    "driver_python": "3.11.18",
+    "numpy": "1.26.4",
+    "threads": 4,
+    "engine_interpreter": {
+      "python": "3.11.18",
+      "packages": {
+        "numpy": "1.26.4",
+        "scipy": "1.13.1",
+        "soundfile": "0.13.1",
+        "torch": "2.8.0+cpu",
+        "torchaudio": "2.8.0+cpu",
+        "torchvision": "0.23.0+cpu",
+        "huggingface-hub": "0.28.1"
+      },
+      "audiosr_compatibility_distribution": null
+    },
+    "cli": "sonora-cli 0.2.1"
+  },
+  "private_audio_used": false,
+  "fixture": {
+    "version": "nonperiodic-stereo-chirps-transients-v1",
+    "seed": 42,
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 96000,
+    "seconds": 2.0,
+    "pcm_sha256": "15f160c07b1859447285091e881dd02a655658e08fe5368b7b4ad940ffc866aa",
+    "sample_peak": 0.3199999928474426,
+    "rms": 0.0753075926378747,
+    "side_rms": 0.028098991084074966
+  },
+  "requested_overrides": {
+    "steps": null,
+    "chunk_seconds": null,
+    "overlap_seconds": null,
+    "context_seconds": null
+  },
+  "limitations": [
+    "Synthetic fixture only; no listening test or proof of improved generated music.",
+    "One global delay/gain correction does not prove local transient/phase alignment.",
+    "Mono SR Side preservation is a sample-domain invariant after linked gain, not unchanged perceived width.",
+    "Actual audio-device playback and real window interaction are not tested here."
+  ],
+  "negative_controls": {
+    "unrelated": {
+      "rejected": true,
+      "reason_matched": "does not reliably match",
+      "no_output_or_report_published": true
+    },
+    "nonfinite": {
+      "rejected": true,
+      "reason_matched": "NaN or infinity",
+      "no_output_or_report_published": true
+    },
+    "duration": {
+      "rejected": true,
+      "reason_matched": "length differs",
+      "no_output_or_report_published": true
+    }
+  },
+  "execution": {
+    "wall_seconds": 275.783,
+    "exit_code": 0,
+    "sampled_worker_peak_rss_mib": 2837.83203125,
+    "rss_method": "Linux /proc sampled every <=0.25s; not process-tree or allocator peak"
+  },
+  "worker_result": {
+    "event": "result",
+    "sample_rate": 48000,
+    "requested_device": "cpu",
+    "actual_device": "cpu",
+    "backend": "cpu",
+    "device": "cpu",
+    "torch_device": "cpu",
+    "torch_version": "2.8.0+cpu",
+    "torch_cuda_version": null,
+    "torch_hip_version": null,
+    "torch_hip": null,
+    "gpu_name": null,
+    "gpu_arch": null,
+    "cpu_fallback": false,
+    "fallback_reason": null,
+    "fft_device": "cpu",
+    "fft_fallback_reason": null,
+    "kernel_probe": {
+      "passed": true,
+      "neural": {
+        "passed": true,
+        "device": "cpu",
+        "operations": [
+          "matmul",
+          "conv1d",
+          "group_norm",
+          "silu",
+          "conv2d",
+          "scaled_dot_product_attention",
+          "device_generator"
+        ]
+      },
+      "fft": {
+        "passed": true,
+        "device": "cpu",
+        "fft_sizes": [
+          882,
+          1024,
+          2048
+        ],
+        "roundtrip_max_error": 4.76837158203125e-07
+      },
+      "physical_gpu_tested": false
+    },
+    "channels": 1,
+    "frames": 96000,
+    "engine": "universr",
+    "model_revision": "1c3294844285af851b6ffa56cbde4e43cd41fc2b",
+    "weights_sha256": [
+      "eb99f98943cc32fa82226c2da14b32b5d890416070af4946acbce442b30dc20b"
+    ],
+    "provenance": {
+      "source_repository": "woongzip1/UniverSR",
+      "source_revision": "d8636623fe0c0704296239c1d3d3c5b911ecb2e0",
+      "model_repository": "woongzip1/universr-audio",
+      "model_revision": "1c3294844285af851b6ffa56cbde4e43cd41fc2b",
+      "weights_sha256": [
+        "eb99f98943cc32fa82226c2da14b32b5d890416070af4946acbce442b30dc20b"
+      ],
+      "code_license": "MIT",
+      "weights_license": "CC-BY-4.0",
+      "adapter": {}
+    },
+    "seed": 42,
+    "steps": 4,
+    "chunk_seconds": 3.0,
+    "overlap_seconds": 0.5,
+    "context_seconds": 0.5,
+    "elapsed_seconds": 274.491,
+    "version": "0.2.1",
+    "note": "Candidate only. Model execution is not a perceptual-quality guarantee; audition with the original."
+  },
+  "backend_validation": {
+    "requested_device": "cpu",
+    "actual_device": "cpu",
+    "backend": "cpu",
+    "torch_device": "cpu",
+    "torch_version": "2.8.0+cpu",
+    "torch_cuda_version": null,
+    "torch_hip_version": null,
+    "gpu_name": null,
+    "gpu_arch": null,
+    "cpu_fallback": false,
+    "fallback_reason": null,
+    "fft_device": "cpu",
+    "fft_fallback_reason": null,
+    "kernel_probe": {
+      "passed": true,
+      "neural": {
+        "passed": true,
+        "device": "cpu",
+        "operations": [
+          "matmul",
+          "conv1d",
+          "group_norm",
+          "silu",
+          "conv2d",
+          "scaled_dot_product_attention",
+          "device_generator"
+        ]
+      },
+      "fft": {
+        "passed": true,
+        "device": "cpu",
+        "fft_sizes": [
+          882,
+          1024,
+          2048
+        ],
+        "roundtrip_max_error": 4.76837158203125e-07
+      },
+      "physical_gpu_tested": false
+    }
+  },
+  "candidate_checks": {
+    "finite": true,
+    "expected_rate_frames_channels": true,
+    "non_silent": true,
+    "non_identity": true,
+    "unaligned_difference_rms": 0.0003952067642676831,
+    "rms": 0.06988053844443559,
+    "pcm_sha256": "3ce65147a7735874e1d2d36b615ec88904687c3f7be2423161f7d1a419ba6c7c"
+  },
+  "configuration": {
+    "default_steps": 4,
+    "default_chunk_seconds": 3.0,
+    "default_overlap_seconds": 0.5,
+    "default_context_seconds": 0.5,
+    "default_steps_and_blocks_used": true,
+    "worker_model_block_frames_including_context": 192000,
+    "fixture_shorter_than_default_retained_chunk": true,
+    "worker_padding": "Real neighboring context; reflect padding when the recording ends; cropped and normalized overlap-add",
+    "upstream_padded_frames_per_block": 192000,
+    "input_bandwidth_preparation": "Adapter identifies its tensor as actual 48kHz; official enhance with effective input_sr=24000 resamples down/up to the declared 12kHz bandwidth",
+    "upstream_retained_band": "Original low-frequency complex STFT bins are concatenated with generated high bins before iSTFT; this is bandwidth extension, not an arbitrary low-band repair model"
+  },
+  "fusion": {
+    "full-band": {
+      "checks": {
+        "finite": true,
+        "source_rate_frames_channels_preserved": true,
+        "nonzero_residual": true,
+        "difference_rms_after_linked_gain": 9.90743550562744e-05,
+        "residual_rms_below_10khz": 8.530062047370388e-05,
+        "residual_rms_above_14khz": 8.630388992389265e-07,
+        "side_preservation_required": true,
+        "side_max_absolute_error_after_linked_gain": 7.450580596923828e-09,
+        "sample_peak": 0.31978943943977356,
+        "sample_peak_ceiling_met": true
+      },
+      "rust_report": {
+        "version": "0.2.1",
+        "input_pcm_sha256": "b2ae8437f880d94dbe403e54dd87dcafb5328202040b34551a50751959be6498",
+        "candidate_pcm_sha256": "eacf3b0e128829c86d74adc4c7e995d734572bcda3f05c12fd9bf2ae1abc35ca",
+        "output_pcm_sha256": "82e0ecb5935053e19e55ffefeaa0bcac6c8798b62e60ffbdb0f21f15d495bfb3",
+        "input": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 96000,
+          "duration_seconds": 2.0,
+          "peak_dbfs": -9.897000627746644,
+          "rms_dbfs": -22.46322470586619,
+          "dc_offset": [
+            -0.00023299805007019595,
+            -0.0003708885974714425
+          ],
+          "near_clip_percent": 0.0,
+          "stereo_correlation": 0.7215588172795052,
+          "side_to_mid_db": -7.911878730077091,
+          "bandwidth_hz": 8015.625,
+          "spectral_centroid_hz": 834.5335
+        },
+        "output": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 96000,
+          "duration_seconds": 2.0,
+          "peak_dbfs": -9.902717645364202,
+          "rms_dbfs": -22.464132889583773,
+          "dc_offset": [
+            -0.00023301869155634947,
+            -0.00037090924784651593
+          ],
+          "near_clip_percent": 0.0,
+          "stereo_correlation": 0.7215005835845085,
+          "side_to_mid_db": -7.910823638799425,
+          "bandwidth_hz": 7980.4688,
+          "spectral_centroid_hz": 833.4365
+        },
+        "options": {
+          "mode": "full_band",
+          "strength": 0.25,
+          "cutoff_hz": 12000.0,
+          "transition_hz": 2000.0,
+          "max_residual_db": -12.0,
+          "remove_dc": false,
+          "ceiling_dbfs": -1.0
+        },
+        "alignment_samples": 0,
+        "candidate_gain_db": -0.005548617165627152,
+        "output_gain_db": 0.0,
+        "residual_rms_dbfs": -80.08077492217436,
+        "warnings": [
+          "Measurements are consistency diagnostics, not a perceptual quality score.",
+          "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+          "Full-band fusion is experimental: vocals, transients, phase and stereo image may change."
+        ]
+      }
+    },
+    "high-band": {
+      "checks": {
+        "finite": true,
+        "source_rate_frames_channels_preserved": true,
+        "nonzero_residual": true,
+        "difference_rms_after_linked_gain": 8.946755078820122e-07,
+        "residual_rms_below_10khz": 1.5624308997199988e-08,
+        "residual_rms_above_14khz": 8.625394200202005e-07,
+        "side_preservation_required": true,
+        "side_max_absolute_error_after_linked_gain": 7.450580596923828e-09,
+        "sample_peak": 0.31999942660331726,
+        "sample_peak_ceiling_met": true
+      },
+      "rust_report": {
+        "version": "0.2.1",
+        "input_pcm_sha256": "b2ae8437f880d94dbe403e54dd87dcafb5328202040b34551a50751959be6498",
+        "candidate_pcm_sha256": "eacf3b0e128829c86d74adc4c7e995d734572bcda3f05c12fd9bf2ae1abc35ca",
+        "output_pcm_sha256": "3a43a0a24d06dae9be0438fc61b47bb974441bb0424d97821cec5a3cc17621a6",
+        "input": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 96000,
+          "duration_seconds": 2.0,
+          "peak_dbfs": -9.897000627746644,
+          "rms_dbfs": -22.46322470586619,
+          "dc_offset": [
+            -0.00023299805007019595,
+            -0.0003708885974714425
+          ],
+          "near_clip_percent": 0.0,
+          "stereo_correlation": 0.7215588172795052,
+          "side_to_mid_db": -7.911878730077091,
+          "bandwidth_hz": 8015.625,
+          "spectral_centroid_hz": 834.5335
+        },
+        "output": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 96000,
+          "duration_seconds": 2.0,
+          "peak_dbfs": -9.897015997554279,
+          "rms_dbfs": -22.463224705338,
+          "dc_offset": [
+            -0.00023299798224586966,
+            -0.0003708885241488297
+          ],
+          "near_clip_percent": 0.0,
+          "stereo_correlation": 0.7215588172659172,
+          "side_to_mid_db": -7.911878729829581,
+          "bandwidth_hz": 8015.625,
+          "spectral_centroid_hz": 834.5335
+        },
+        "options": {
+          "mode": "high_band",
+          "strength": 0.25,
+          "cutoff_hz": 12000.0,
+          "transition_hz": 2000.0,
+          "max_residual_db": -12.0,
+          "remove_dc": false,
+          "ceiling_dbfs": -1.0
+        },
+        "alignment_samples": 0,
+        "candidate_gain_db": -0.005548617165627152,
+        "output_gain_db": 0.0,
+        "residual_rms_dbfs": -120.9666890297582,
+        "warnings": [
+          "Measurements are consistency diagnostics, not a perceptual quality score.",
+          "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+          "High-band mode preserves the original side signal before optional DC correction and linked output gain. Added mid content can still change perceived width.",
+          "The protected band uses a windowed spectral mask; finite-window transition leakage is possible."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-12-11T07:13:54.679359+00:00",
+  "source_commit": "0c59e5100b62f2b863fc1f945677958e43234ba5",
+  "run_id": 48730805339,
+  "run_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48730805339",
+  "job_id": 149802494323,
+  "job_conclusion": "success",
+  "artifact": {
+    "id": 16495582596,
+    "name": "windows-rocm-audiosr-regression",
+    "size_in_bytes": 9695,
+    "url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16495582596",
+    "archive_download_url": "https://api.github.com/repos/GoryoDog/Suno-Audio-SR/actions/artifacts/16495582596/zip",
+    "expired": false,
+    "created_at": "2026-12-11T07:12:08Z",
+    "expires_at": "2027-01-10T07:12:07Z",
+    "updated_at": "2026-12-11T07:12:08Z",
+    "digest": "sha256:971861ddf3c561e02f4389224dc077305dbedf75127ab43fc9322e1fcea6a504",
+    "workflow_run": {
+      "id": 48730805339,
+      "repository_id": 1492049591,
+      "head_repository_id": 1492049591,
+      "head_branch": "main",
+      "head_sha": "0c59e5100b62f2b863fc1f945677958e43234ba5"
+    }
+  },
+  "downloaded_zip_sha256": "971861ddf3c561e02f4389224dc077305dbedf75127ab43fc9322e1fcea6a504",
+  "zip_crc_verified": true,
+  "members": [
+    {
+      "path": "audiosr-windows-rocm-cpu-fullband.json",
+      "bytes": 16988,
+      "sha256": "0ca2b6d573de9ea9d1932abca60ca71caf71b4dee82efaab88117e0c10fecc6b",
+      "copied_byte_exact_from_artifact": true
+    },
+    {
+      "path": "audiosr-windows-rocm-import.json",
+      "bytes": 12296,
+      "sha256": "765f9f726510b9b771e888dd1e566e56a71a791eed2e3500ec911ccfe7bc66bd",
+      "copied_byte_exact_from_artifact": true
+    }
+  ],
+  "independent_content_checks": {
+    "audiosr_compat_version": "0.0.7+sonora.4",
+    "actual_windows_hip_wheel": "2.9.1+rocm7.2.1",
+    "distributed_disabled_and_group_absent": true,
+    "patched_import_avoids_clap_and_distributed_nn": true,
+    "unmodified_upstream_exact_importerror_reproduced": true,
+    "checkpoint_hashes_match_registry": true,
+    "cpu_ddim_steps": 50,
+    "default_steps_and_blocks": true,
+    "fullband_and_highband_checks_passed": true,
+    "negative_audio_controls_passed": true,
+    "physical_gpu_tested": false,
+    "model_weights_or_audio_in_artifact": false
+  },
+  "limitations": [
+    "Actual Windows AMD wheel import and CPU execution, not Radeon GPU execution.",
+    "Synthetic 2-second stereo fixture; no subjective quality evaluation.",
+    "The native bootstrap result is not a verified managed ROCm installation.",
+    "The source commit in the import report and artifact workflow metadata associates the separate FullBand JSON with this package."
+  ]
+}

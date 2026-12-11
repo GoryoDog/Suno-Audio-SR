@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "source_commit": "0c59e5100b62f2b863fc1f945677958e43234ba5",
+  "version": "0.2.1",
+  "run_id": 48730805339,
+  "run_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48730805339",
+  "release": {
+    "id": 477794205,
+    "tag": "v0.2.1",
+    "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.1",
+    "published_at": "2026-12-11T07:12:28Z",
+    "draft": false
+  },
+  "jobs": [
+    {
+      "id": 149799386475,
+      "name": "Verify and package (x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149799386747,
+      "name": "Verify and package (x86_64-pc-windows-msvc)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149799386820,
+      "name": "Verify and package (aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494323,
+      "name": "Windows AMD wheels / AudioSR import and CPU FullBand regression",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494547,
+      "name": "Managed setup and FullBand audiosr (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494622,
+      "name": "Managed setup and FullBand mpascnet (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494624,
+      "name": "Managed setup and FullBand universr (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494626,
+      "name": "Managed setup and FullBand apollo (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494648,
+      "name": "Managed setup and FullBand apollo (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494677,
+      "name": "Managed setup and FullBand audiosr (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494681,
+      "name": "Managed setup and FullBand universr (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149802494720,
+      "name": "Managed setup and FullBand mpascnet (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149811158878,
+      "name": "Publish verified tag to GitHub Releases",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "assets": [
+    {
+      "id": 864194547,
+      "name": "SHA256SUMS",
+      "size": 348,
+      "digest": "sha256:11255c1ddd83f95eda5d579e01040cca17e48ba8816f0ac13dac59ceae51061c",
+      "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.1/SHA256SUMS",
+      "download_sha256": "11255c1ddd83f95eda5d579e01040cca17e48ba8816f0ac13dac59ceae51061c",
+      "download_verified": true
+    },
+    {
+      "id": 864194542,
+      "name": "sonora-restore-0.2.1-aarch64-apple-darwin.tar.gz",
+      "size": 6442624,
+      "digest": "sha256:5d1460ca4dbaeaf8a2d92879fc8f869d9a8987dc150259e3086be76930ed8e55",
+      "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.1/sonora-restore-0.2.1-aarch64-apple-darwin.tar.gz",
+      "download_sha256": "5d1460ca4dbaeaf8a2d92879fc8f869d9a8987dc150259e3086be76930ed8e55",
+      "download_verified": true,
+      "build_info": {
+        "version": "0.2.1",
+        "commit": "0c59e5100b62f2b863fc1f945677958e43234ba5",
+        "target": "aarch64-apple-darwin",
+        "built_at_utc": "2026-12-11T06:50:16.102796+00:00",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.5",
+        "python": "3.11.9",
+        "validation": {
+          "rust_tests": "passed",
+          "worker_contract_tests": "passed",
+          "cli_smoke": "passed",
+          "desktop_headless_smoke": "passed",
+          "managed_python_bootstrap": "passed",
+          "desktop_renderer_capture": "not_tested",
+          "real_audio_device": "not_tested",
+          "ml_checkpoint_inference": "not_tested",
+          "perceptual_improvement": "not_tested"
+        },
+        "model_weights_included": false,
+        "code_signed": false
+      },
+      "checksums_manifest_match": true,
+      "audiosr_compatibility_builder": "0.0.7+sonora.4"
+    },
+    {
+      "id": 864194549,
+      "name": "sonora-restore-0.2.1-x86_64-pc-windows-msvc.zip",
+      "size": 7248740,
+      "digest": "sha256:78ab67d34d35ca7b22ca9f725f4b886ed853477d750191e84c3104835d22f82a",
+      "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.1/sonora-restore-0.2.1-x86_64-pc-windows-msvc.zip",
+      "download_sha256": "78ab67d34d35ca7b22ca9f725f4b886ed853477d750191e84c3104835d22f82a",
+      "download_verified": true,
+      "pe_x86_64_verified": true,
+      "build_info": {
+        "version": "0.2.1",
+        "commit": "0c59e5100b62f2b863fc1f945677958e43234ba5",
+        "target": "x86_64-pc-windows-msvc",
+        "built_at_utc": "2026-12-11T06:52:32.952880+00:00",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+        "python": "3.11.9",
+        "validation": {
+          "rust_tests": "passed",
+          "worker_contract_tests": "passed",
+          "cli_smoke": "passed",
+          "desktop_headless_smoke": "passed",
+          "managed_python_bootstrap": "passed",
+          "desktop_renderer_capture": "not_tested",
+          "real_audio_device": "not_tested",
+          "ml_checkpoint_inference": "not_tested",
+          "perceptual_improvement": "not_tested"
+        },
+        "model_weights_included": false,
+        "code_signed": false
+      },
+      "checksums_manifest_match": true,
+      "audiosr_compatibility_builder": "0.0.7+sonora.4"
+    },
+    {
+      "id": 864194545,
+      "name": "sonora-restore-0.2.1-x86_64-unknown-linux-gnu.tar.gz",
+      "size": 9553078,
+      "digest": "sha256:a874867cb34a9d16595ffe6486b7ec523651674a4f6c7f8407901214f91122ce",
+      "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.1/sonora-restore-0.2.1-x86_64-unknown-linux-gnu.tar.gz",
+      "download_sha256": "a874867cb34a9d16595ffe6486b7ec523651674a4f6c7f8407901214f91122ce",
+      "download_verified": true,
+      "build_info": {
+        "version": "0.2.1",
+        "commit": "0c59e5100b62f2b863fc1f945677958e43234ba5",
+        "target": "x86_64-unknown-linux-gnu",
+        "built_at_utc": "2026-12-11T06:51:29.023664+00:00",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+        "python": "3.11.18",
+        "validation": {
+          "rust_tests": "passed",
+          "worker_contract_tests": "passed",
+          "cli_smoke": "passed",
+          "desktop_headless_smoke": "passed",
+          "managed_python_bootstrap": "passed",
+          "desktop_renderer_capture": "passed",
+          "real_audio_device": "not_tested",
+          "ml_checkpoint_inference": "not_tested",
+          "perceptual_improvement": "not_tested"
+        },
+        "model_weights_included": false,
+        "code_signed": false
+      },
+      "checksums_manifest_match": true,
+      "audiosr_compatibility_builder": "0.0.7+sonora.4"
+    }
+  ],
+  "physical_gpu_tested": false
+}

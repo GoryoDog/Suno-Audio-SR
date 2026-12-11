@@ -1,5 +1,17 @@
 # v0.2.1 — Windows ROCm AudioSR ImportErrorの修正
 
+## 公開・最終結果
+
+**2026-12-11 16:12 JSTにv0.2.1を公開しました。** [Release](https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.1) のsource commitは `0c59e5100b62f2b863fc1f945677958e43234ba5`。[CI run 48730805339](https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48730805339) は **13ジョブすべて成功**です。
+
+実際のWindows AMD wheel `torch 2.9.1+rocm7.2.1` / HIP `7.2.53211-158bd99533` で、分散処理が無効・`group`属性なしという条件を確認しました。同じ環境で元のAudioSRは報告されたImportErrorを再現し、修正版 `.4` はCLAP/`torch.distributed.nn`を読み込まずにimportできました。公式checkpointの50ステップ推論とRust FullBand/HighBandも **このAMD wheelのCPU演算で成功**しています。Radeon実機のGPU推論を示す結果ではありません。
+
+- [通常8モデルの16件の導入・推論JSONと出所](../engines/validation/ci-v0.2.1/evidence-index.json)
+- [Windows AMD wheelの再現・修正確認JSON](../engines/validation/ci-v0.2.1/windows-rocm-audiosr/audiosr-windows-rocm-import.json)
+- [同wheelでの実checkpoint・FullBand/HighBand JSON](../engines/validation/ci-v0.2.1/windows-rocm-audiosr/audiosr-windows-rocm-cpu-fullband.json)
+- [専用artifactのハッシュ・CRC・各JSONの出所](../engines/validation/ci-v0.2.1/windows-rocm-audiosr/provenance.json)
+- [Release・13ジョブ・公開アーカイブの検証記録](release-validation-v0.2.1.json)
+
 ## 報告された問題と原因
 
 v0.2.0のWindows ROCm環境では、AudioSR候補生成開始時に次の例外が発生しました。

@@ -1,5 +1,7 @@
 # v0.2.0 検証記録
 
+**後続修正:** v0.2.0のWindows ROCm AudioSRでは、推論に不要なCLAPの先行importによる `torch.distributed.group` ImportErrorが報告されました。通常CPU版PyTorchの成功では検出できなかった互換性問題です。[v0.2.1](validation-v0.2.1.md)で修正し、実際のWindows AMD wheelによる再現・修正確認を公開条件に追加しました。このページのv0.2.0 CPU試験結果は当時の検証範囲を示す履歴です。
+
 検証日: 2026-12-11（日本時間）。過去の短縮実験は [v0.1の記録](validation.md) に保持しています。このページはGUI自動導入、Radeon対応コード、4モデルの通常条件でのFull-band試験を対象にします。
 
 
