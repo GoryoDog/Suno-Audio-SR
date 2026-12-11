@@ -156,6 +156,8 @@ jobs:
               if width < 640 or height < 480:
                   raise SystemExit(f'Unexpected desktop capture dimensions: {width}x{height}')
               print(f'Native desktop renderer produced {name}: {width}x{height} PNG')
+          if Path('artifacts/gui-linux.png').read_bytes() == Path('artifacts/gui-setup-linux.png').read_bytes():
+              raise SystemExit('Setup navigation produced the same image as the normal view')
           PY
 
       - name: Upload Linux desktop rendering evidence
