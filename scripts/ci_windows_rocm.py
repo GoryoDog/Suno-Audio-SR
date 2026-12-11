@@ -21,7 +21,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from scripts.ci_fullband import packaged_tools
+from scripts.ci_fullband import packaged_tools, verify_audiosr_state
 from scripts.setup_engine import Reporter, installed_versions
 
 
@@ -186,6 +186,7 @@ else:
             raise RuntimeError("Upstream negative control failed for a different reason: " + repr(control))
         report["upstream_negative_control"] = {**control, "expected_failure_reproduced": True,
                                                 "source_sha256": provenance["upstream_wheel_sha256"]}
+        report["audiosr_state_regression"] = verify_audiosr_state(python, package, offline)
         models = work / "Models 音声"
         worker = package / "engines" / "worker.py"
         reporter.run([str(python), str(worker), "prepare", "--engine", "audiosr", "--model-dir", str(models)],

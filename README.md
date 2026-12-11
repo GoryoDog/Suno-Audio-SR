@@ -9,7 +9,7 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 - [論文調査と復元方針](docs/research-ja.md)
 - [使い方・モデル導入](docs/usage-ja.md)
 - [評価方法と検証範囲](docs/evaluation.md)
-- [v0.2.1 のWindows ROCm修正・検証](docs/validation-v0.2.1.md) / [v0.2.0 の記録](docs/validation-v0.2.0.md) / [v0.1.0 の記録](docs/validation.md)
+- [v0.2.2 のAudioSR候補ノイズ修正・検証](docs/validation-v0.2.2.md) / [v0.2.1 のWindows ROCm修正](docs/validation-v0.2.1.md) / [以前の記録](docs/validation-v0.2.0.md)
 - [Radeon・Python自動導入の仕組み](docs/radeon-and-setup-ja.md)
 - [設計・処理式](docs/architecture.md)
 - [第三者モデルとライセンス](docs/model-licenses.md)
@@ -17,6 +17,8 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 - [CI/CD](https://github.com/GoryoDog/Suno-Audio-SR/actions)
 
 ## 画面
+
+**v0.2.0 / v0.2.1でAudioSRのAI candidateが高いノイズになる場合:** v0.2.2では、重み読み込み後に条件入力のスケールが初期値のまま残る不具合を修正しました。新しい配布フォルダーのアプリで候補を生成し直してください。既存の管理Python・AudioSR `.4`・モデル重みはそのまま使えます。候補自体を保存する **Export AI candidate** も追加しました。[原因・確認範囲・更新手順](docs/validation-v0.2.2.md)。
 
 **v0.2.0でAudioSRの `cannot import name 'group' from 'torch.distributed'` が出た場合:** v0.2.1以降を起動し、**AI engine setup → AudioSR → AMD Radeon · ROCm → Install / Repair** を実行してください。管理環境とモデルキャッシュは再利用します。[修正内容と更新手順](docs/validation-v0.2.1.md)。
 
@@ -40,7 +42,7 @@ v0.2.0のLinux CIで合成テスト音を読み込んだ実際のネイティブ
 | 復元 | 原音の完全バイパス、DC/ヘッドルーム調整、高域だけの候補合成、実験的な全帯域合成 |
 | 保護 | 共通の時間位置・ゲイン合わせ、残差上限、無音窓のゲート、左右連動ゲイン |
 | 試聴 | 原音・出力・変更差分。RMSでの再生音量合わせ。RMS は LUFS ではありません |
-| 出力 | 32-bit float WAV と JSON処理記録。既存ファイルを上書きしません |
+| 出力 | 32-bit float WAV と JSON処理記録。AI candidate単体もRender前に保存。既存ファイルを上書きしません |
 | 再現性 | Cargo.lock、モデルの revision / SHA-256、信号の SHA-256、設定と診断値 |
 
 最初は **Bypass** です。対象の劣化を確認し、AI候補を作るか外部候補を読み込み、変更を聞いてから書き出してください。GUIの表示言語は初期版では英語、日本語の手順を同梱しています。
@@ -91,9 +93,9 @@ sonora self-test
 
 プッシュとPRで Windows x64、Linux x64、macOS Apple Silicon を検証するワークフローを用意しています。整形、Clippy、Rustテスト、Pythonワーカーテスト、CLIとGUIのヘッドレス試験、音声書き出しを確認し、Linuxでは実際のウィンドウを描画してPNGを保存します。
 
-`vX.Y.Z` タグがCargoのバージョンと一致し、全対象の検証が成功したときだけ、アーカイブ・SHA256SUMS・ビルド情報を GitHub Releases に公開します。初回はActionsの **Run workflow** で `main` を選び、`publish_release` を有効にしても公開できます。手動公開は既存タグを上書きせず、検証したコミットに新しいタグを作ります。現在の実行結果は [検証記録](docs/validation-v0.2.1.md) と [Actions](https://github.com/GoryoDog/Suno-Audio-SR/actions) を参照してください。
+`vX.Y.Z` タグがCargoのバージョンと一致し、全対象の検証が成功したときだけ、アーカイブ・SHA256SUMS・ビルド情報を GitHub Releases に公開します。初回はActionsの **Run workflow** で `main` を選び、`publish_release` を有効にしても公開できます。手動公開は既存タグを上書きせず、検証したコミットに新しいタグを作ります。現在の実行結果は [検証記録](docs/validation-v0.2.2.md) と [Actions](https://github.com/GoryoDog/Suno-Audio-SR/actions) を参照してください。
 
-コミットメッセージの先頭行を Cargo の版と一致する `release: v0.2.1` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
+コミットメッセージの先頭行を Cargo の版と一致する `release: v0.2.2` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
 
 キャンセルされた実行は公開せず、main 経由では公開直前にもリモートの main が検証対象の commit と一致することを確認します。
 

@@ -177,6 +177,10 @@ class AudioSRAdapter:
         import audiosr.pipeline as pipeline
         from audiosr.latent_diffusion.models.ddpm import LatentDiffusion
         from audiosr.utils import default_audioldm_config
+        if __package__:
+            from .audiosr_memory import bind_conditioning_scale
+        else:
+            from audiosr_memory import bind_conditioning_scale
 
         if not 2000 <= cutoff <= 16000:
             raise ValueError("AudioSR cutoff must be 2,000–16,000 Hz, matching the published training range.")
@@ -216,6 +220,10 @@ class AudioSRAdapter:
         if mismatch.missing_keys:
             raise RuntimeError(f"AudioSR checkpoint is missing required model state: {mismatch.missing_keys[:5]}")
         self.model = self.model.to(device).eval()
+        # assign=True replaces the registered scale buffer. Upstream's wrapper
+        # holds an unregistered reference to that buffer for conditioning, so
+        # it must be rebound after both loading and final device placement.
+        latent_scale = bind_conditioning_scale(self.model)
         del state, checkpoint
         assert_model_device(self.model, device)
         self.pipeline = pipeline
@@ -229,6 +237,9 @@ class AudioSRAdapter:
                            "unused_conditioning_synthesis_keys": sum(key.startswith("cond_stage_models.0.vae.") for key in mismatch.unexpected_keys),
                            "conditioning_encoder": "Official Encoder class and inherited AutoencoderKL.encode; original encoder/quant_conv checkpoint tensors.",
                            "diffusion_weights": "Original checkpoint model.*; no EMA substitution.",
+                           "latent_scale_factor": latent_scale,
+                           "conditioning_scale_factor": float(self.model.model.scale_factor.detach().cpu()),
+                           "conditioning_scale_shared_reference": self.model.model.scale_factor is self.model.scale_factor,
                            "missing_keys": mismatch.missing_keys}
 
     def __call__(self, audio: np.ndarray, index: int) -> np.ndarray:

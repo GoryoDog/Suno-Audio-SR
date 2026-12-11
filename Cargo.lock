@@ -3292,7 +3292,7 @@ dependencies = [
 
 [[package]]
 name = "sonora-cli"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -3303,7 +3303,7 @@ dependencies = [
 
 [[package]]
 name = "sonora-core"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "hound",
@@ -3317,7 +3317,7 @@ dependencies = [
 
 [[package]]
 name = "sonora-desktop"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "ctrlc",

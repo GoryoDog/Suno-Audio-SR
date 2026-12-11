@@ -25,7 +25,7 @@ else:
     import model_store
 
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 PROTOCOL_STDOUT = sys.stdout
 
 
@@ -79,10 +79,12 @@ def infer(args) -> None:
     # Keep startup/doctor/prepare independent of scientific Python dependencies.
     if __package__:
         from .audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
+        from .candidate_diagnostics import analyze_candidate
         from .adapters import ADAPTERS
         from .devices import configure_device
     else:
         from audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
+        from candidate_diagnostics import analyze_candidate
         from adapters import ADAPTERS
         from devices import configure_device
 
@@ -129,10 +131,16 @@ def infer(args) -> None:
             audio, adapter, chunk=chunk, overlap=overlap, context=context,
             progress=lambda value: emit("progress", value=0.05 + 0.9 * value, message="Restoring audio chunks."),
         )
+    emit("progress", value=0.96, message="Inspecting candidate signal consistency.")
+    candidate_diagnostics = analyze_candidate(audio, restored, target_rate,
+                                              engine=args.engine, cutoff_hz=args.cutoff)
+    for warning in candidate_diagnostics["warnings"]:
+        emit("warning", message=warning)
     save_exclusive(args.output, restored, target_rate)
     emit(
         "result", output=str(args.output.resolve()), sample_rate=target_rate, **device_info,
         channels=int(restored.shape[1]), frames=int(len(restored)),
+        candidate_diagnostics=candidate_diagnostics,
         engine=args.engine, model_revision=item["model_revision"],
         weights_sha256=[a["sha256"] for a in item["artifacts"] if a["kind"] == "weights"],
         provenance={

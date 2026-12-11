@@ -138,6 +138,36 @@ def validate_backend(result: dict, requested: str) -> dict:
     return information
 
 
+def validate_audiosr_conditioning(result: dict) -> dict:
+    """Check the live non-buffer alias, not merely checkpoint key coverage."""
+    adapter = result.get("provenance", {}).get("adapter", {})
+    latent = adapter.get("latent_scale_factor")
+    conditioning = adapter.get("conditioning_scale_factor")
+    if (isinstance(latent, bool) or not isinstance(latent, (int, float))
+            or not math.isfinite(latent) or latent <= 0):
+        raise RuntimeError("AudioSR did not report a valid loaded latent scale")
+    if (isinstance(conditioning, bool) or not isinstance(conditioning, (int, float))
+            or conditioning != latent or adapter.get("conditioning_scale_shared_reference") is not True):
+        raise RuntimeError("AudioSR conditioning uses a stale or detached latent scale")
+    return {"passed": True, "latent_scale_factor": latent, "conditioning_scale_factor": conditioning,
+            "shared_reference_after_load_and_device_placement": True}
+
+
+def validate_candidate_diagnostics(result: dict, engine: str) -> dict:
+    """Reject gross corruption of this known synthetic fixture, not rate music."""
+    diagnostics = result.get("candidate_diagnostics")
+    if not isinstance(diagnostics, dict) or not isinstance(diagnostics.get("flags"), list):
+        raise RuntimeError("Worker did not report candidate spectral diagnostics")
+    if engine not in {"audiosr", "universr"}:
+        return {"applicable": False, "scope": "Spectral measurements only; this engine has no SR anomaly gate",
+                "perceptual_quality_verified": False}
+    if diagnostics["flags"]:
+        raise RuntimeError("Synthetic fixture candidate has gross spectral corruption: "
+                           + ", ".join(diagnostics["flags"]))
+    return {"passed": True, "applicable": True, "flags": [], "scope": "Gross-corruption regression for the synthetic SR fixture only",
+            "perceptual_quality_verified": False}
+
+
 def process_rss_mib(pid: int) -> float | None:
     """Linux worker RSS, sampled rather than a platform-independent peak claim."""
     try:
@@ -445,6 +475,9 @@ def main() -> int:
             result.pop("output")
             report["worker_result"], report["execution"] = result, execution
             report["backend_validation"] = validate_backend(result, args.device)
+            report["candidate_spectral_validation"] = validate_candidate_diagnostics(result, args.engine)
+            if args.engine == "audiosr":
+                report["audiosr_conditioning_validation"] = validate_audiosr_conditioning(result)
             restored, rate = read_wav(candidate)
             registered = registry()[args.engine]
             expected_rate = registered["sample_rate"]

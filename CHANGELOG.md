@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2 — 2026-12-11
+
+- Fix AudioSR's stale conditioning scale after memory-efficient checkpoint assignment. The loaded latent scale is `0.3342401385307312`, while the previous wrapper incorrectly retained `1.0`. Rebind the live tensor after both loading and device placement, and verify its value, device and dtype.
+- Add actual upstream conditioning-input regressions against ordinary copying loads, including buffer conversion. Run them in the real managed AudioSR environments, including the Windows AMD wheel; release checks reject skipped regressions and mismatched live scales.
+- Add **Export AI candidate** before rendering. Save the unchanged float32 candidate and a JSON report with PCM digest, generation provenance and actual runtime diagnostics; preserve existing-file protection.
+- Record bounded-memory spectral diagnostics, with warnings for gross spectral shifts. Synthetic release fixtures additionally check for the corresponding failure modes. These checks do not establish perceptual improvement.
+- Retain the existing managed Python/ROCm profiles and AudioSR `0.0.7+sonora.4` environment. The correction is in the bundled worker adapter; replacing weights or reinstalling matching dependencies is unnecessary.
+- See [the defect and validation scope](docs/validation-v0.2.2.md). Earlier AudioSR execution-only evidence did not detect this candidate-quality failure.
+
 ## 0.2.1 — 2026-12-11
 
 - Fix AudioSR startup on Windows ROCm builds without distributed training: defer the unused CLAP imports that otherwise request `torch.distributed.group`. The explicitly versioned compatibility wheel is now `0.0.7+sonora.4`; generative layers and checkpoint tensors are unchanged.

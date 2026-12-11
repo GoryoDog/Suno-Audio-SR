@@ -3,6 +3,7 @@ use crate::runtime::{self, EnvironmentRecord, InstallRequest};
 use anyhow::{ensure, Context, Result};
 use eframe::egui;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use sonora_core::{Analysis, AudioBuffer, ProcessReport, ProcessResult, RestoreOptions};
 use std::fs::OpenOptions;
 use std::io::Write;
@@ -44,6 +45,7 @@ pub enum JobEvent {
     Loaded(LoadTarget, LoadedAudio),
     Rendered(Box<Rendered>),
     Exported(PathBuf),
+    CandidateExported(PathBuf),
     Inferred(LoadedAudio),
     EngineChecked(serde_json::Value),
     ModelPrepared(serde_json::Value),
@@ -190,12 +192,6 @@ fn export_pair_with_provenance(
     report: &ProcessReport,
     provenance: Option<&serde_json::Value>,
 ) -> Result<()> {
-    ensure!(
-        path.extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case("wav")),
-        "Choose a .wav output filename"
-    );
-    let report_path = path.with_extension("json");
     let mut document = serde_json::to_value(report)?;
     if let Some(provenance) = provenance {
         document
@@ -203,7 +199,47 @@ fn export_pair_with_provenance(
             .context("Processing report must be a JSON object")?
             .insert("ai_candidate".into(), provenance.clone());
     }
-    let bytes = serde_json::to_vec_pretty(&document)?;
+    export_document_pair(path, audio, &document)
+}
+
+fn export_candidate_pair(path: &Path, candidate: &LoadedAudio) -> Result<()> {
+    let audio = &candidate.audio;
+    audio.validate()?;
+    // Match the core's PCM digest: format header followed by unchanged float samples.
+    let mut hash = Sha256::new();
+    hash.update(audio.sample_rate.to_le_bytes());
+    hash.update((audio.channels as u32).to_le_bytes());
+    for sample in &audio.samples {
+        hash.update(sample.to_le_bytes());
+    }
+    let document = serde_json::json!({
+        "schema_version": 1,
+        "kind": "candidate_export",
+        "version": sonora_core::VERSION,
+        "label": candidate.label,
+        "sample_format": "float32",
+        "audio": candidate.analysis,
+        "candidate_pcm_sha256": format!("{:x}", hash.finalize()),
+        "ai_candidate": candidate.provenance,
+        "fusion_applied": false,
+        "playback_gain_applied": false,
+    });
+    export_document_pair(path, audio, &document)
+}
+
+/// Both kinds of export use the same exclusive WAV/report transaction.
+fn export_document_pair(
+    path: &Path,
+    audio: &AudioBuffer,
+    document: &serde_json::Value,
+) -> Result<()> {
+    ensure!(
+        path.extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("wav")),
+        "Choose a .wav output filename"
+    );
+    let report_path = path.with_extension("json");
+    let bytes = serde_json::to_vec_pretty(document)?;
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -343,6 +379,18 @@ pub fn export(
     )
 }
 
+pub fn export_candidate(context: &egui::Context, path: PathBuf, candidate: LoadedAudio) -> Job {
+    spawn_job(
+        context,
+        "Writing AI candidate WAV and generation report…",
+        move |cancel, _, _| {
+            ensure!(!cancel.load(Ordering::Relaxed), "Cancelled");
+            export_candidate_pair(&path, &candidate)?;
+            Ok(JobEvent::CandidateExported(path))
+        },
+    )
+}
+
 pub fn infer(
     context: &egui::Context,
     input: Arc<AudioBuffer>,
@@ -410,6 +458,24 @@ pub fn infer(
                 "context_seconds": worker_result.get("context_seconds"),
                 "worker_provenance": worker_result.get("provenance"),
                 "worker_version": worker_result.get("version"),
+                "candidate_diagnostics": worker_result.get("candidate_diagnostics"),
+                "worker_runtime": {
+                    "requested_device": worker_result.get("requested_device"),
+                    "actual_device": worker_result.get("actual_device"),
+                    "backend": worker_result.get("backend"),
+                    "torch_device": worker_result.get("torch_device"),
+                    "torch_version": worker_result.get("torch_version"),
+                    "torch_hip_version": worker_result.get("torch_hip_version"),
+                    "torch_cuda_version": worker_result.get("torch_cuda_version"),
+                    "gpu_name": worker_result.get("gpu_name"),
+                    "gpu_arch": worker_result.get("gpu_arch"),
+                    "cpu_fallback": worker_result.get("cpu_fallback"),
+                    "fallback_reason": worker_result.get("fallback_reason"),
+                    "fft_device": worker_result.get("fft_device"),
+                    "fft_fallback_reason": worker_result.get("fft_fallback_reason"),
+                    "kernel_probe": worker_result.get("kernel_probe"),
+                    "elapsed_seconds": worker_result.get("elapsed_seconds"),
+                },
             }));
             Ok(JobEvent::Inferred(loaded))
         },
@@ -590,6 +656,96 @@ print(json.dumps({'event': 'result', 'engine': 'mpascnet', 'message': '音楽の
         assert!(export_pair(&output, &result.audio, &result.report).is_err());
         assert_eq!(std::fs::read(report).unwrap(), b"user report");
         assert!(!output.exists());
+    }
+
+    #[test]
+    fn candidate_export_preserves_float_pcm_and_provenance_without_rendering() {
+        let temporary = tempfile::tempdir().unwrap();
+        let context = egui::Context::default();
+        for channels in [1, 2] {
+            // Includes DC, values above full scale, negative zero and very quiet
+            // samples: monitoring/ceiling/DC processing must not reach this export.
+            let audio = AudioBuffer {
+                sample_rate: 48_000,
+                channels,
+                samples: vec![1.25, -1.5, 0.125, -0.0, 1.0e-20, -0.25],
+            };
+            let expected = audio.clone();
+            let mut candidate = loaded_from_buffer(audio, "AudioSR fixture".into()).unwrap();
+            let provenance = serde_json::json!({
+                "engine": "audiosr", "seed": 42, "steps": 50,
+                "worker_runtime": {"backend": "rocm", "torch_hip_version": "fixture"},
+                "worker_provenance": {"weights_sha256": ["synthetic-fixture"]},
+                "candidate_diagnostics": {"flags": ["gross_input_band_spectral_shift"]},
+            });
+            candidate.provenance = Some(provenance.clone());
+            let output = temporary.path().join(format!("candidate-{channels}.wav"));
+            // Exercise the same job as the GUI, without a Rendered value.
+            let job = export_candidate(&context, output.clone(), candidate);
+            match job.receiver.recv_timeout(Duration::from_secs(5)).unwrap() {
+                JobEvent::CandidateExported(path) => assert_eq!(path, output),
+                JobEvent::Error(error) => panic!("Candidate export failed: {error}"),
+                _ => panic!("Candidate export did not complete"),
+            }
+            let saved = sonora_core::read_audio(&output).unwrap();
+            assert_eq!(saved.sample_rate, expected.sample_rate);
+            assert_eq!(saved.channels, expected.channels);
+            assert_eq!(
+                saved
+                    .samples
+                    .iter()
+                    .map(|x| x.to_bits())
+                    .collect::<Vec<_>>(),
+                expected
+                    .samples
+                    .iter()
+                    .map(|x| x.to_bits())
+                    .collect::<Vec<_>>()
+            );
+            let report: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(output.with_extension("json")).unwrap())
+                    .unwrap();
+            assert_eq!(report["kind"], "candidate_export");
+            assert_eq!(report["ai_candidate"], provenance);
+            assert_eq!(report["fusion_applied"], false);
+            assert_eq!(report["playback_gain_applied"], false);
+            // A later native render identifies these exact same decoded samples.
+            let bypass = sonora_core::process(
+                &expected,
+                None,
+                &RestoreOptions::default(),
+                &AtomicBool::new(false),
+                |_| {},
+            )
+            .unwrap();
+            assert_eq!(
+                report["candidate_pcm_sha256"],
+                bypass.report.input_pcm_sha256
+            );
+        }
+    }
+
+    #[test]
+    fn candidate_export_refuses_either_existing_file() {
+        let temporary = tempfile::tempdir().unwrap();
+        let candidate = loaded_from_buffer(
+            AudioBuffer {
+                sample_rate: 48_000,
+                channels: 1,
+                samples: vec![0.1, -0.2, 0.3],
+            },
+            "Imported candidate".into(),
+        )
+        .unwrap();
+        for extension in ["wav", "json"] {
+            let output = temporary.path().join(format!("existing-{extension}.wav"));
+            let existing = output.with_extension(extension);
+            std::fs::write(&existing, b"existing user file").unwrap();
+            assert!(export_candidate_pair(&output, &candidate).is_err());
+            assert_eq!(std::fs::read(&existing).unwrap(), b"existing user file");
+            let absent = output.with_extension(if extension == "wav" { "json" } else { "wav" });
+            assert!(!absent.exists());
+        }
     }
 
     #[test]

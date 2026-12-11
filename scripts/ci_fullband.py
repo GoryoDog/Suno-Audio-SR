@@ -103,6 +103,41 @@ def install_engine(desktop: Path, engine: str, backend: str, runtime: Path, mode
     return result
 
 
+def verify_audiosr_state(python: Path, package: Path, environment: dict | None = None) -> dict:
+    """Run real upstream load/conditioning regressions in the installed engine.
+
+    The lightweight three-platform suite can skip optional neural packages.
+    These release jobs must execute the tests with the actual managed package;
+    a missing import or any skipped test is a failure here.
+    """
+    code = r'''
+import contextlib, importlib.metadata, json, sys, unittest
+with contextlib.redirect_stdout(sys.stderr):
+    import audiosr
+    import torch
+    suite = unittest.defaultTestLoader.loadTestsFromNames([
+        "engines.tests.test_audiosr_scale", "engines.tests.test_audiosr_memory",
+    ])
+    result = unittest.TextTestRunner(stream=sys.stderr, verbosity=2).run(suite)
+if not result.wasSuccessful() or result.testsRun < 4 or result.skipped:
+    raise SystemExit("Real AudioSR state regressions failed or were skipped")
+print(json.dumps({"passed": True, "tests_run": result.testsRun, "skipped": 0,
+                  "torch_version": str(torch.__version__),
+                  "audiosr_version": importlib.metadata.version("audiosr"),
+                  "actual_compute_device": "cpu", "physical_gpu_tested": False,
+                  "purpose": "Actual upstream conditioning input and copy-load equivalence; not a listening test"}))
+'''
+    process = subprocess.run([str(python), "-c", code], cwd=package, env=environment,
+                             check=False, capture_output=True, text=True, encoding="utf-8", timeout=300)
+    if process.stderr:
+        print(process.stderr, file=sys.stderr, end="", flush=True)
+    process.check_returncode()
+    result = json.loads(process.stdout)
+    if result.get("passed") is not True or result.get("skipped") != 0:
+        raise RuntimeError("AudioSR state regression did not execute successfully")
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package-dir", type=Path, required=True)
@@ -136,6 +171,8 @@ def main() -> int:
         "managed_python_inside_fresh_runtime": True,
         "installer_result": result,
     }
+    if args.engine == "audiosr":
+        report["audiosr_state_regression"] = verify_audiosr_state(Path(result["python"]), desktop.parent)
     path = reports / f"{args.engine}-managed-install.json"
     with path.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, ensure_ascii=False, allow_nan=False)
@@ -148,6 +185,15 @@ def main() -> int:
         "--seconds", str(args.seconds), "--threads", str(args.threads),
         "--device", args.backend, "--timeout-seconds", str(args.timeout_seconds),
     ], check=True)
+    if args.engine == "audiosr" and args.backend == "cpu" and sys.platform == "linux":
+        # One hosted OS additionally compares complete 50-step sampling to an
+        # independent ordinary copy-load. Fresh subprocesses isolate RNG state
+        # and avoid retaining multiple multi-GB models simultaneously.
+        subprocess.run([
+            result["python"], str(desktop.parent / "scripts" / "test_audiosr_equivalence.py"),
+            "--model-dir", str(models), "--threads", str(args.threads), "--seconds", "2",
+            "--report", str(reports / "audiosr-load-equivalence.json"),
+        ], check=True)
     print(json.dumps({"status": "passed", "engine": args.engine, "backend": args.backend,
                       "managed_install": True, "fullband_pipeline": True}), flush=True)
     return 0

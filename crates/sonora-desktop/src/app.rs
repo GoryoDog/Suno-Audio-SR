@@ -222,6 +222,12 @@ impl StudioApp {
                     self.status =
                         format!("Saved {} and its JSON processing report.", path.display());
                 }
+                JobEvent::CandidateExported(path) => {
+                    self.status = format!(
+                        "Saved the AI candidate to {} with its JSON generation report.",
+                        path.display()
+                    );
+                }
                 JobEvent::Inferred(loaded) => {
                     self.invalidate_render();
                     self.options.mode = if matches!(
@@ -232,7 +238,7 @@ impl StudioApp {
                     } else {
                         RestoreMode::FullBand
                     };
-                    self.status = format!("{} candidate ready. AI output is provisional; render and audition before exporting.", self.preferences.worker.engine);
+                    self.status = format!("{} candidate ready. Audition it, export it for review, or render a comparison.", self.preferences.worker.engine);
                     self.candidate = Some(loaded);
                 }
                 JobEvent::EngineChecked(result) => {
@@ -480,6 +486,31 @@ impl StudioApp {
         }
     }
 
+    fn export_candidate(&mut self, context: &egui::Context) {
+        let Some(candidate) = &self.candidate else {
+            return;
+        };
+        let filename = self
+            .original
+            .as_ref()
+            .and_then(|original| original.path.as_ref())
+            .and_then(|path| path.file_stem())
+            .map(|stem| format!("{}-candidate.wav", stem.to_string_lossy()))
+            .unwrap_or_else(|| "sonora-candidate.wav".into());
+        if let Some(mut path) = rfd::FileDialog::new()
+            .set_title("Export the AI candidate and its generation report")
+            .add_filter("32-bit float WAV", &["wav"])
+            .set_file_name(&filename)
+            .save_file()
+        {
+            if path.extension().is_none() {
+                path.set_extension("wav");
+            }
+            self.error = None;
+            self.job = Some(jobs::export_candidate(context, path, candidate.clone()));
+        }
+    }
+
     fn audio_for(&self, source: ListenSource) -> Option<Arc<AudioBuffer>> {
         match source {
             ListenSource::Original => self.original.as_ref().map(|loaded| loaded.audio.clone()),
@@ -651,6 +682,22 @@ impl StudioApp {
                 )
                 .truncate(),
             );
+            if self
+                .candidate
+                .as_ref()
+                .and_then(|candidate| candidate.provenance.as_ref())
+                .and_then(|provenance| provenance.pointer("/candidate_diagnostics/flags"))
+                .and_then(serde_json::Value::as_array)
+                .is_some_and(|flags| !flags.is_empty())
+            {
+                ui.label(
+                    RichText::new(
+                        "Signal check found a large change. Review the candidate and Task log.",
+                    )
+                    .size(11.0)
+                    .color(AMBER),
+                );
+            }
             ui.label(
                 RichText::new("Generate below or import a processed copy of the same recording.")
                     .size(11.0)
@@ -666,6 +713,21 @@ impl StudioApp {
             {
                 self.choose_audio(context, LoadTarget::Candidate);
             }
+            if ui
+                .add_enabled(
+                    !busy && self.candidate.is_some(),
+                    wide_button("Export AI candidate", ui.available_width()),
+                )
+                .on_hover_text("Save the candidate exactly as generated, before fusion and playback gain, with its generation report.")
+                .clicked()
+            {
+                self.export_candidate(context);
+            }
+            ui.label(
+                RichText::new("Export the candidate to keep it after closing the app.")
+                    .size(11.0)
+                    .color(MUTED),
+            );
         });
         ui.add_space(16.0);
         section_label(ui, "02  CONTROL THE REPAIR");

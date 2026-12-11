@@ -12,6 +12,29 @@ from audiosr.latent_encoder.autoencoder import AutoencoderKL
 from audiosr.latent_diffusion.modules.diffusionmodules.model import Encoder
 
 
+def bind_conditioning_scale(model) -> float:
+    """Restore AudioSR's non-buffer reference after loading and placement.
+
+    Upstream LatentDiffusion registers ``scale_factor`` and passes the same
+    tensor to DiffusionWrapper as an ordinary attribute. Its normal copying
+    load updates both references in place. ``load_state_dict(assign=True)``
+    replaces the registered tensor, leaving the wrapper at its initial 1.0.
+    Module.to() can also replace a buffer, so call this after device placement.
+    The wrapper uses this factor on every conditional and unconditional UNet
+    input; matching only the checkpoint's registered keys cannot detect this.
+    """
+    scale = model._buffers.get("scale_factor")
+    if not isinstance(scale, torch.Tensor) or scale.ndim != 0 or not scale.is_floating_point():
+        raise RuntimeError("AudioSR requires a scalar floating-point latent scale buffer.")
+    if not bool(torch.isfinite(scale)) or not bool(scale > 0):
+        raise RuntimeError("AudioSR latent scale must be finite and positive.")
+    parameter = next(model.model.diffusion_model.parameters())
+    if scale.device != parameter.device or scale.dtype != parameter.dtype:
+        raise RuntimeError("AudioSR latent scale must match the UNet's device and dtype.")
+    model.model.scale_factor = scale
+    return float(scale.detach().cpu())
+
+
 class ConditioningEncoderOnly(AutoencoderKL):
     def __init__(self, ddconfig, embed_dim, image_key="fbank", sampling_rate=48000, subband=1, **unused):
         # Calling AutoencoderKL.__init__ would first allocate the decoder and

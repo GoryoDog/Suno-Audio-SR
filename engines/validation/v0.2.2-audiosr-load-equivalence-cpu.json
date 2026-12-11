@@ -1,0 +1,504 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "utc_time": "2026-12-11T09:15:37.776231+00:00",
+  "purpose": "AudioSR real-sampling loading-semantics regression; no perceptual quality claim",
+  "private_audio_used": false,
+  "physical_gpu_tested": false,
+  "fixture": {
+    "version": "nonperiodic-stereo-chirps-transients-v1",
+    "channels": "monoMid",
+    "seconds": 2.0
+  },
+  "sample_rate": 48000,
+  "steps": 50,
+  "seed": 42,
+  "guidance_scale": 3.5,
+  "model_revision": "74a47f49061a1e788e968cc43ad45c0b6243f37d",
+  "weights_sha256": "8a3506b9619ed32435ce2c115604750c7bddb5ad8502be7b1a3131bde878aa01",
+  "variants": {
+    "fixed": {
+      "variant": "fixed",
+      "process_peak_rss_mib": 4354.7734375,
+      "peak_rss_method": "Linux getrusage(RUSAGE_SELF) ru_maxrss",
+      "latent_scale_factor": 0.3342401385307312,
+      "conditioning_scale_factor": 0.3342401385307312,
+      "shared_reference": true,
+      "frames": 96000,
+      "channels": 1,
+      "pcm_sha256": "5819f2a4496091dc48b44cfedb39db2fdee18c6a240b9d612dda50648266897d",
+      "elapsed_seconds": 80.73196264600006,
+      "backend": {
+        "requested_device": "cpu",
+        "actual_device": "cpu",
+        "backend": "cpu",
+        "device": "cpu",
+        "torch_device": "cpu",
+        "torch_version": "2.9.1+cpu",
+        "torch_cuda_version": null,
+        "torch_hip_version": null,
+        "torch_hip": null,
+        "gpu_name": null,
+        "gpu_arch": null,
+        "cpu_fallback": false,
+        "fallback_reason": null,
+        "fft_device": "cpu",
+        "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+        "kernel_probe": {
+          "passed": true,
+          "neural": {
+            "passed": true,
+            "device": "cpu",
+            "operations": [
+              "matmul",
+              "conv1d",
+              "group_norm",
+              "silu",
+              "conv2d",
+              "scaled_dot_product_attention"
+            ]
+          },
+          "fft": {
+            "passed": true,
+            "device": "cpu",
+            "fft_sizes": [
+              882,
+              1024,
+              2048
+            ],
+            "roundtrip_max_error": 4.76837158203125e-07
+          },
+          "physical_gpu_tested": false
+        }
+      },
+      "candidate_diagnostics": {
+        "schema_version": 1,
+        "purpose": "Signal consistency diagnostics only; absence of flags does not establish perceptual quality.",
+        "engine": "audiosr",
+        "sample_rate": 48000,
+        "method": {
+          "name": "uniformly_sampled_welch_mid",
+          "fft_size": 4096,
+          "window_frames": 4096,
+          "windows_per_signal": 24,
+          "max_windows": 128,
+          "channels": "mono Mid",
+          "whole_track_coverage": true,
+          "limitation": "Uniformly sampled windows can miss brief artifacts; phase and local timing are not assessed."
+        },
+        "reference": {
+          "sampled_mid_power": 0.004790586234687374,
+          "sampled_mid_rms": 0.0692140609608147,
+          "bands": [
+            {
+              "lower_hz": 0.0,
+              "upper_hz": 2000.0,
+              "power": 0.004377975487593556,
+              "power_fraction": 0.9138705104385321
+            },
+            {
+              "lower_hz": 2000.0,
+              "upper_hz": 6000.0,
+              "power": 0.00035213696205195694,
+              "power_fraction": 0.07350602719605084
+            },
+            {
+              "lower_hz": 6000.0,
+              "upper_hz": 12000.0,
+              "power": 6.047378504038698e-05,
+              "power_fraction": 0.012623462365109351
+            },
+            {
+              "lower_hz": 12000.0,
+              "upper_hz": 24000.0,
+              "power": 1.4742555379162845e-15,
+              "power_fraction": 3.0774011064482844e-13
+            }
+          ],
+          "ac_power_above_80hz": 0.004766149839268778,
+          "high_band_lower_hz": 12000.0,
+          "high_band_fraction_of_ac_power": 3.0931791648045727e-13
+        },
+        "candidate": {
+          "sampled_mid_power": 0.0043276698519877374,
+          "sampled_mid_rms": 0.06578502756697559,
+          "bands": [
+            {
+              "lower_hz": 0.0,
+              "upper_hz": 2000.0,
+              "power": 0.0037131565812801417,
+              "power_fraction": 0.8580036620803354
+            },
+            {
+              "lower_hz": 2000.0,
+              "upper_hz": 6000.0,
+              "power": 0.0003129160815744284,
+              "power_fraction": 0.07230590416473273
+            },
+            {
+              "lower_hz": 6000.0,
+              "upper_hz": 12000.0,
+              "power": 9.087286381207442e-05,
+              "power_fraction": 0.020998104504283223
+            },
+            {
+              "lower_hz": 12000.0,
+              "upper_hz": 24000.0,
+              "power": 0.00021072432532109306,
+              "power_fraction": 0.0486923292506487
+            }
+          ],
+          "ac_power_above_80hz": 0.00430717555998868,
+          "high_band_lower_hz": 12000.0,
+          "high_band_fraction_of_ac_power": 0.048924015839662424
+        },
+        "configured_input_band_shape": {
+          "lower_hz": 80.0,
+          "upper_hz": 9600.0,
+          "interpretation": "Configured input-band spectral comparison; not an upstream preservation invariant.",
+          "available": true,
+          "bucket_width_hz": 250.0,
+          "reference_power": 0.004762525132608249,
+          "candidate_power": 0.004053825490083802,
+          "relative_gain_db": -0.6997223137038188,
+          "normalized_total_variation": 0.00870125673035459,
+          "energy_weighted_log_shape_rmse_db": 0.11040464198892326
+        },
+        "warning_thresholds": {
+          "high_band_min_fraction": 0.95,
+          "high_band_min_fraction_increase": 0.5,
+          "shape_min_total_variation": 0.6,
+          "shape_min_log_rmse_db": 12.0
+        },
+        "flags": [],
+        "warnings": []
+      }
+    },
+    "copy-reference": {
+      "variant": "copy-reference",
+      "process_peak_rss_mib": 4959.7421875,
+      "peak_rss_method": "Linux getrusage(RUSAGE_SELF) ru_maxrss",
+      "latent_scale_factor": 0.3342401385307312,
+      "conditioning_scale_factor": 0.3342401385307312,
+      "shared_reference": true,
+      "frames": 96000,
+      "channels": 1,
+      "pcm_sha256": "5819f2a4496091dc48b44cfedb39db2fdee18c6a240b9d612dda50648266897d",
+      "elapsed_seconds": 86.8422783200001,
+      "backend": {
+        "requested_device": "cpu",
+        "actual_device": "cpu",
+        "backend": "cpu",
+        "device": "cpu",
+        "torch_device": "cpu",
+        "torch_version": "2.9.1+cpu",
+        "torch_cuda_version": null,
+        "torch_hip_version": null,
+        "torch_hip": null,
+        "gpu_name": null,
+        "gpu_arch": null,
+        "cpu_fallback": false,
+        "fallback_reason": null,
+        "fft_device": "cpu",
+        "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+        "kernel_probe": {
+          "passed": true,
+          "neural": {
+            "passed": true,
+            "device": "cpu",
+            "operations": [
+              "matmul",
+              "conv1d",
+              "group_norm",
+              "silu",
+              "conv2d",
+              "scaled_dot_product_attention"
+            ]
+          },
+          "fft": {
+            "passed": true,
+            "device": "cpu",
+            "fft_sizes": [
+              882,
+              1024,
+              2048
+            ],
+            "roundtrip_max_error": 4.76837158203125e-07
+          },
+          "physical_gpu_tested": false
+        }
+      },
+      "candidate_diagnostics": {
+        "schema_version": 1,
+        "purpose": "Signal consistency diagnostics only; absence of flags does not establish perceptual quality.",
+        "engine": "audiosr",
+        "sample_rate": 48000,
+        "method": {
+          "name": "uniformly_sampled_welch_mid",
+          "fft_size": 4096,
+          "window_frames": 4096,
+          "windows_per_signal": 24,
+          "max_windows": 128,
+          "channels": "mono Mid",
+          "whole_track_coverage": true,
+          "limitation": "Uniformly sampled windows can miss brief artifacts; phase and local timing are not assessed."
+        },
+        "reference": {
+          "sampled_mid_power": 0.004790586234687374,
+          "sampled_mid_rms": 0.0692140609608147,
+          "bands": [
+            {
+              "lower_hz": 0.0,
+              "upper_hz": 2000.0,
+              "power": 0.004377975487593556,
+              "power_fraction": 0.9138705104385321
+            },
+            {
+              "lower_hz": 2000.0,
+              "upper_hz": 6000.0,
+              "power": 0.00035213696205195694,
+              "power_fraction": 0.07350602719605084
+            },
+            {
+              "lower_hz": 6000.0,
+              "upper_hz": 12000.0,
+              "power": 6.047378504038698e-05,
+              "power_fraction": 0.012623462365109351
+            },
+            {
+              "lower_hz": 12000.0,
+              "upper_hz": 24000.0,
+              "power": 1.4742555379162845e-15,
+              "power_fraction": 3.0774011064482844e-13
+            }
+          ],
+          "ac_power_above_80hz": 0.004766149839268778,
+          "high_band_lower_hz": 12000.0,
+          "high_band_fraction_of_ac_power": 3.0931791648045727e-13
+        },
+        "candidate": {
+          "sampled_mid_power": 0.0043276698519877374,
+          "sampled_mid_rms": 0.06578502756697559,
+          "bands": [
+            {
+              "lower_hz": 0.0,
+              "upper_hz": 2000.0,
+              "power": 0.0037131565812801417,
+              "power_fraction": 0.8580036620803354
+            },
+            {
+              "lower_hz": 2000.0,
+              "upper_hz": 6000.0,
+              "power": 0.0003129160815744284,
+              "power_fraction": 0.07230590416473273
+            },
+            {
+              "lower_hz": 6000.0,
+              "upper_hz": 12000.0,
+              "power": 9.087286381207442e-05,
+              "power_fraction": 0.020998104504283223
+            },
+            {
+              "lower_hz": 12000.0,
+              "upper_hz": 24000.0,
+              "power": 0.00021072432532109306,
+              "power_fraction": 0.0486923292506487
+            }
+          ],
+          "ac_power_above_80hz": 0.00430717555998868,
+          "high_band_lower_hz": 12000.0,
+          "high_band_fraction_of_ac_power": 0.048924015839662424
+        },
+        "configured_input_band_shape": {
+          "lower_hz": 80.0,
+          "upper_hz": 9600.0,
+          "interpretation": "Configured input-band spectral comparison; not an upstream preservation invariant.",
+          "available": true,
+          "bucket_width_hz": 250.0,
+          "reference_power": 0.004762525132608249,
+          "candidate_power": 0.004053825490083802,
+          "relative_gain_db": -0.6997223137038188,
+          "normalized_total_variation": 0.00870125673035459,
+          "energy_weighted_log_shape_rmse_db": 0.11040464198892326
+        },
+        "warning_thresholds": {
+          "high_band_min_fraction": 0.95,
+          "high_band_min_fraction_increase": 0.5,
+          "shape_min_total_variation": 0.6,
+          "shape_min_log_rmse_db": 12.0
+        },
+        "flags": [],
+        "warnings": []
+      }
+    },
+    "stale-scale": {
+      "variant": "stale-scale",
+      "process_peak_rss_mib": 4325.72265625,
+      "peak_rss_method": "Linux getrusage(RUSAGE_SELF) ru_maxrss",
+      "latent_scale_factor": 0.3342401385307312,
+      "conditioning_scale_factor": 1.0,
+      "shared_reference": false,
+      "frames": 96000,
+      "channels": 1,
+      "pcm_sha256": "da8e27c02f49705bdd89109190e22456423db867503c5dddb0e725e24461c9f0",
+      "elapsed_seconds": 78.28407606399992,
+      "backend": {
+        "requested_device": "cpu",
+        "actual_device": "cpu",
+        "backend": "cpu",
+        "device": "cpu",
+        "torch_device": "cpu",
+        "torch_version": "2.9.1+cpu",
+        "torch_cuda_version": null,
+        "torch_hip_version": null,
+        "torch_hip": null,
+        "gpu_name": null,
+        "gpu_arch": null,
+        "cpu_fallback": false,
+        "fallback_reason": null,
+        "fft_device": "cpu",
+        "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+        "kernel_probe": {
+          "passed": true,
+          "neural": {
+            "passed": true,
+            "device": "cpu",
+            "operations": [
+              "matmul",
+              "conv1d",
+              "group_norm",
+              "silu",
+              "conv2d",
+              "scaled_dot_product_attention"
+            ]
+          },
+          "fft": {
+            "passed": true,
+            "device": "cpu",
+            "fft_sizes": [
+              882,
+              1024,
+              2048
+            ],
+            "roundtrip_max_error": 4.76837158203125e-07
+          },
+          "physical_gpu_tested": false
+        }
+      },
+      "candidate_diagnostics": {
+        "schema_version": 1,
+        "purpose": "Signal consistency diagnostics only; absence of flags does not establish perceptual quality.",
+        "engine": "audiosr",
+        "sample_rate": 48000,
+        "method": {
+          "name": "uniformly_sampled_welch_mid",
+          "fft_size": 4096,
+          "window_frames": 4096,
+          "windows_per_signal": 24,
+          "max_windows": 128,
+          "channels": "mono Mid",
+          "whole_track_coverage": true,
+          "limitation": "Uniformly sampled windows can miss brief artifacts; phase and local timing are not assessed."
+        },
+        "reference": {
+          "sampled_mid_power": 0.004790586234687374,
+          "sampled_mid_rms": 0.0692140609608147,
+          "bands": [
+            {
+              "lower_hz": 0.0,
+              "upper_hz": 2000.0,
+              "power": 0.004377975487593556,
+              "power_fraction": 0.9138705104385321
+            },
+            {
+              "lower_hz": 2000.0,
+              "upper_hz": 6000.0,
+              "power": 0.00035213696205195694,
+              "power_fraction": 0.07350602719605084
+            },
+            {
+              "lower_hz": 6000.0,
+              "upper_hz": 12000.0,
+              "power": 6.047378504038698e-05,
+              "power_fraction": 0.012623462365109351
+            },
+            {
+              "lower_hz": 12000.0,
+              "upper_hz": 24000.0,
+              "power": 1.4742555379162845e-15,
+              "power_fraction": 3.0774011064482844e-13
+            }
+          ],
+          "ac_power_above_80hz": 0.004766149839268778,
+          "high_band_lower_hz": 12000.0,
+          "high_band_fraction_of_ac_power": 3.0931791648045727e-13
+        },
+        "candidate": {
+          "sampled_mid_power": 0.0071024778052115895,
+          "sampled_mid_rms": 0.08427619951808214,
+          "bands": [
+            {
+              "lower_hz": 0.0,
+              "upper_hz": 2000.0,
+              "power": 0.0006820663882948599,
+              "power_fraction": 0.0960321745453931
+            },
+            {
+              "lower_hz": 2000.0,
+              "upper_hz": 6000.0,
+              "power": 5.7476157934096035e-05,
+              "power_fraction": 0.008092409369012279
+            },
+            {
+              "lower_hz": 6000.0,
+              "upper_hz": 12000.0,
+              "power": 0.006347934720432973,
+              "power_fraction": 0.8937634012421757
+            },
+            {
+              "lower_hz": 12000.0,
+              "upper_hz": 24000.0,
+              "power": 1.5000538549661117e-05,
+              "power_fraction": 0.0021120148434190336
+            }
+          ],
+          "ac_power_above_80hz": 0.007098676469278915,
+          "high_band_lower_hz": 12000.0,
+          "high_band_fraction_of_ac_power": 0.00211314582578587
+        },
+        "configured_input_band_shape": {
+          "lower_hz": 80.0,
+          "upper_hz": 9600.0,
+          "interpretation": "Configured input-band spectral comparison; not an upstream preservation invariant.",
+          "available": true,
+          "bucket_width_hz": 250.0,
+          "reference_power": 0.004762525132608249,
+          "candidate_power": 0.004083781283577124,
+          "relative_gain_db": -0.6677480614657365,
+          "normalized_total_variation": 0.8155090366312635,
+          "energy_weighted_log_shape_rmse_db": 17.418605913703228
+        },
+        "warning_thresholds": {
+          "high_band_min_fraction": 0.95,
+          "high_band_min_fraction_increase": 0.5,
+          "shape_min_total_variation": 0.6,
+          "shape_min_log_rmse_db": 12.0
+        },
+        "flags": [
+          "gross_input_band_spectral_shift"
+        ],
+        "warnings": [
+          "SR candidate has a large spectral redistribution inside the configured input band. Inspect vocals, instruments and noise; this is a diagnostic warning, not a quality verdict."
+        ]
+      }
+    }
+  },
+  "comparison": {
+    "fixed_copy_max_abs_error": 0.0,
+    "fixed_copy_rmse": 0.0,
+    "fixed_copy_bit_identical": true,
+    "stale_scale_rmse": 0.08808291184342425,
+    "reference_rms": 0.06630809133549834,
+    "stale_scale_relative_rmse": 1.3283885883210254
+  }
+}

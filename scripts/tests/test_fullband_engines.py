@@ -56,6 +56,35 @@ class FullBandAssertions(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "devices disagree"):
             integration.validate_backend(result, "rocm")
 
+    def test_audiosr_stale_conditioning_scale_fails_even_with_loaded_checkpoint(self):
+        adapter = {"latent_scale_factor": 0.25, "conditioning_scale_factor": 0.25,
+                   "conditioning_scale_shared_reference": True}
+        result = {"provenance": {"adapter": adapter}}
+        self.assertTrue(integration.validate_audiosr_conditioning(result)["passed"])
+        adapter["conditioning_scale_factor"] = 1.0
+        with self.assertRaisesRegex(RuntimeError, "stale"):
+            integration.validate_audiosr_conditioning(result)
+        adapter["conditioning_scale_factor"] = 0.25
+        adapter["conditioning_scale_shared_reference"] = False
+        with self.assertRaisesRegex(RuntimeError, "detached"):
+            integration.validate_audiosr_conditioning(result)
+        for invalid in (None, float("nan"), float("inf"), 0.0, -0.25, True):
+            adapter["latent_scale_factor"] = invalid
+            with self.assertRaisesRegex(RuntimeError, "valid loaded"):
+                integration.validate_audiosr_conditioning(result)
+
+    def test_grossly_corrupted_synthetic_candidate_cannot_pass_shape_checks_alone(self):
+        self.assertTrue(integration.validate_candidate_diagnostics({"candidate_diagnostics": {"flags": []}}, "audiosr")["passed"])
+        for flag in ("candidate_nearly_silent", "extreme_high_band_dominance", "gross_input_band_spectral_shift"):
+            with self.subTest(flag=flag), self.assertRaisesRegex(RuntimeError, "gross spectral corruption"):
+                integration.validate_candidate_diagnostics({"candidate_diagnostics": {"flags": [flag]}}, "audiosr")
+        with self.assertRaisesRegex(RuntimeError, "did not report"):
+            integration.validate_candidate_diagnostics({}, "audiosr")
+        for engine in ("apollo", "mpascnet"):
+            report = integration.validate_candidate_diagnostics({"candidate_diagnostics": {"flags": []}}, engine)
+            self.assertFalse(report["applicable"])
+            self.assertNotIn("passed", report)
+
     @staticmethod
     def report(mode="full_band", gain=0):
         return {"options": {"mode": mode, "strength": 0.25, "remove_dc": False, "ceiling_dbfs": -1},

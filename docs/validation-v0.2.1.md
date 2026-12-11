@@ -1,5 +1,7 @@
 # v0.2.1 — Windows ROCm AudioSR ImportErrorの修正
 
+> 追記: v0.2.2で、AudioSRの条件入力スケールが初期値のまま残り、候補が高域ノイズになる別の不具合を確認・修正しました。このページの「成功」はimport・実行・ファイル整合性の記録であり、候補の正常性を証明していません。[原因と追加した回帰検証](validation-v0.2.2.md)を参照してください。
+
 ## 公開・最終結果
 
 **2026-12-11 16:12 JSTにv0.2.1を公開しました。** [Release](https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.1) のsource commitは `0c59e5100b62f2b863fc1f945677958e43234ba5`。[CI run 48730805339](https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48730805339) は **13ジョブすべて成功**です。

@@ -544,7 +544,11 @@ jobs:
                   'and passed CPU inference followed by the Rust FullBand pipeline on generated audio. '
                   'They checked finite output, duration, expected channels, non-silence, nonidentity, '
                   'mono-candidate Side preservation and the actual export. Diffusion tests used the '
-                  'engine default sampling steps and chunk/context settings. The machine-readable reports are '
+                  'engine default sampling steps and chunk/context settings. SR fixtures also passed gross '
+                  'spectral-corruption checks. AudioSR verified its live conditioning scale and actual '
+                  'upstream state-loading regressions; the Linux AudioSR job additionally compared full '
+                  '50-step sampling against an independent ordinary copy-load and a stale-scale negative control. '
+                  'The machine-readable reports are '
                   + model_artifacts + ' artifacts in the CI run. '
                   'This is execution/integrity evidence, not a perceptual-quality or speed comparison. '
                   'In particular, successful MPASCNet inference and matching frame counts do not establish '
@@ -564,6 +568,18 @@ jobs:
           To upgrade from v0.2.0, extract and launch the new application, open **AI engine setup**, select **AudioSR** and **AMD Radeon · ROCm**, then click **Install / Repair**. The existing `audiosrs3` environment directory is intentionally reused while the installed AudioSR compatibility wheel is upgraded to `0.0.7+sonora.4`. Existing checkpoint files are verified and reused. Successful repair now checks the actual model import graph as well as device operators before marking the engine ready. No manual Python path change or environment deletion is required.
 
           ''' if tag == 'v0.2.1' else ''
+          if tag == 'v0.2.2':
+              hotfix_note = '''## AudioSR candidate-noise fix
+
+          v0.2.2 fixes an application-side AudioSR loading defect that could produce a severely corrupted, high-pitched candidate on CPU or GPU. Memory-efficient `assign=True` loading replaced the registered latent-scale tensor, while the conditioning wrapper still referenced its constructor value `1.0`. The pinned checkpoint uses `0.3342401385307312`. The adapter now reconnects the shared tensor after loading and device placement, validates it, and records the actual values. Model weights, guidance scale and the AudioSR compatibility wheel are unchanged.
+
+          Extract the complete new archive and launch its application, then regenerate the candidate. Existing v0.2.1 managed Python, AudioSR `0.0.7+sonora.4`, matching AMD packages and checkpoint caches are reused. If upgrading from v0.2.0's older AudioSR wheel, use **Install / Repair** once. No manual Python path entry or model deletion is required. A deliberately configured custom worker must also be updated or switched back to the bundled worker.
+
+          **Export AI candidate** now saves the unchanged candidate WAV and its generation/runtime JSON before rendering. The normal **Export WAV + report** continues to save the rendered result. Candidate spectral diagnostics flag grossly abnormal output; absence of a warning is not proof of perceptual improvement.
+
+          Earlier v0.2.0/v0.2.1 tests checked execution and file integrity but missed this signal failure. The added regression tests exercise live conditioning values, complete copy-load equivalence and corrupted-signal negative controls. Physical Radeon listening/inference quality remains unverified on hosted CI.
+
+          '''
           notes = f'''# Sonora Restore {tag}
 
           Native Rust desktop and command-line application for conservative music restoration.
