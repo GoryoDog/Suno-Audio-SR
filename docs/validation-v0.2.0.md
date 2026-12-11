@@ -8,7 +8,7 @@
 
 ## ネイティブGUIと自動導入
 
-- Rust workspace: core14件、desktop16件成功。導入中止状態の追加回帰も関連4件を再実行して成功しました。desktopのignored 1件は親テストから起動する待機用子プロセスfixtureです。
+- Rust workspace: core14件、desktop既存16件成功。導入中止状態の関連4件と、撮影時点でセットアップ欄が見える追加回帰を実行して成功しました。追加後のdesktopは計18件（通常17件＋fixture 1件）です。desktopのignored 1件は親テストから起動する待機用子プロセスfixtureです。
 - desktopの整形、check、all-target Clippy、実行ファイルのヘッドレス音声読込・書出し試験が成功しました。
 - 新規ディレクトリで実際にuvを取得し、固定ハッシュ照合後にmanaged Pythonを取得しました。Apollo CPUは3.11.18、AudioSR CPUはsetup planに従って3.12.16へ切り替わりました。
 - このローカルbootstrap試験は `operation=bootstrap, bootstrap_verified=true, verified=false, ready=false` です。Pythonだけの確認をエンジンの導入・推論成功とはしていません。
@@ -40,6 +40,10 @@ Pythonの軽量テストは48件中46件成功、2件は実モデル環境を要
 - 10 kHz未満と14 kHz以上の残差を別々に記録する。数値を音質スコアへ変換しない。
 
 UniverSRの既定4ステップのローカル試験は約228秒、サンプリングしたworker RSS最大値は約2,879 MiBでした。CPU負荷、モデル読込、padding等を含む特定環境での観測で、速度ランキングや最大RAM保証ではありません。AudioSRも既定50ステップを完走し、約106秒、観測RSS最大約4,201 MiBでした。いずれも通常の設定でpaddingを含む短い合成音の実行結果です。macOSの実モデル推論はこの8ジョブの対象外です。
+
+### 実画面の確認で修正した点
+
+最初のCIは2枚のPNG生成に成功しましたが、目視では通常画面とセットアップ画面が同一でした。描画の第2passで撮影するタイミングと予約スクロールの反映が合わないことを確認し、セットアップ欄へのプログラムスクロールを即時反映へ変更しました。1220×840と900×660の両サイズで、第2passのCompute backend / Install / Repairがclip範囲内に見える回帰テストを追加しました。修正前の失敗と修正後の成功を確認し、CIにも2枚が同一なら失敗する検査を追加しています。最初の画像はセットアップ画面の証拠として採用しません。
 
 ### AudioSRで見つけた実際の問題
 

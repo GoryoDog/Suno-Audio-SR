@@ -1340,6 +1340,7 @@ impl StudioApp {
             .show(context, |ui| {
                 egui::ScrollArea::vertical()
                     .id_salt("controls-scroll")
+                    .animated(false)
                     .show(ui, |ui| {
                         self.sidebar(ui, context);
                     });
@@ -1632,6 +1633,54 @@ mod tests {
                 app.error.is_none(),
                 "Opening the synthetic source should not require a GPU model or audio device"
             );
+        }
+    }
+
+    #[test]
+    fn engine_setup_is_visible_by_the_second_frame() {
+        fn visible_text(shape: &egui::Shape, clip: egui::Rect, expected: &str) -> bool {
+            match shape {
+                egui::Shape::Text(text) => {
+                    text.galley.job.text == expected
+                        && clip.contains_rect(text.visual_bounding_rect())
+                }
+                egui::Shape::Vec(shapes) => shapes
+                    .iter()
+                    .any(|shape| visible_text(shape, clip, expected)),
+                _ => false,
+            }
+        }
+
+        for [width, height] in [[1220.0_f32, 840.0_f32], [900.0_f32, 660.0_f32]] {
+            let context = egui::Context::default();
+            // eframe captures at cumulative_pass_nr == 2. Keep layout retries
+            // from silently advancing this assertion to a later render pass.
+            context.options_mut(|options| options.max_passes = 1.try_into().unwrap());
+            let mut app = StudioApp::from_context(&context, None, true);
+            app.show_engine_setup();
+            let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, height));
+            for frame in 0..2 {
+                let output = context.run(
+                    egui::RawInput {
+                        screen_rect: Some(screen),
+                        time: Some(f64::from(frame) / 60.0),
+                        ..Default::default()
+                    },
+                    |context| app.update_ui(context),
+                );
+                if frame == 1 {
+                    for label in ["Compute backend", "Install / Repair"] {
+                        assert!(
+                            output.shapes.iter().any(|clipped| visible_text(
+                                &clipped.shape,
+                                clipped.clip_rect.intersect(screen),
+                                label,
+                            )),
+                            "{label} must be visibly rendered by the screenshot frame at {width}x{height}"
+                        );
+                    }
+                }
+            }
         }
     }
 
