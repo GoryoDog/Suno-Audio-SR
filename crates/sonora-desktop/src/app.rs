@@ -577,7 +577,7 @@ impl StudioApp {
                 let before_engine = self.preferences.worker.engine.clone();
                 egui::ComboBox::from_id_salt("engine").width(ui.available_width() - 12.0)
                     .selected_text(engine_label(&self.preferences.worker.engine)).show_ui(ui, |ui| {
-                        for engine in ["mpascnet", "apollo", "universr", "audiosr"] {
+                        for engine in ["apollo", "mpascnet", "universr", "audiosr"] {
                             ui.selectable_value(&mut self.preferences.worker.engine, engine.to_owned(), engine_label(engine));
                         }
                     });
@@ -585,6 +585,9 @@ impl StudioApp {
                     self.preferences.worker.steps = if self.preferences.worker.engine == "audiosr" { 50 } else { 4 };
                 }
                 let bwe = matches!(self.preferences.worker.engine.as_str(), "audiosr" | "universr");
+                if self.preferences.worker.engine == "mpascnet" {
+                    ui.label(RichText::new("Experimental: timing can vary between chunks; global alignment may not correct it. Start with Apollo.").size(11.0).color(AMBER));
+                }
                 ui.label(RichText::new(if bwe { "Bandwidth-extension candidate. Use only when high frequencies are missing." } else { "Compression-restoration candidate. Transfer to generated music requires listening." }).size(11.0).color(MUTED));
                 ui.add_space(5.0);
                 ui.horizontal(|ui| {
@@ -1200,7 +1203,7 @@ fn format_time(seconds: f64) -> String {
 
 fn engine_label(engine: &str) -> &str {
     match engine {
-        "mpascnet" => "MPASCNet · compression repair",
+        "mpascnet" => "MPASCNet · experimental repair",
         "apollo" => "Apollo · compression repair",
         "universr" => "UniverSR · bandwidth extension",
         "audiosr" => "AudioSR · bandwidth extension",

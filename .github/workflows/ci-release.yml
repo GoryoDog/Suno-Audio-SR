@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       real_model_smoke:
-        description: 'Download pinned MPASCNet weights and run a short synthetic CPU inference check'
+        description: 'Run pinned Apollo and MPASCNet CPU inference checks on Linux and Windows'
         required: false
         default: false
         type: boolean
@@ -207,7 +207,7 @@ jobs:
               if path.is_file():
                   shutil.copy2(path, staging / filename)
           # Include small first-party scripts/docs, never models, music or local environments.
-          allowed = {'.py', '.toml', '.json', '.txt', '.md', '.ps1', '.sh', '.yaml', '.yml', '.lock'}
+          allowed = {'.py', '.toml', '.json', '.txt', '.md', '.ps1', '.sh', '.yaml', '.yml', '.lock', '.png'}
           excluded = {'__pycache__', '.venv', 'venv', 'models', 'checkpoints', '.git', 'downloads'}
           for dirname in ('engines', 'docs', 'scripts'):
               source = root / dirname
@@ -265,7 +265,7 @@ jobs:
           compression-level: 0
 
   real_model_smoke:
-    name: MPASCNet checkpoint execution (${{ matrix.os }})
+    name: ${{ matrix.engine }} checkpoint execution (${{ matrix.os }})
     if: >-
       ${{ (github.event_name == 'workflow_dispatch' && inputs.real_model_smoke) ||
           (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
@@ -274,6 +274,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, windows-2022]
+        engine: [apollo, mpascnet]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -298,20 +299,20 @@ jobs:
           python -m pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install --disable-pip-version-check -r engines/requirements-restoration.txt
 
-      - name: Download and verify the registry-pinned MPASCNet artifacts
-        run: python engines/worker.py prepare --engine mpascnet --model-dir "${{ runner.temp }}/sonora-models"
+      - name: Download and verify the registry-pinned model artifacts
+        run: python engines/worker.py prepare --engine "${{ matrix.engine }}" --model-dir "${{ runner.temp }}/sonora-models"
 
       - name: Run real inference on one second of generated test tones
         run: |
-          python engines/smoke.py --engine mpascnet \
+          python engines/smoke.py --engine "${{ matrix.engine }}" \
             --model-dir "${{ runner.temp }}/sonora-models" \
-            --seconds 1 --threads 2 --report artifacts/mpascnet-cpu-smoke.json
+            --seconds 1 --threads 2 --report "artifacts/${{ matrix.engine }}-cpu-smoke.json"
 
       - name: Upload execution evidence without weights or audio
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: model-smoke-mpascnet-${{ matrix.os }}
-          path: artifacts/mpascnet-cpu-smoke.json
+          name: model-smoke-${{ matrix.engine }}-${{ matrix.os }}
+          path: artifacts/${{ matrix.engine }}-cpu-smoke.json
           if-no-files-found: error
           retention-days: 14
 
@@ -319,7 +320,7 @@ jobs:
     name: Publish verified tag to GitHub Releases
     needs: [verify, real_model_smoke]
     if: >-
-      ${{ always() && needs.verify.result == 'success' &&
+      ${{ always() && !cancelled() && needs.verify.result == 'success' &&
           (needs.real_model_smoke.result == 'success' ||
            (github.event_name == 'workflow_dispatch' && !inputs.real_model_smoke && needs.real_model_smoke.result == 'skipped')) &&
           ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
@@ -421,12 +422,20 @@ jobs:
           run = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
           model_result = os.environ['MODEL_SMOKE_RESULT']
           if model_result == 'success':
+              model_artifacts = ', '.join(
+                  f'`model-smoke-{engine}-{platform}`'
+                  for engine in ('apollo', 'mpascnet')
+                  for platform in ('ubuntu-22.04', 'windows-2022')
+              )
               model_note = (
-                  'Separate Linux x64 and Windows x64 jobs loaded the registry-pinned official MPASCNet checkpoint '
-                  'and passed CPU inference on one second of generated test tones. They checked finite output, '
+                  'Four jobs covering Linux x64 and Windows x64 with both Apollo and MPASCNet loaded the '
+                  'registry-pinned official checkpoints and passed CPU inference on one second of generated '
+                  'test tones. They checked finite output, '
                   'duration, expected channels, non-silence, and nonidentity. The machine-readable reports are '
-                  '`model-smoke-mpascnet-ubuntu-22.04` and `model-smoke-mpascnet-windows-2022` artifacts in the CI run. '
-                  'This is execution/integrity evidence, not a perceptual-quality or speed comparison.'
+                  + model_artifacts + ' artifacts in the CI run. '
+                  'This is execution/integrity evidence, not a perceptual-quality or speed comparison. '
+                  'In particular, successful MPASCNet inference and matching frame counts do not establish '
+                  'local temporal alignment or sound-quality improvement; it remains experimental.'
               )
           elif model_result == 'skipped':
               model_note = (
@@ -489,6 +498,13 @@ jobs:
               raise SystemExit(f'{expected} already exists; new-tag publication does not overwrite tags or releases')
           PY
             tag_options=(--target "$GITHUB_SHA")
+          fi
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            sonora_current_main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+            if [ "$sonora_current_main_sha" != "$GITHUB_SHA" ]; then
+              printf '%s\n' 'main advanced after this run started; refusing to publish a stale commit.' >&2
+              exit 1
+            fi
           fi
           gh release create "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \

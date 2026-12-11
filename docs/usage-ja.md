@@ -21,15 +21,15 @@ GitHub ReleasesのOS別アーカイブを展開します。Windowsは `sonora-re
 Python3.11を用意し、展開フォルダーでPowerShellを開きます。
 
 ```powershell
-py -3.11 scripts/setup_engine.py --engine mpascnet --prepare
+py -3.11 scripts/setup_engine.py --engine apollo --prepare
 ```
 
 標準ではユーザー用アプリデータ内に独立した環境を作ります。終わりに表示される `python.exe` のフルパスを、GUIの **Engine environment → Python executable** に設定します。**Device** は `cpu`。**Worker script** は配布フォルダーの `engines/worker.py` です。
 
-MPASCNetとApolloは同じrestoration環境を使います。Apolloのモデルを追加するときは次を実行するか、GUIでApolloを選び **Download model** を押します。
+ApolloとMPASCNetは同じrestoration環境を使います。MPASCNetを研究用に比較する場合は次を実行するか、GUIでMPASCNetを選び **Download model** を押します。MPASCNetでは区間ごとに時間ずれが変わる場合があり、現在の全曲共通の位置合わせでは補正しきれません。初期候補はApolloです。
 
 ```powershell
-py -3.11 scripts/setup_engine.py --engine apollo --prepare
+py -3.11 scripts/setup_engine.py --engine mpascnet --prepare
 ```
 
 UniverSRとAudioSRは依存関係が異なるため別環境です。
@@ -39,14 +39,14 @@ py -3.11 scripts/setup_engine.py --engine universr --prepare
 py -3.11 scripts/setup_engine.py --engine audiosr --prepare
 ```
 
-モデルを切り替えたら、それに対応するPython実行ファイルも選択してください。AudioSRは古いNumPy/Librosa条件があり、他エンジンの環境へ混ぜません。重みは大容量です。AudioSR Basicは約6.18GBで、初回ダウンロードとCPU推論に時間・メモリーが必要です。不要ならMPASCNetだけから始められます。
+モデルを切り替えたら、それに対応するPython実行ファイルも選択してください。AudioSRは古いNumPy/Librosa条件があり、他エンジンの環境へ混ぜません。重みは大容量です。AudioSR Basicは約6.18GBで、初回ダウンロードとCPU推論に時間・メモリーが必要です。不要ならApolloだけから始められます。
 
 ### Linux / macOS
 
 同じスクリプトをPython3.11で実行します。
 
 ```sh
-python3.11 scripts/setup_engine.py --engine mpascnet --prepare
+python3.11 scripts/setup_engine.py --engine apollo --prepare
 ```
 
 CPU環境を作る補助スクリプトです。CUDA/MPS用の依存構成は、該当機器で別途準備・検証してください。CUDAはNVIDIA向けです。GUIの候補にデバイス名があることを、すべてのモデル・GPUでの高速化保証と解釈しないでください。DirectML、ONNX、AMD/ROCmへの移植は初期版では実装していません。
@@ -54,7 +54,7 @@ CPU環境を作る補助スクリプトです。CUDA/MPS用の依存構成は、
 ### 実行前に計画だけ確認
 
 ```sh
-python scripts/setup_engine.py --engine mpascnet --plan
+python scripts/setup_engine.py --engine apollo --plan
 ```
 
 `--plan` は変更しません。通常実行も、既存環境を削除しません。モデルは `--prepare` を付けるか、GUIのダウンロードボタンを押した場合だけ取得します。ソース・重みは固定revisionとSHA-256で照合されます。
@@ -63,7 +63,7 @@ python scripts/setup_engine.py --engine mpascnet --plan
 
 | 気になる問題 | 最初に比較するエンジン | 合成モード |
 |---|---|---|
-| 圧縮らしいざらつき・にじみ | MPASCNet、次にApollo | FullBand。実験モード、弱い合成から |
+| 圧縮らしいざらつき・にじみ | Apollo。MPASCNetは時間整合に制約がある研究用比較候補 | FullBand。実験モード、弱い合成から |
 | 明確な高域欠落 | UniverSR、AudioSR | HighBand |
 | DCや出力ヘッドルームだけ | AI不要 | Cleanup |
 | 変更する理由がない | AI不要 | Bypass |
@@ -112,6 +112,6 @@ JSONには設定、入出力の診断、共通時間差、ゲイン、PCMハッ�
 | hash mismatch | エラーに示された破損キャッシュを退避し、Download modelで再取得する。チェックサム検査は無効にしない |
 | Python import error | 選択エンジンに対応する環境とPythonパスを確認。AudioSRは専用環境 |
 | 候補の長さ/相関エラー | 同じ音源か、外部モデルが余分な末尾を付けたかを確認。テンポ変更は対象外 |
-| メモリー不足、非常に遅い | CPUの短い抜粋で試し、MPASCNetから開始。全曲の同時多重実行を避ける |
+| メモリー不足、非常に遅い | CPUの短い抜粋でApolloを試す。全曲の同時多重実行を避ける |
 | Audio output unavailable | OSの出力デバイスを確認。解析・書き出しは再生デバイスなしでも利用可能 |
 | Existing file | 出力WAVとJSONの両方で新しい名前を選ぶ |

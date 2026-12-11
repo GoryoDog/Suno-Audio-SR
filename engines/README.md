@@ -16,12 +16,15 @@ loudness; the research conclusions and listening protocol are in
 | `universr` | Bandwidth extension, general-audio checkpoint | 48 kHz mono mid | 229.1 MB | Official-checkpoint CPU inference, **0.1-second fixture, one step, shortened chunks only** |
 | `audiosr` | Diffusion bandwidth extension, Basic checkpoint | 48 kHz mono mid | 6.18 GB | Published API and wheel inspected; **full checkpoint inference has not been run here** |
 
-MPASCNet is the practical initial codec-restoration candidate, based on its task,
-size, available implementation, and successful integration test. It has not been
-shown universally superior on generated music. Apollo is an alternative with a
-different license. UniverSR and AudioSR are separate bandwidth-extension
-experiments; they do not establish that in-band singing or instrument artifacts
-are repaired.
+Apollo is the initial codec-restoration candidate in the GUI. MPASCNet remains
+an explicitly experimental research comparator: integration checks observed
+timing offsets that can vary between chunks. The published preprocessing and
+reconstruction formulas match, and transform-only round trips are accurate;
+successful inference does not establish temporal consistency of the model output.
+The current single whole-track alignment cannot repair varying local offsets.
+This is a limitation of the tested combination, not a universal quality ranking.
+UniverSR and AudioSR are separate bandwidth-extension experiments; they do not
+establish that in-band singing or instrument artifacts are repaired.
 
 The successful CPU runs are recorded in [validation/](validation/), including
 exact model hashes, software versions, duration/channel checks, and nonidentity
@@ -29,8 +32,10 @@ checks. They use synthetic tones, not a music-quality benchmark. Cold model load
 padding, and other processes affect elapsed time; do not interpret those numbers
 as real-time factors. The default UniverSR four-step, four-second padded CPU run
 was interrupted after more than five minutes. Its normal-duration throughput is
-not validated. CUDA, Apple MPS, Windows hardware, AMD ROCm, and DirectML inference
-have **not** been hardware-tested here. The supplied setup uses CPU wheels.
+not validated. Release CI adds OS-specific CPU checkpoint checks; consult its
+model-smoke artifacts separately from the original local records. End-user
+audio hardware, CUDA, Apple MPS, AMD ROCm, and DirectML have **not** been tested
+here. The supplied setup uses CPU wheels.
 
 ## Setup
 
@@ -81,13 +86,13 @@ a model does not install Python packages automatically.
 
 ## Prepare once; infer from local files
 
-Commands below use MPASCNet as the example. `--model-dir` is always the shared
-cache **root**, not its `mpascnet` subdirectory.
+Commands below use Apollo as the initial candidate. `--model-dir` is always the
+shared cache **root**, not its `apollo` subdirectory.
 
 ```console
-python engines/worker.py doctor --engine mpascnet
-python engines/worker.py prepare --engine mpascnet
-python engines/worker.py infer --engine mpascnet --input source.wav --output candidate.wav --device cpu
+python engines/worker.py doctor --engine apollo
+python engines/worker.py prepare --engine apollo
+python engines/worker.py infer --engine apollo --input source.wav --output candidate.wav --device cpu
 ```
 
 `prepare` explicitly downloads each source/weight artifact listed in

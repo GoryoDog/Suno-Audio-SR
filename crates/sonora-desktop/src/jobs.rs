@@ -97,7 +97,7 @@ impl Default for WorkerSettings {
             },
             worker: installed.unwrap_or(source).to_string_lossy().into_owned(),
             model_dir: String::new(),
-            engine: "mpascnet".into(),
+            engine: "apollo".into(),
             device: "cpu".into(),
             seed: 42,
             steps: 4,

@@ -15,6 +15,12 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 - [GitHub Releases](https://github.com/GoryoDog/Suno-Audio-SR/releases)
 - [CI/CD](https://github.com/GoryoDog/Suno-Audio-SR/actions)
 
+## 画面
+
+![Sonora Restore native Rust desktop](docs/images/sonora-restore.png)
+
+Linux CIで合成テスト音を読み込んだ実際のネイティブ画面です。
+
 ## できること
 
 | 機能 | 内容 |
@@ -79,7 +85,11 @@ sonora self-test
 
 コミットメッセージの先頭行を Cargo の版と一致する `release: v0.1.0` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
 
-通常の main push・PR はモデル重みを取得しない軽量な CI です。リリース用の main コミット・タグ push では、Linux と Windows の 2 OS で公式 MPASCNet 重みを用いた 1 秒の合成音の CPU 推論も自動実行し、両方の成功を公開条件にします。手動実行では `real_model_smoke` の選択で同じ試験を追加できます。モデルの証跡は OS 別 artifact と Release notes に記録し、並列で作る配布物の `BUILD_INFO.json` 内の `ml_checkpoint_inference` は `not_tested` のままにします。
+キャンセルされた実行は公開せず、main 経由では公開直前にもリモートの main が検証対象の commit と一致することを確認します。
+
+通常の main push・PR はモデル重みを取得しない軽量な CI です。リリース用の main コミット・タグ push では、Linux と Windows の 2 OS × Apollo と MPASCNet の 2 モデルで、公式重みを用いた 1 秒の合成音の CPU 推論を自動実行し、4 試験すべての成功を公開条件にします。手動実行では `real_model_smoke` の選択で同じ試験を追加できます。モデルの証跡は OS・モデル別 artifact と Release notes に記録し、並列で作る配布物の `BUILD_INFO.json` 内の `ml_checkpoint_inference` は `not_tested` のままにします。
+
+推論が完了し出力の長さが合うことは、局所的な時間整合や音質改善の保証ではありません。特に MPASCNet は実験候補として扱い、原音との時間位置と聴感を別に確認します。
 
 Python・PyTorch・モデル重みはネイティブ配布アーカイブに含みません。通常のCIも巨大モデルをダウンロードしません。初期配布バイナリのコード署名・公証は行っていません。macOS版は `.app` / DMG ではなくネイティブ実行ファイルを含むアーカイブです。
 
