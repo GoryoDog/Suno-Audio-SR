@@ -2,6 +2,24 @@
 
 検証日: 2026-12-11（日本時間）。過去の短縮実験は [v0.1の記録](validation.md) に保持しています。このページはGUI自動導入、Radeon対応コード、4モデルの通常条件でのFull-band試験を対象にします。
 
+
+## 公開後に確定したCI結果
+
+**v0.2.0は2026-12-11 13:07 JSTに公開済みです。** [Release](https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.0)のsource commitは `1ae48843c1d2dbbd645cbe058d465b29c8a5ef37`。最終 [CI run 48709412473](https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48709412473) は、3 OSの検証・8モデル試験・公開の **12ジョブすべて成功**しました。
+
+| モデル | Windows CPU | Linux CPU | サンプリング |
+|---|---|---|---|
+| Apollo | 自動導入・実推論・両合成mode成功 | 同左 | 既定block |
+| MPASCNet | 自動導入・実推論・両合成mode成功 | 同左 | 既定block |
+| UniverSR | 自動導入・実推論・両合成mode成功 | 同左 | 4 steps・既定block |
+| AudioSR Basic | 自動導入・実推論・両合成mode成功 | 同左 | 50 DDIM steps・既定block |
+
+[16件の導入・Full-band JSONと出所一覧](../engines/validation/ci-v0.2.0/evidence-index.json)を保存しました。artifact SHA-256、各JSONのSHA-256、app版・commit・backend・既定設定・準備完了を照合しています。FullBand JSON単体のcommit欄はなく、同artifactのmanaged-install `package_commit` とartifactの `workflow_run.head_sha` によって出所を連結します。
+
+公開されたWindows/Linux/macOSアーカイブを実際に取得し、GitHubのasset digest・SHA256SUMS・BUILD_INFOの版とcommitが一致することを確認しました。Windows実行ファイルはPE x86-64です。[Release・12ジョブ・配布物の検証JSON](release-validation-v0.2.0.json)を保存しました。
+
+修正版の通常画面とsetup画面は異なる画像で、導入コントロールが表示範囲に入ることを目視でも確認しました。[画像と出所](images/sonora-restore-v0.2.0-provenance.json)を保存しています。Radeon実機の成功はこのCPU CIに含まれません。
+
 ## 合格の意味
 
 導入・実モデル推論・Rust合成の整合性を検査しています。合格は、Suno等の楽曲の音質改善、Radeon実機での完走、すべてのGPUのVRAM適合を一括で保証しません。CPUの結果とGPUの実使用、合成信号と実楽曲、読み込みと50ステップの完走を区別します。
@@ -14,7 +32,7 @@
 - このローカルbootstrap試験は `operation=bootstrap, bootstrap_verified=true, verified=false, ready=false` です。Pythonだけの確認をエンジンの導入・推論成功とはしていません。
 - WindowsのJob Object / Unix process groupによる中止、日本語JSONと空白入りパス、設定復元、エンジン間のPython取り違え防止、未検証の旧環境検出をテストしました。
 
-Pythonの軽量テストは48件中46件成功、2件は実モデル環境を要する条件付き試験です。別途、実checkpointによるApolloのFFT分離一致・AudioSR条件エンコーダーの同等性を実行しました。Full-band契約と互換wheelのテスト20件も成功しました。
+ローカルのPython軽量テストは48件中46件成功、2件は実モデル環境を要する条件付き試験です。別途、実checkpointによるApolloのFFT分離一致・AudioSR条件エンコーダーの同等性を実行しました。Full-band契約と互換wheelのテスト20件も成功しました。
 
 最終配布物のCIは3 OSで同じnative RuntimeManagerを実行します。モデル用の8ジョブは配布アーカイブそのものを使い、新しい管理ディレクトリへのPython・依存・モデルの導入まで行います。テスト用Pythonから推論環境のPythonパスを渡す抜け道は使いません。
 

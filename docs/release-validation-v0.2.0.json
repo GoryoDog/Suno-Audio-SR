@@ -1,0 +1,830 @@
+{
+  "release": {
+    "id": 477660037,
+    "tag": "v0.2.0",
+    "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.0",
+    "published_at": "2026-12-11T04:07:17Z",
+    "assets": [
+      {
+        "name": "SHA256SUMS",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.0/SHA256SUMS",
+        "size": 348,
+        "digest": "sha256:be17b313c42c6fd0881f15478a5b911036cb2a08d974708f3070d9d440abcd29"
+      },
+      {
+        "name": "sonora-restore-0.2.0-aarch64-apple-darwin.tar.gz",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.0/sonora-restore-0.2.0-aarch64-apple-darwin.tar.gz",
+        "size": 6222726,
+        "digest": "sha256:6660f13982f72a068d74fcb818d76083a5a24d52e69e610d74ab4b908db8f9e8"
+      },
+      {
+        "name": "sonora-restore-0.2.0-x86_64-pc-windows-msvc.zip",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.0/sonora-restore-0.2.0-x86_64-pc-windows-msvc.zip",
+        "size": 6990487,
+        "digest": "sha256:3f88618b884c0609e0fd1bc72ecfd1d460425e98f89472814e4eb7fb94c90ee5"
+      },
+      {
+        "name": "sonora-restore-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+        "url": "https://github.com/GoryoDog/Suno-Audio-SR/releases/download/v0.2.0/sonora-restore-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+        "size": 9328958,
+        "digest": "sha256:192eb72eb6c2f7865c2550ef11297c7ef612fb1a08e795a47d54bdb9454b6a57"
+      }
+    ]
+  },
+  "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+  "ci_run_id": 48709412473,
+  "ci_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48709412473",
+  "jobs": [
+    {
+      "id": 149728629890,
+      "name": "Verify and package (aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact triggering commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Python for worker contract tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux audio and desktop build libraries",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install the pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check formatting",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint Rust",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test Rust audio and application logic",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install lightweight worker test dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test worker validation and audio stitching",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test full-band contracts and AudioSR compatibility packaging",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build native release executables",
+          "conclusion": "success"
+        },
+        {
+          "name": "Bootstrap managed Python through the native runtime manager",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload native Python bootstrap evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Render the real Linux desktop and capture a screenshot",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Upload Linux desktop rendering evidence",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Exercise CLI and headless desktop entry points",
+          "conclusion": "success"
+        },
+        {
+          "name": "Assemble portable archive and checksums",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload portable packages",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Python for worker contract tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact triggering commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149728630011,
+      "name": "Verify and package (x86_64-pc-windows-msvc)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact triggering commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Python for worker contract tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux audio and desktop build libraries",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install the pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check formatting",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint Rust",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test Rust audio and application logic",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install lightweight worker test dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test worker validation and audio stitching",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test full-band contracts and AudioSR compatibility packaging",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build native release executables",
+          "conclusion": "success"
+        },
+        {
+          "name": "Bootstrap managed Python through the native runtime manager",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload native Python bootstrap evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Render the real Linux desktop and capture a screenshot",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Upload Linux desktop rendering evidence",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Exercise CLI and headless desktop entry points",
+          "conclusion": "success"
+        },
+        {
+          "name": "Assemble portable archive and checksums",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload portable packages",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Python for worker contract tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact triggering commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149728630094,
+      "name": "Verify and package (x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact triggering commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Python for worker contract tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux audio and desktop build libraries",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check formatting",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint Rust",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test Rust audio and application logic",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install lightweight worker test dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test worker validation and audio stitching",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test full-band contracts and AudioSR compatibility packaging",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build native release executables",
+          "conclusion": "success"
+        },
+        {
+          "name": "Bootstrap managed Python through the native runtime manager",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload native Python bootstrap evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Render the real Linux desktop and capture a screenshot",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload Linux desktop rendering evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Exercise CLI and headless desktop entry points",
+          "conclusion": "success"
+        },
+        {
+          "name": "Assemble portable archive and checksums",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload portable packages",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Python for worker contract tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact triggering commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149731310062,
+      "name": "Managed setup and FullBand apollo (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download the verified native package from this run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux runtime libraries",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install through the GUI runtime manager and exercise real FullBand processing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload installation and full-band evidence without weights or audio",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149731310081,
+      "name": "Managed setup and FullBand universr (windows-2022)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download the verified native package from this run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux runtime libraries",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install through the GUI runtime manager and exercise real FullBand processing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload installation and full-band evidence without weights or audio",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149731310098,
+      "name": "Managed setup and FullBand mpascnet (windows-2022)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download the verified native package from this run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux runtime libraries",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install through the GUI runtime manager and exercise real FullBand processing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload installation and full-band evidence without weights or audio",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149731310115,
+      "name": "Managed setup and FullBand audiosr (windows-2022)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download the verified native package from this run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux runtime libraries",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install through the GUI runtime manager and exercise real FullBand processing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload installation and full-band evidence without weights or audio",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149731310132,
+      "name": "Managed setup and FullBand universr (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download the verified native package from this run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux runtime libraries",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install through the GUI runtime manager and exercise real FullBand processing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload installation and full-band evidence without weights or audio",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149731310138,
+      "name": "Managed setup and FullBand mpascnet (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download the verified native package from this run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux runtime libraries",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install through the GUI runtime manager and exercise real FullBand processing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload installation and full-band evidence without weights or audio",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149731310154,
+      "name": "Managed setup and FullBand audiosr (ubuntu-22.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download the verified native package from this run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux runtime libraries",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install through the GUI runtime manager and exercise real FullBand processing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload installation and full-band evidence without weights or audio",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149731310174,
+      "name": "Managed setup and FullBand apollo (windows-2022)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download the verified native package from this run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux runtime libraries",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install through the GUI runtime manager and exercise real FullBand processing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload installation and full-band evidence without weights or audio",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up orchestration Python (not the model environment)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out the exact requested commit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 149733346934,
+      "name": "Publish verified tag to GitHub Releases",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download packages from this successful run",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify all three archives and prepare release notes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Publish a new GitHub Release",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "download_verification": {
+    "all_asset_hashes_matched": true,
+    "sha256sums_matched": true,
+    "all_build_info_commits_matched": true,
+    "files": {
+      "SHA256SUMS": {
+        "sha256": "be17b313c42c6fd0881f15478a5b911036cb2a08d974708f3070d9d440abcd29",
+        "bytes": 348,
+        "github_asset_digest_matches": true
+      },
+      "sonora-restore-0.2.0-aarch64-apple-darwin.tar.gz": {
+        "sha256": "6660f13982f72a068d74fcb818d76083a5a24d52e69e610d74ab4b908db8f9e8",
+        "bytes": 6222726,
+        "github_asset_digest_matches": true,
+        "build_info": {
+          "version": "0.2.0",
+          "commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+          "target": "aarch64-apple-darwin",
+          "built_at_utc": "2026-12-11T04:00:39.794420+00:00",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.5",
+          "python": "3.11.9",
+          "validation": {
+            "rust_tests": "passed",
+            "worker_contract_tests": "passed",
+            "cli_smoke": "passed",
+            "desktop_headless_smoke": "passed",
+            "managed_python_bootstrap": "passed",
+            "desktop_renderer_capture": "not_tested",
+            "real_audio_device": "not_tested",
+            "ml_checkpoint_inference": "not_tested",
+            "perceptual_improvement": "not_tested"
+          },
+          "model_weights_included": false,
+          "code_signed": false
+        }
+      },
+      "sonora-restore-0.2.0-x86_64-pc-windows-msvc.zip": {
+        "sha256": "3f88618b884c0609e0fd1bc72ecfd1d460425e98f89472814e4eb7fb94c90ee5",
+        "bytes": 6990487,
+        "github_asset_digest_matches": true,
+        "executable_format": "PE x86-64",
+        "build_info": {
+          "version": "0.2.0",
+          "commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+          "target": "x86_64-pc-windows-msvc",
+          "built_at_utc": "2026-12-11T04:02:03.939542+00:00",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+          "python": "3.11.9",
+          "validation": {
+            "rust_tests": "passed",
+            "worker_contract_tests": "passed",
+            "cli_smoke": "passed",
+            "desktop_headless_smoke": "passed",
+            "managed_python_bootstrap": "passed",
+            "desktop_renderer_capture": "not_tested",
+            "real_audio_device": "not_tested",
+            "ml_checkpoint_inference": "not_tested",
+            "perceptual_improvement": "not_tested"
+          },
+          "model_weights_included": false,
+          "code_signed": false
+        }
+      },
+      "sonora-restore-0.2.0-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "192eb72eb6c2f7865c2550ef11297c7ef612fb1a08e795a47d54bdb9454b6a57",
+        "bytes": 9328958,
+        "github_asset_digest_matches": true,
+        "build_info": {
+          "version": "0.2.0",
+          "commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+          "target": "x86_64-unknown-linux-gnu",
+          "built_at_utc": "2026-12-11T04:01:15.905441+00:00",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+          "python": "3.11.18",
+          "validation": {
+            "rust_tests": "passed",
+            "worker_contract_tests": "passed",
+            "cli_smoke": "passed",
+            "desktop_headless_smoke": "passed",
+            "managed_python_bootstrap": "passed",
+            "desktop_renderer_capture": "passed",
+            "real_audio_device": "not_tested",
+            "ml_checkpoint_inference": "not_tested",
+            "perceptual_improvement": "not_tested"
+          },
+          "model_weights_included": false,
+          "code_signed": false
+        }
+      }
+    }
+  }
+}

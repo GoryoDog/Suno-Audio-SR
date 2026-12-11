@@ -1,0 +1,174 @@
+{
+  "run_id": 48709412473,
+  "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+  "reports": [
+    {
+      "artifact_id": 16485615905,
+      "artifact_name": "model-fullband-apollo-ubuntu-22.04",
+      "artifact_sha256": "50755541f55bdfd8f595760988a3f99ea43b2b1f820e22bc55d0eac23fc8a1cd",
+      "engine": "apollo",
+      "platform": "ubuntu-22.04",
+      "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+      "backend": "cpu",
+      "managed_install_passed": true,
+      "fullband_and_highband_passed": true,
+      "defaults_used": true,
+      "torch_version": "2.8.0+cpu",
+      "python_version": "3.11.18",
+      "worker_seconds": 26.545,
+      "physical_gpu_tested": false,
+      "files_sha256": {
+        "apollo-fullband.json": "ba6b0090ec0c082fc982cfccbec2b72ea944cb70543f7678c71753db00156f07",
+        "apollo-managed-install.json": "512a22febfe6600d314a576e6a0405a777dfa37eef6bacd4326687fce33525c7"
+      },
+      "fullband_commit_evidence": "Artifact workflow_run.head_sha and paired managed-install package_commit; the fullband payload itself has no standalone commit field."
+    },
+    {
+      "artifact_id": 16485981057,
+      "artifact_name": "model-fullband-apollo-windows-2022",
+      "artifact_sha256": "0ec5809f0c36e34cf0fbbca43ba62d92b126afc2221df433804c4e60ad0e93b9",
+      "engine": "apollo",
+      "platform": "windows-2022",
+      "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+      "backend": "cpu",
+      "managed_install_passed": true,
+      "fullband_and_highband_passed": true,
+      "defaults_used": true,
+      "torch_version": "2.8.0+cpu",
+      "python_version": "3.11.18",
+      "worker_seconds": 19.313,
+      "physical_gpu_tested": false,
+      "files_sha256": {
+        "apollo-fullband.json": "27624571e3b4fd553c22cc7dd36762daed05a745a6603b101a8b0f56b90fd378",
+        "apollo-managed-install.json": "537efbcd6a0c1246ebacc02c6c0e26202afb0e812543313e129b7ecd52db4f79"
+      },
+      "fullband_commit_evidence": "Artifact workflow_run.head_sha and paired managed-install package_commit; the fullband payload itself has no standalone commit field."
+    },
+    {
+      "artifact_id": 16484824281,
+      "artifact_name": "model-fullband-audiosr-ubuntu-22.04",
+      "artifact_sha256": "263cfc089e21011e252783b9531ef5e98cf347a50f1e17aeda36a21f57268f6f",
+      "engine": "audiosr",
+      "platform": "ubuntu-22.04",
+      "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+      "backend": "cpu",
+      "managed_install_passed": true,
+      "fullband_and_highband_passed": true,
+      "defaults_used": true,
+      "torch_version": "2.9.1+cpu",
+      "python_version": "3.12.16",
+      "worker_seconds": 93.92,
+      "physical_gpu_tested": false,
+      "files_sha256": {
+        "audiosr-fullband.json": "e892c82086b76ceee057e1a52f1363c92e995276359ad4294ec5ed1ca88e1040",
+        "audiosr-managed-install.json": "d94a6ff7142b129c81e065e81b1ac4967a5201d0e52483ba1bcc8127f668922f"
+      },
+      "fullband_commit_evidence": "Artifact workflow_run.head_sha and paired managed-install package_commit; the fullband payload itself has no standalone commit field."
+    },
+    {
+      "artifact_id": 16484938008,
+      "artifact_name": "model-fullband-audiosr-windows-2022",
+      "artifact_sha256": "bc9fb2b4ffaf5f1af640f121030db8e5fa330d665fd1249cf3b6722fba0cbd77",
+      "engine": "audiosr",
+      "platform": "windows-2022",
+      "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+      "backend": "cpu",
+      "managed_install_passed": true,
+      "fullband_and_highband_passed": true,
+      "defaults_used": true,
+      "torch_version": "2.9.1+cpu",
+      "python_version": "3.12.16",
+      "worker_seconds": 75.563,
+      "physical_gpu_tested": false,
+      "files_sha256": {
+        "audiosr-managed-install.json": "b5ab3bab5a87802cbc93a9e18d4435b282803813b219de99b043521fc187ceda",
+        "audiosr-fullband.json": "6c71f29e7917d86e6a05acb7b5a2dca1ad55d8aecae9784ba7747ac6947b0354"
+      },
+      "fullband_commit_evidence": "Artifact workflow_run.head_sha and paired managed-install package_commit; the fullband payload itself has no standalone commit field."
+    },
+    {
+      "artifact_id": 16485127542,
+      "artifact_name": "model-fullband-mpascnet-ubuntu-22.04",
+      "artifact_sha256": "939a297f3fb4cb0ea1a3ec6fec7bd32d7b90e915cf076d3a379d6914a5761db9",
+      "engine": "mpascnet",
+      "platform": "ubuntu-22.04",
+      "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+      "backend": "cpu",
+      "managed_install_passed": true,
+      "fullband_and_highband_passed": true,
+      "defaults_used": true,
+      "torch_version": "2.8.0+cpu",
+      "python_version": "3.11.18",
+      "worker_seconds": 16.107,
+      "physical_gpu_tested": false,
+      "files_sha256": {
+        "mpascnet-fullband.json": "24d8a24e276d381b30a6aa87d80d6cb9b676da08c34261d1bc5593e616b6529c",
+        "mpascnet-managed-install.json": "9bf6f780c11f571f97b8424746d010b96d26b412e617014ad75409af0d7de650"
+      },
+      "fullband_commit_evidence": "Artifact workflow_run.head_sha and paired managed-install package_commit; the fullband payload itself has no standalone commit field."
+    },
+    {
+      "artifact_id": 16485571408,
+      "artifact_name": "model-fullband-mpascnet-windows-2022",
+      "artifact_sha256": "d265304a8af4a21809f0d2475eba63eef2c49099f452bfb16cbea7dcdfcf40ce",
+      "engine": "mpascnet",
+      "platform": "windows-2022",
+      "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+      "backend": "cpu",
+      "managed_install_passed": true,
+      "fullband_and_highband_passed": true,
+      "defaults_used": true,
+      "torch_version": "2.8.0+cpu",
+      "python_version": "3.11.18",
+      "worker_seconds": 12.422,
+      "physical_gpu_tested": false,
+      "files_sha256": {
+        "mpascnet-fullband.json": "d72eec0702c45dc50190f7d9d2909fc6bc0f742eca3109137c08552b9606b969",
+        "mpascnet-managed-install.json": "10177f3fdfa6269c301c484566275d7e1a4de666d4a76df8362461902c9822a4"
+      },
+      "fullband_commit_evidence": "Artifact workflow_run.head_sha and paired managed-install package_commit; the fullband payload itself has no standalone commit field."
+    },
+    {
+      "artifact_id": 16486395872,
+      "artifact_name": "model-fullband-universr-ubuntu-22.04",
+      "artifact_sha256": "33a380900121f91f4378ca8afa26f5816fa48fd6b23c94a733ebd16aa8910e8c",
+      "engine": "universr",
+      "platform": "ubuntu-22.04",
+      "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+      "backend": "cpu",
+      "managed_install_passed": true,
+      "fullband_and_highband_passed": true,
+      "defaults_used": true,
+      "torch_version": "2.8.0+cpu",
+      "python_version": "3.11.18",
+      "worker_seconds": 159.864,
+      "physical_gpu_tested": false,
+      "files_sha256": {
+        "universr-fullband.json": "7aa50a858ac43b7620244221a59de24ac188de49edeb586a122eb266ff7627b7",
+        "universr-managed-install.json": "4a1b18226a86ce69d15a6206dafa7b8c9729c70799b7a24813e29f6fae6bd57d"
+      },
+      "fullband_commit_evidence": "Artifact workflow_run.head_sha and paired managed-install package_commit; the fullband payload itself has no standalone commit field."
+    },
+    {
+      "artifact_id": 16486600165,
+      "artifact_name": "model-fullband-universr-windows-2022",
+      "artifact_sha256": "351b38f6c8ee4f96941666048e782622323fe92233387d5e7976ba471c096543",
+      "engine": "universr",
+      "platform": "windows-2022",
+      "source_commit": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+      "backend": "cpu",
+      "managed_install_passed": true,
+      "fullband_and_highband_passed": true,
+      "defaults_used": true,
+      "torch_version": "2.8.0+cpu",
+      "python_version": "3.11.18",
+      "worker_seconds": 194.422,
+      "physical_gpu_tested": false,
+      "files_sha256": {
+        "universr-fullband.json": "968869516e8b38fe5d5bcb8e5458706f210c5c5680c1c141d8e563ca40e6a0f4",
+        "universr-managed-install.json": "6e8d1e6716922eed6cede6b71a8b005ebf1dbdd72f8152b003bafd08ddf0d5e5"
+      },
+      "fullband_commit_evidence": "Artifact workflow_run.head_sha and paired managed-install package_commit; the fullband payload itself has no standalone commit field."
+    }
+  ]
+}

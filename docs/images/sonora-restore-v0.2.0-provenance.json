@@ -1,0 +1,25 @@
+{
+  "artifact_id": 16484544524,
+  "run_id": 48709412473,
+  "head_sha": "1ae48843c1d2dbbd645cbe058d465b29c8a5ef37",
+  "digest": "sha256:56d512c571e88e377e9d686b080705282dd6284de8cb34963f3ef55e889d0fdb",
+  "artifact_url": "https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48709412473/artifacts/16484544524",
+  "images": {
+    "gui-linux.png": {
+      "sha256": "a808c9c2d166d6e1d97c27d7ab1f98e983810a8bc6920dc41979da6021a1fa39",
+      "bytes": 215402,
+      "dimensions": [
+        1220,
+        840
+      ]
+    },
+    "gui-setup-linux.png": {
+      "sha256": "e7a6e24ccfa8156393c74fd7c5acfb20cfce00d6b96ad2134336db57e69c59df",
+      "bytes": 233358,
+      "dimensions": [
+        1220,
+        840
+      ]
+    }
+  }
+}

@@ -20,7 +20,11 @@ Rust のネイティブ GUI と音声処理を中心に、MPASCNet・Apollo・Un
 
 ![Sonora Restore native Rust desktop](docs/images/sonora-restore.png)
 
-Linux CIで合成テスト音を読み込んだ実際のネイティブ画面です。
+v0.2.0のLinux CIで合成テスト音を読み込んだ実際のネイティブ画面です。
+
+![GUIからのPython・GPUエンジン導入](docs/images/sonora-restore-setup.png)
+
+**AI engine setup** から導入欄へ移動できます。上の画像は未導入状態で、**Install / Repair** からPython・依存環境・モデルを準備します。
 
 ## できること
 
@@ -85,7 +89,7 @@ sonora self-test
 
 プッシュとPRで Windows x64、Linux x64、macOS Apple Silicon を検証するワークフローを用意しています。整形、Clippy、Rustテスト、Pythonワーカーテスト、CLIとGUIのヘッドレス試験、音声書き出しを確認し、Linuxでは実際のウィンドウを描画してPNGを保存します。
 
-`vX.Y.Z` タグがCargoのバージョンと一致し、全対象の検証が成功したときだけ、アーカイブ・SHA256SUMS・ビルド情報を GitHub Releases に公開します。初回はActionsの **Run workflow** で `main` を選び、`publish_release` を有効にしても公開できます。手動公開は既存タグを上書きせず、検証したコミットに新しいタグを作ります。現在の実行結果は [検証記録](docs/validation.md) と [Actions](https://github.com/GoryoDog/Suno-Audio-SR/actions) を参照してください。
+`vX.Y.Z` タグがCargoのバージョンと一致し、全対象の検証が成功したときだけ、アーカイブ・SHA256SUMS・ビルド情報を GitHub Releases に公開します。初回はActionsの **Run workflow** で `main` を選び、`publish_release` を有効にしても公開できます。手動公開は既存タグを上書きせず、検証したコミットに新しいタグを作ります。現在の実行結果は [検証記録](docs/validation-v0.2.0.md) と [Actions](https://github.com/GoryoDog/Suno-Audio-SR/actions) を参照してください。
 
 コミットメッセージの先頭行を Cargo の版と一致する `release: v0.2.0` の形式にして `main` へ push する方法でも、全検証成功後にそのコミットを指す新しいタグと Release を作成できます（通常の push では公開せず、既存タグは上書きしません）。
 
