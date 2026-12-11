@@ -21,11 +21,13 @@ import traceback
 
 if __package__:
     from . import model_store
+    from .inference_contracts import validate_audiosr_steps, validate_sr_cutoff
 else:
     import model_store
+    from inference_contracts import validate_audiosr_steps, validate_sr_cutoff
 
 
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 PROTOCOL_STDOUT = sys.stdout
 
 
@@ -76,6 +78,18 @@ def parser() -> argparse.ArgumentParser:
 
 
 def infer(args) -> None:
+    if not 1 <= args.threads <= 64:
+        raise ValueError("Threads must be between 1 and 64.")
+    if args.steps is not None and not 1 <= args.steps <= 200:
+        raise ValueError("Steps must be between 1 and 200.")
+    if not 0 <= args.seed <= (2**31 - 1):
+        raise ValueError("Seed must be between 0 and 2^31-1.")
+    steps = args.steps if args.steps is not None else (4 if args.engine == "universr" else 50)
+    if args.engine == "audiosr":
+        validate_audiosr_steps(steps)
+    if args.engine in ("audiosr", "universr"):
+        validate_sr_cutoff(args.engine, args.cutoff)
+
     # Keep startup/doctor/prepare independent of scientific Python dependencies.
     if __package__:
         from .audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
@@ -88,12 +102,6 @@ def infer(args) -> None:
         from adapters import ADAPTERS
         from devices import configure_device
 
-    if not 1 <= args.threads <= 64:
-        raise ValueError("Threads must be between 1 and 64.")
-    if args.steps is not None and not 1 <= args.steps <= 200:
-        raise ValueError("Steps must be between 1 and 200.")
-    if not 0 <= args.seed <= (2**31 - 1):
-        raise ValueError("Seed must be between 0 and 2^31-1.")
     validate_paths(args.input, args.output)
     emit("progress", value=0.0, message="Validating pinned local model files.")
     item = model_store.verify_engine(args.model_dir, args.engine)
@@ -106,7 +114,6 @@ def infer(args) -> None:
         audio = audio.mean(axis=1, keepdims=True)
         emit("warning", message="SR candidate uses the mono mid signal. Rust FullBand and HighBand fusion preserve the original side signal before optional DC correction and linked output gain.")
     audio = convert_rate(audio, rate, target_rate)
-    steps = args.steps if args.steps is not None else (4 if args.engine == "universr" else 50)
     defaults = adapter_class.defaults
     settings = [
         defaults[0] if args.chunk_seconds is None else args.chunk_seconds,

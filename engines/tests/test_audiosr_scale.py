@@ -149,5 +149,55 @@ class AudioSRScaleTests(unittest.TestCase):
             bind_conditioning_scale(model)
 
 
+@unittest.skipUnless(importlib.util.find_spec("audiosr"), "Optional AudioSR package is not installed.")
+class AudioSRScheduleTests(unittest.TestCase):
+    def test_supported_steps_exactly_match_real_upstream_schedules(self):
+        import torch
+        from audiosr.latent_diffusion.modules.diffusionmodules.util import (
+            make_ddim_sampling_parameters,
+            make_ddim_timesteps,
+        )
+        from engines.inference_contracts import AUDIOSR_SUPPORTED_STEPS, validate_audiosr_steps
+
+        alphas = torch.linspace(0.999, 0.001, 1000)
+        exact_and_valid = []
+        # Derive valid requests from the real upstream implementation rather
+        # than assuming any integer accepted by the GUI is a valid schedule.
+        for requested in range(1, 201):
+            schedule = make_ddim_timesteps("uniform", requested, 1000, verbose=False)
+            valid = len(schedule) == requested and int(schedule.min()) >= 0 and int(schedule.max()) < 1000
+            with self.subTest(steps=requested):
+                if valid:
+                    exact_and_valid.append(requested)
+                    self.assertEqual(validate_audiosr_steps(requested), requested)
+                    for value in make_ddim_sampling_parameters(alphas, schedule, eta=1.0, verbose=False):
+                        self.assertTrue(bool(torch.isfinite(torch.as_tensor(value)).all()))
+                else:
+                    with self.assertRaises(ValueError):
+                        validate_audiosr_steps(requested)
+        self.assertEqual(tuple(exact_and_valid), AUDIOSR_SUPPORTED_STEPS)
+        self.assertEqual(make_ddim_timesteps("uniform", 1, 1000, verbose=False).tolist(), [1])
+
+    def test_old_arbitrary_step_acceptance_crashes_or_misreports_work(self):
+        import torch
+        from audiosr.latent_diffusion.modules.diffusionmodules.util import (
+            make_ddim_sampling_parameters,
+            make_ddim_timesteps,
+        )
+
+        alphas = torch.linspace(0.999, 0.001, 1000)
+        for requested in (3, 9, 101):
+            with self.subTest(steps=requested):
+                schedule = make_ddim_timesteps("uniform", requested, 1000, verbose=False)
+                self.assertEqual(int(schedule[-1]), 1000)
+                with self.assertRaises(IndexError):
+                    make_ddim_sampling_parameters(alphas, schedule, eta=1.0, verbose=False)
+        for requested, actual in ((49, 50), (99, 100)):
+            with self.subTest(steps=requested):
+                schedule = make_ddim_timesteps("uniform", requested, 1000, verbose=False)
+                self.assertEqual(len(schedule), actual)
+                self.assertNotEqual(len(schedule), requested)
+
+
 if __name__ == "__main__":
     unittest.main()

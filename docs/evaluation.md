@@ -21,6 +21,7 @@ Suno や Udio の出力に、録音前の「正解となる無劣化音源」が
 | 帯域・スペクトル重心 | スペクトルの偏り、上側帯域の目安 | 高域が少ない原因、生成が必要かどうか |
 | Stereo correlation / Side-to-Mid | 左右の関係やエネルギー配分 | 定位の自然さ、楽器の位置の完全な保持 |
 | 残差の RMS・波形差分 | 変更の大きさ | 変更が好ましいかどうか |
+| 候補の帯域別パワー・大きなスペクトル変化の警告 | 極端な高域支配、ほぼ無音、入力帯域内の大きな破損 | 警告がない候補の音楽的な品質、全時間区間の完全な正常性 |
 
 現行の比較音量調整は **RMS matching** です。LUFS matching と表示せず、ラウドネス標準準拠や true-peak 保護を主張しません。[ITU-R BS.1770-5](https://www.itu.int/rec/R-REC-BS.1770) は番組ラウドネスと true peak の測定を別に定めています。正式な比較試験では、その測定に対応した外部ツールで聴取用コピーを作成してください。
 
@@ -44,12 +45,13 @@ Suno や Udio の出力に、録音前の「正解となる無劣化音源」が
 
 1. 固定した Rust ツールチェーンと `Cargo.lock` によるビルド、フォーマット確認、警告をエラー扱いした Clippy。
 2. Rust ワークスペースのユニットテスト・統合テスト。
-3. NumPy/SciPy/SoundFile を使う Python ワーカーの検証・音声処理契約テスト。通常の CI ではモデル重みを取得しません。
-4. リリース用 CLI の `self-test` と、GUI の `--smoke-test`。Linux ではさらに Xvfb 上で実際のネイティブ GUI を起動し、生成テスト信号を表示した PNG の存在と寸法を確認します。
-5. 数式から作るテスト信号の生成、解析、処理、WAV 出力。サンプルレート・フレーム数・チャンネル数・有限値・既存ファイル保護を確認します。スペースと日本語を含むファイル名も使います。
-6. ネイティブ実行ファイル、モデルアダプターのソース、文書のパッケージ化と SHA-256 の計算。
+3. NumPy/SciPy/SoundFile を使う Python ワーカーの検証・音声処理契約テストと、セットアップ・AudioSR互換wheelの試験。通常の CI ではモデル重みを取得しません。
+4. 配布するネイティブアプリのRuntimeManagerを使い、新規フォルダーへ管理Pythonを取得し、絶対パスを解決して起動するbootstrap試験。この段階の `verified=false` はモデル環境全体の導入完了を主張しないための値です。
+5. リリース用 CLI の `self-test` と、GUI の `--smoke-test`。Linux ではさらに Xvfb 上で実際のネイティブ GUI を起動し、通常画面と導入画面の PNG の存在と寸法を確認します。
+6. 数式から作るテスト信号の生成、解析、処理、WAV 出力。サンプルレート・フレーム数・チャンネル数・有限値・既存ファイル保護を確認します。Render前の候補書き出しのPCM保持も検査し、スペースと日本語を含むファイル名も使います。
+7. ネイティブ実行ファイル、モデルアダプターのソース、文書のパッケージ化と SHA-256 の計算。
 
-タグ `vX.Y.Z` がワークスペースのバージョンと一致し、全プラットフォームが成功すると GitHub Release を作成します。タグのない通常実行では CI artifact を生成します。初回公開などでタグを先に作成しない場合は、GitHub Actions の手動実行で `main` を選び、`publish_release` を有効にすることでも公開できます。この場合も全プラットフォームの検証完了を待ち、3 種類のアーカイブ内の `BUILD_INFO.json` が同一バージョン・実行対象 commit・期待した target であることを検証してから、その commit に新しい `vX.Y.Z` タグとリリースを作ります。
+公開には、ネイティブ3 OSの検証に加え、後述する4モデル×2 OSの8件とWindows AMD wheel回帰試験の成功が必要です。`vX.Y.Z` タグのpush、先頭行が正確に `release: v<package version>` となるmainコミットのpush、またはmainからの手動 `publish_release` が公開を要求します。通常のpush・PRはCI artifactの生成までです。公開時は3種類のアーカイブ内の `BUILD_INFO.json` が同一バージョン・実行対象commit・期待したtargetであることとSHA-256を検証し、既存タグがないmain経由では検証したcommitに新しいタグを作成します。
 
 公開用ジョブだけに `contents: write` を付与します。手動公開は `main` 以外からは動作せず、既存タグがある場合は失敗として停止します。通常のタグ公開でも既存リリースを上書きしません。手動実行の `publish_release` と後述の `real_model_smoke` は、どちらも既定値が無効です。
 
@@ -59,13 +61,27 @@ GUI の headless smoke test はウィンドウ描画や実際のオーディオ�
 
 ### リリース時と任意実行の実モデル検証
 
-通常の main push・PR では、軽量な契約テストを行い、モデル重みを取得しません。`vX.Y.Z` タグの push、または先頭行が `release: v<package version>` のリリース用 main コミットの push では、**Linux（ubuntu-22.04）と Windows（windows-2022）の 2 OS × Apollo と MPASCNet の 2 モデル**、計 4 件の実モデル試験を自動実行します。4 件のモデル試験と 3 OS の通常検証がすべて成功した場合だけ、公開へ進みます。手動の `workflow_dispatch` では、従来どおり `real_model_smoke` の選択で同じ 4 件の試験を追加できます。
+通常のmain push・PRではモデル重みを取得しません。公開を要求する実行では、**Linux（ubuntu-22.04）とWindows（windows-2022）の2 OS × Apollo・MPASCNet・UniverSR・AudioSRの4モデル**、計8件の実モデル試験と、Windows AMD wheelの回帰試験を自動実行します。手動の `workflow_dispatch` では `real_model_smoke` を選んでも同じ試験を実行できます。`publish_release` を選んだ場合は `real_model_smoke` の選択に関係なく全試験が必須です。
 
-各モデルジョブは該当するモデルの固定した公式重みを取得・ハッシュ検証し、PyTorch 2.8.0 の CPU 版と共通の固定依存関係で、1 秒の合成テスト信号を実際に推論します。有限値、期待した長さ・チャンネル数、非無音、単なる入力コピーでないことを確認します。機械可読の実行証跡は `model-smoke-<engine>-<os>` の形式で 4 つの別 artifact に保存し、音源・重みはアップロードしません。engine は `apollo` / `mpascnet`、os は `ubuntu-22.04` / `windows-2022` です。
+モデルジョブは、3 OSの検証・パッケージ化が成功した後に開始します。それぞれ同じrunの配布アーカイブを展開し、配布アプリの **GUIと共通のRuntimeManager** を呼び出して、新しい環境への管理Python・依存ライブラリ・固定モデルの導入とPythonパスの自動解決を確認します。ジョブを起動するためのPythonを、モデル用Pythonとして指定してはいません。現在のCPUプロファイルはApollo・MPASCNet・UniverSRがPython 3.11／PyTorch 2.8.0、AudioSRがPython 3.12／PyTorch 2.9.1です。プロファイルの正本は [backend_profiles.py](../engines/backend_profiles.py)です。
+
+[ci_fullband.py](../scripts/ci_fullband.py) と [test_fullband_engines.py](../scripts/test_fullband_engines.py) は、**2秒の非周期的なステレオ合成信号**を固定した実checkpointで処理します。AudioSRは通常の50 DDIM steps、UniverSRは4 midpoint steps、各モデルの通常のchunk／overlap／context設定を使います。続いてRustの **FullBandとHighBandの両方**で融合・書き出しを行い、有限値、尺、チャンネル数、非無音、非同一性、sample-peak上限、mono候補を混ぜた場合のSide保持、無効候補の拒否を確認します。AudioSR／UniverSRの合成フィクスチャは、大きなスペクトル破損の診断にも合格することを求めます。Apollo／MPASCNetのスペクトル値は測定のみで、SR用の判定に合格したとは扱いません。
+
+機械可読の結果は `model-fullband-<engine>-<os>` の8つのartifactに保存します。engineは `apollo` / `mpascnet` / `universr` / `audiosr`、osは `ubuntu-22.04` / `windows-2022` です。各artifactには管理環境の導入記録と推論・融合記録を含め、音源やモデル重みはアップロードしません。
+
+AudioSRの実環境では、実upstreamを使ったスケール参照・encode-only同値性・DDIMステップ契約の6件を実行し、skipを失敗として扱います。任意の1〜200をすべて受け付けるのではなく、公式スケジューラが要求どおりの件数を実行できる13通りを検査します。[モデル状態の監査](model-state-audit-v0.2.3.md)に不具合の再現と確認範囲を記録しています。
+
+さらにLinuxのAudioSRジョブは、[test_audiosr_equivalence.py](../scripts/test_audiosr_equivalence.py)で実checkpointの50ステップ推論を3つの新規プロセスで比較します。修正版のassign load、通常のcopy loadによる参照、条件スケールを1.0へ戻した負例を使います。参照系も未使用モジュールを除く同じactive architectureを使うため、これは重み読み込み方式の同値性試験であり、公式CLIのあらゆる挙動や聴感品質の証明ではありません。記録はLinuxのAudioSR artifact内の `audiosr-load-equivalence.json` です。
+
+### Windows AMD wheelの必須回帰試験
+
+[ci_windows_rocm.py](../scripts/ci_windows_rocm.py) は実際のWindows向け `torch 2.9.1+rocm7.2.1` を使い、旧AudioSRの `torch.distributed.group` import不具合を再現した後、互換wheelのimport、実upstream回帰、2秒の合成音による通常50ステップ推論と両融合処理を検査します。記録は `windows-rocm-audiosr-regression` artifactに保存します。
+
+このジョブの演算は**CPU**です。GPUのないhosted Windowsで動かすCI専用環境なので、RadeonのGPUカーネル・ドライバー・完全な管理ROCm環境の導入成功を主張しません。実GPUの検証は別の手動 [radeon-validation.yml](../.github/workflows/radeon-validation.yml) が担当し、互換性のある実機runnerを必要とします。
 
 これはモデルが実行できたという証拠であり、音質や速度の比較ではありません。**出力全体の長さが一致しても、区間ごとの時間位置が原音と一致するとは限りません。** 特に MPASCNet の推論成功を、時間整合や音質改善の保証として扱いません。実験候補として原音との局所的な対応を確認し、一つの全体遅延の補正で区間ごとの変動まで解消できると仮定しないでください。
 
-モデルジョブは通常の検証・パッケージ化と並列で動作します。そのため各配布パッケージの `BUILD_INFO.json` は自身のパッケージ検証ジョブの範囲を記録し、`ml_checkpoint_inference` は `not_tested` のままにします。公式重みの検証結果は別 artifact と Release notes で確認します。手動公開で `real_model_smoke` を選ばなかった場合は、その未実施も Release notes に明記します。
+配布パッケージは実モデル検証の前に作成されるため、その `BUILD_INFO.json` はパッケージ検証ジョブ時点の範囲を記録し、`ml_checkpoint_inference` は `not_tested` のままです。後続のモデル8件とAMD wheel回帰が成功した結果は、各artifact、Release notes、版ごとの検証記録で確認します。ネイティブ3件・モデル8件・AMD wheel1件を必要条件とし、最後の公開ジョブを含めると13ジョブです。
 
 ### 必要な DSP 回帰テスト
 

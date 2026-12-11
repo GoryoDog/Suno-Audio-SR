@@ -1,7 +1,9 @@
 use crate::AudioBuffer;
 use anyhow::{bail, Result};
 
-/// 64-tap Blackman-windowed sinc resampling with an anti-aliasing cutoff.
+/// Blackman-windowed sinc resampling with an anti-aliasing cutoff.
+/// The 64-tap kernel widens in input samples for downsampling so its transition
+/// width stays proportional to the destination Nyquist frequency.
 /// Same kernel and timing for every channel; no learned/generated frequencies.
 pub fn resample(audio: &AudioBuffer, rate: u32) -> Result<AudioBuffer> {
     audio.validate()?;
@@ -17,9 +19,15 @@ pub fn resample(audio: &AudioBuffer, rate: u32) -> Result<AudioBuffer> {
         .checked_mul(audio.channels)
         .ok_or_else(|| anyhow::anyhow!("Resampled length overflows"))?;
     if output_samples > crate::MAX_SAMPLES {
-        bail!("Resampled audio would exceed the 50-million-sample memory budget; use a shorter excerpt");
+        bail!(
+            "Resampled audio would exceed the 50-million-sample memory budget; use a shorter excerpt"
+        );
     }
-    let taps = 64;
+    // A fixed input-tap count loses its stopband when rates differ greatly:
+    // e.g. 192 kHz -> 8 kHz needs 24 times as many input samples per output.
+    // Supported rates bound this at 3072 taps (384 kHz -> 8 kHz).
+    let taps = (64.0 / ratio.min(1.0)).ceil() as usize;
+    let taps = taps + taps % 2;
     let phases = 1024;
     let cutoff = ratio.min(1.0) * 0.94;
     let mut bank = Vec::with_capacity(phases);

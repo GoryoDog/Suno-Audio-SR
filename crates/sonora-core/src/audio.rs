@@ -3,7 +3,7 @@ use std::fs::{File, OpenOptions};
 use std::io::ErrorKind;
 use std::path::Path;
 use symphonia::core::audio::SampleBuffer;
-use symphonia::core::codecs::{DecoderOptions, CODEC_TYPE_NULL};
+use symphonia::core::codecs::{Decoder, DecoderOptions, CODEC_TYPE_FLAC, CODEC_TYPE_NULL};
 use symphonia::core::errors::Error;
 use symphonia::core::formats::FormatOptions;
 use symphonia::core::io::MediaSourceStream;
@@ -38,7 +38,9 @@ impl AudioBuffer {
             bail!("Audio is empty or contains an incomplete frame");
         }
         if self.samples.len() > crate::MAX_SAMPLES {
-            bail!("Audio exceeds the 50-million-sample memory budget (about 8m40s at 48kHz stereo); split long recordings first");
+            bail!(
+                "Audio exceeds the 50-million-sample memory budget (about 8m40s at 48kHz stereo); split long recordings first"
+            );
         }
         if self.samples.iter().any(|s| !s.is_finite()) {
             bail!("Audio contains NaN or infinity");
@@ -63,7 +65,8 @@ impl AudioBuffer {
 }
 
 /// Decode WAV, FLAC, MP3, Ogg/Vorbis and supported AAC/MP4 variants.
-/// Truncated/corrupt packets are errors, not silently skipped audio.
+/// Packet decode errors are rejected. Exact PCM/FLAC sample counts, when
+/// available, also distinguish a complete stream from a truncated EOF.
 pub fn read_audio(path: &Path) -> Result<AudioBuffer> {
     let file = File::open(path).with_context(|| format!("Cannot open {}", path.display()))?;
     let source = MediaSourceStream::new(Box::new(file), Default::default());
@@ -87,6 +90,22 @@ pub fn read_audio(path: &Path) -> Result<AudioBuffer> {
         .find(|track| track.codec_params.codec != CODEC_TYPE_NULL)
         .context("No supported audio track")?;
     let track_id = track.id;
+    let parameters = &track.codec_params;
+    let sample_count_is_exact = parameters.codec == CODEC_TYPE_FLAC
+        || symphonia::default::codecs::PcmDecoder::supported_codecs()
+            .iter()
+            .any(|descriptor| descriptor.codec == parameters.codec);
+    // Compressed container durations may be estimates or use other timebases.
+    // Only enforce a declared count for sample-based lossless streams.
+    let expected_frames = if sample_count_is_exact
+        && parameters
+            .time_base
+            .is_some_and(|time| time.numer == 1 && Some(time.denom) == parameters.sample_rate)
+    {
+        parameters.n_frames.filter(|&frames| frames > 0)
+    } else {
+        None
+    };
     let mut decoder =
         symphonia::default::get_codecs().make(&track.codec_params, &DecoderOptions::default())?;
     let mut samples = Vec::new();
@@ -132,6 +151,14 @@ pub fn read_audio(path: &Path) -> Result<AudioBuffer> {
         samples,
     };
     audio.validate()?;
+    if let Some(expected) = expected_frames {
+        if audio.frames() as u64 != expected {
+            bail!(
+                "Incomplete or inconsistent audio: decoded {} frames, but the lossless stream declares {expected}; the file may be truncated",
+                audio.frames()
+            );
+        }
+    }
     Ok(audio)
 }
 

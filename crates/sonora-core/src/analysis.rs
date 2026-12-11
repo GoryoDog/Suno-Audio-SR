@@ -95,12 +95,20 @@ fn spectral_summary(audio: &AudioBuffer) -> (f32, f32) {
             w * audio.frames().saturating_sub(n) / (windows - 1)
         };
         for ch in 0..audio.channels {
+            let available = audio.frames().saturating_sub(start).min(n);
+            // Subtract the real-window mean before the taper. Merely clearing
+            // FFT bin zero leaves the DC component spread into adjacent bins by
+            // the Hann window and can hide quiet music behind a DC offset.
+            let mean = (0..available)
+                .map(|i| audio.samples[(start + i) * audio.channels + ch] as f64)
+                .sum::<f64>()
+                / available.max(1) as f64;
             for (i, bin) in buffer.iter_mut().enumerate() {
-                let sample = audio
-                    .samples
-                    .get((start + i) * audio.channels + ch)
-                    .copied()
-                    .unwrap_or(0.0);
+                let sample = if i < available {
+                    (audio.samples[(start + i) * audio.channels + ch] as f64 - mean) as f32
+                } else {
+                    0.0
+                };
                 let window = 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / n as f32).cos();
                 *bin = Complex32::new(sample * window, 0.0);
             }

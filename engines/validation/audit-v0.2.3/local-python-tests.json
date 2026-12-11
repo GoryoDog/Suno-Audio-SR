@@ -1,0 +1,31 @@
+{
+  "version": "0.2.3",
+  "scope": "Local working tree; release CI is the committed build evidence",
+  "physical_gpu_tested": false,
+  "private_audio_used": false,
+  "suites": [
+    {
+      "suite": "engines/tests",
+      "tests_run": 78,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        [
+          "test_split_fft_forward_matches_official_cpu_forward (test_adapter_models.ApolloHybridTests.test_split_fft_forward_matches_official_cpu_forward)",
+          "Set SONORA_TEST_MODEL_DIR to opt into real-model adapter validation."
+        ]
+      ],
+      "passed": true,
+      "seconds": 8.977
+    },
+    {
+      "suite": "scripts/tests",
+      "tests_run": 30,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "passed": true,
+      "seconds": 0.409
+    }
+  ]
+}

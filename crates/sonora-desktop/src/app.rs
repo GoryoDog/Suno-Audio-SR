@@ -19,6 +19,64 @@ const MUTED: Color32 = Color32::from_rgb(144, 161, 180);
 const ACCENT: Color32 = Color32::from_rgb(93, 216, 194);
 const ORIGINAL: Color32 = Color32::from_rgb(111, 152, 214);
 const AMBER: Color32 = Color32::from_rgb(242, 192, 112);
+// AudioSR's pinned DDIM scheduler needs exact divisors of its 1000 training
+// timesteps. Other counts can round up or address a timestep outside the model.
+const AUDIOSR_DDIM_STEPS: [u32; 13] = [1, 2, 4, 5, 8, 10, 20, 25, 40, 50, 100, 125, 200];
+const UNIVERSR_CUTOFFS_HZ: [f32; 4] = [4_000.0, 6_000.0, 8_000.0, 12_000.0];
+
+fn inference_step_error(settings: &WorkerSettings) -> Option<String> {
+    (settings.engine == "audiosr" && !AUDIOSR_DDIM_STEPS.contains(&settings.steps)).then(|| {
+        format!(
+            "AudioSR does not support {} DDIM steps. Choose a supported count in Engine environment · advanced, or use 50 steps.",
+            settings.steps
+        )
+    })
+}
+
+fn inference_cutoff_error(engine: &str, cutoff_hz: f32) -> Option<String> {
+    let requirement = match engine {
+        "audiosr" if !cutoff_hz.is_finite() || !(2_000.0..=16_000.0).contains(&cutoff_hz) => {
+            "AudioSR requires an input bandwidth boundary between 2,000 and 16,000 Hz"
+        }
+        "universr" if !UNIVERSR_CUTOFFS_HZ.contains(&cutoff_hz) => {
+            "UniverSR requires an input bandwidth boundary of 4,000, 6,000, 8,000 or 12,000 Hz"
+        }
+        _ => return None,
+    };
+    Some(format!(
+        "{requirement}. The current value is {cutoff_hz:.0} Hz. Choose a supported boundary below, or use 12,000 Hz."
+    ))
+}
+
+fn sr_cutoff_control(ui: &mut egui::Ui, engine: &str, cutoff_hz: &mut f32) -> bool {
+    match engine {
+        "audiosr" => ui
+            .add(
+                egui::DragValue::new(cutoff_hz)
+                    .range(2_000.0..=16_000.0)
+                    // This value is shared with fusion, whose wider range is
+                    // intentional. Merely showing the engine controls must
+                    // never change an existing fusion setting.
+                    .clamp_existing_to_range(false)
+                    .speed(100.0),
+            )
+            .changed(),
+        "universr" => {
+            let mut changed = false;
+            egui::ComboBox::from_id_salt("universr-input-cutoff")
+                .selected_text(format!("{cutoff_hz:.0} Hz"))
+                .show_ui(ui, |ui| {
+                    for cutoff in UNIVERSR_CUTOFFS_HZ {
+                        changed |= ui
+                            .selectable_value(cutoff_hz, cutoff, format!("{cutoff:.0} Hz"))
+                            .changed();
+                    }
+                });
+            changed
+        }
+        _ => false,
+    }
+}
 
 #[derive(Serialize, Deserialize)]
 #[serde(default)]
@@ -475,6 +533,16 @@ impl StudioApp {
     }
 
     fn start_inference(&mut self, context: &egui::Context) {
+        if let Some(error) = inference_step_error(&self.preferences.worker) {
+            self.error = Some(error);
+            return;
+        }
+        if let Some(error) =
+            inference_cutoff_error(&self.preferences.worker.engine, self.options.cutoff_hz)
+        {
+            self.error = Some(error);
+            return;
+        }
         if let Some(original) = &self.original {
             self.error = None;
             self.job = Some(jobs::infer(
@@ -836,6 +904,19 @@ impl StudioApp {
                 if before_engine != self.preferences.worker.engine {
                     self.preferences.worker.steps = if self.preferences.worker.engine == "audiosr" { 50 } else { 4 };
                 }
+                if let Some(error) = inference_step_error(&self.preferences.worker) {
+                    ui.label(RichText::new(error).size(11.0).color(AMBER));
+                    if ui.button("Use 50 steps").clicked() {
+                        self.preferences.worker.steps = 50;
+                    }
+                }
+                if let Some(error) = inference_cutoff_error(&self.preferences.worker.engine, self.options.cutoff_hz) {
+                    ui.label(RichText::new(error).size(11.0).color(AMBER));
+                    if ui.button("Use 12,000 Hz").clicked() {
+                        self.options.cutoff_hz = 12_000.0;
+                        self.dirty = true;
+                    }
+                }
                 let bwe = matches!(self.preferences.worker.engine.as_str(), "audiosr" | "universr");
                 if self.preferences.worker.engine == "mpascnet" {
                     ui.label(RichText::new("Experimental: timing can vary between chunks; global alignment may not correct it. Start with Apollo.").size(11.0).color(AMBER));
@@ -941,10 +1022,20 @@ impl StudioApp {
                     if bwe {
                         ui.horizontal(|ui| {
                             ui.label("Inference steps");
-                            ui.add(egui::DragValue::new(&mut self.preferences.worker.steps).range(1..=200));
+                            if self.preferences.worker.engine == "audiosr" {
+                                egui::ComboBox::from_id_salt("audiosr-ddim-steps")
+                                    .selected_text(self.preferences.worker.steps.to_string())
+                                    .show_ui(ui, |ui| {
+                                        for steps in AUDIOSR_DDIM_STEPS {
+                                            ui.selectable_value(&mut self.preferences.worker.steps, steps, steps.to_string());
+                                        }
+                                    });
+                            } else {
+                                ui.add(egui::DragValue::new(&mut self.preferences.worker.steps).range(1..=200));
+                            }
                         });
                         ui.label(RichText::new("Input bandwidth boundary (Hz)").size(11.0).color(MUTED));
-                        self.dirty |= ui.add(egui::DragValue::new(&mut self.options.cutoff_hz).range(2_000.0..=20_000.0).speed(100.0)).changed();
+                        self.dirty |= sr_cutoff_control(ui, &self.preferences.worker.engine, &mut self.options.cutoff_hz);
                     }
                 });
                 ui.add_space(6.0);
@@ -968,7 +1059,7 @@ impl StudioApp {
                 }
                 let ready = self.preferences.custom_environment || self.selected_environment().is_some_and(|record| record.verified && record.ready);
                 ui.add_space(5.0);
-                if ui.add_enabled(self.original.is_some() && has_python && ready,
+                if ui.add_enabled(self.original.is_some() && has_python && ready && inference_step_error(&self.preferences.worker).is_none() && inference_cutoff_error(&self.preferences.worker.engine, self.options.cutoff_hz).is_none(),
                     wide_button("Generate AI candidate", ui.available_width())).clicked() { self.start_inference(context); }
                 ui.label(RichText::new("Inference stays on your computer. An imported candidate needs no Python environment.").size(11.0).color(MUTED));
             });
@@ -1599,6 +1690,86 @@ mod tests {
             self.0.insert(key.to_owned(), value);
         }
         fn flush(&mut self) {}
+    }
+
+    #[test]
+    fn saved_unsupported_audiosr_steps_are_explicitly_rejected_before_launch() {
+        let preferences = Preferences {
+            worker: WorkerSettings {
+                engine: "audiosr".into(),
+                steps: 49,
+                ..Default::default()
+            },
+            custom_environment: true,
+            ..Default::default()
+        };
+        let mut storage = MemoryStorage::default();
+        eframe::set_value(&mut storage, "sonora.preferences.v1", &preferences);
+        let context = egui::Context::default();
+        let mut app = StudioApp::from_context(&context, Some(&storage), true);
+        assert_eq!(app.preferences.worker.steps, 49);
+        for unsupported in [0, 3, 9, 49, 99, 101, 201] {
+            app.preferences.worker.steps = unsupported;
+            app.start_inference(&context);
+            assert!(
+                app.job.is_none(),
+                "Unsupported DDIM counts must never launch a worker"
+            );
+            assert!(app.error.as_ref().unwrap().contains("DDIM steps"));
+            assert_eq!(app.preferences.worker.steps, unsupported);
+        }
+        for steps in AUDIOSR_DDIM_STEPS {
+            app.preferences.worker.steps = steps;
+            assert!(inference_step_error(&app.preferences.worker).is_none());
+        }
+        app.preferences.worker.engine = "universr".into();
+        app.preferences.worker.steps = 49;
+        assert!(inference_step_error(&app.preferences.worker).is_none());
+    }
+
+    #[test]
+    fn existing_fusion_cutoff_is_preserved_but_invalid_sr_inference_is_blocked() {
+        let context = egui::Context::default();
+        let mut app = StudioApp::from_context(&context, None, true);
+        for (engine, cutoff) in [
+            ("audiosr", 1_000.0),
+            ("audiosr", 20_000.0),
+            ("universr", 2_000.0),
+            ("universr", 10_000.0),
+            ("universr", 20_000.0),
+        ] {
+            app.preferences.worker.engine = engine.into();
+            app.preferences.worker.steps = 50;
+            app.options.cutoff_hz = cutoff;
+            app.start_inference(&context);
+            assert!(
+                app.job.is_none(),
+                "Unsupported cutoffs must not launch a worker"
+            );
+            assert!(app.error.as_ref().unwrap().contains("bandwidth boundary"));
+            assert_eq!(app.options.cutoff_hz, cutoff);
+            // Exercise the actual editor: DragValue normally clamps an
+            // existing value even when the user has not interacted with it.
+            let _ = context.run(egui::RawInput::default(), |context| {
+                egui::CentralPanel::default().show(context, |ui| {
+                    assert!(!sr_cutoff_control(ui, engine, &mut app.options.cutoff_hz));
+                });
+            });
+            assert_eq!(app.options.cutoff_hz, cutoff);
+        }
+        for cutoff in [2_000.0, 7_500.0, 16_000.0] {
+            assert!(inference_cutoff_error("audiosr", cutoff).is_none());
+        }
+        for cutoff in UNIVERSR_CUTOFFS_HZ {
+            assert!(inference_cutoff_error("universr", cutoff).is_none());
+        }
+        for engine in ["audiosr", "universr"] {
+            for cutoff in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+                assert!(inference_cutoff_error(engine, cutoff).is_some());
+            }
+        }
+        assert!(inference_cutoff_error("apollo", 20_000.0).is_none());
+        assert!(inference_cutoff_error("mpascnet", 20_000.0).is_none());
     }
 
     #[test]

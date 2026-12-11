@@ -330,3 +330,204 @@ fn one_shared_delay_and_gain_are_recovered() {
     assert_eq!(out.report.alignment_samples, delay as i32);
     assert!((out.report.candidate_gain_db - 6.0206).abs() < 0.03);
 }
+
+#[test]
+fn exact_mono_mid_candidate_matches_side_dominated_stereo() {
+    for mid_amplitude in [0.001, 0.0] {
+        let mut original = signal(0.25, true);
+        for (i, frame) in original
+            .samples
+            .as_chunks_mut::<2>()
+            .0
+            .iter_mut()
+            .enumerate()
+        {
+            let t = i as f32 / original.sample_rate as f32;
+            let mid = mid_amplitude * (std::f32::consts::TAU * 997.0 * t).sin();
+            let side = 0.1 * (std::f32::consts::TAU * 1733.0 * t).sin();
+            *frame = [mid + side, mid - side];
+        }
+        let candidate = AudioBuffer {
+            sample_rate: original.sample_rate,
+            channels: 1,
+            samples: original
+                .samples
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|f| (f[0] + f[1]) * 0.5)
+                .collect(),
+        };
+        for mode in [RestoreMode::FullBand, RestoreMode::HighBand] {
+            let result = process_with(
+                &original,
+                Some(&candidate),
+                RestoreOptions {
+                    mode,
+                    ..Default::default()
+                },
+            );
+            assert_eq!(result.audio.samples, original.samples);
+            assert_eq!(result.report.alignment_samples, 0);
+            assert_eq!(result.report.candidate_gain_db, 0.0);
+        }
+    }
+}
+
+#[test]
+fn side_only_stereo_rejects_invented_mono_mid() {
+    let mut original = signal(0.25, true);
+    for frame in original.samples.as_chunks_mut::<2>().0 {
+        frame[1] = -frame[0];
+    }
+    let candidate = signal(0.25, false);
+    let error = process(
+        &original,
+        Some(&candidate),
+        &RestoreOptions {
+            mode: RestoreMode::FullBand,
+            ..Default::default()
+        },
+        &AtomicBool::new(false),
+        |_| {},
+    )
+    .err()
+    .unwrap();
+    assert!(error.to_string().contains("does not reliably match"));
+}
+
+#[test]
+fn identical_dc_only_candidate_is_a_valid_identity() {
+    let original = AudioBuffer {
+        sample_rate: 48000,
+        channels: 1,
+        samples: vec![0.1; 4000],
+    };
+    let result = process_with(
+        &original,
+        Some(&original),
+        RestoreOptions {
+            mode: RestoreMode::FullBand,
+            ..Default::default()
+        },
+    );
+    assert_eq!(result.audio.samples, original.samples);
+}
+
+#[test]
+fn truncated_wav_is_rejected_instead_of_becoming_shorter_audio() {
+    let temp = tempfile::tempdir().unwrap();
+    let original = temp.path().join("complete.wav");
+    let truncated = temp.path().join("truncated.wav");
+    let audio = signal(0.5, true);
+    write_wav(&original, &audio).unwrap();
+    let mut bytes = std::fs::read(&original).unwrap();
+    bytes.truncate(bytes.len() - 4000);
+    std::fs::write(&truncated, bytes).unwrap();
+    let error = read_audio(&truncated).unwrap_err();
+    assert!(error.to_string().contains("truncated"));
+    assert_eq!(read_audio(&original).unwrap().frames(), audio.frames());
+}
+
+#[test]
+fn large_downsampling_ratios_preserve_passband_and_reject_aliases() {
+    for source_rate in [96_000, 192_000, 384_000] {
+        for frequency in [1_000.0_f64, 6_000.0] {
+            let original = AudioBuffer {
+                sample_rate: source_rate,
+                channels: 1,
+                samples: (0..source_rate / 4)
+                    .map(|i| {
+                        (0.3 * (std::f64::consts::TAU * frequency * i as f64 / source_rate as f64)
+                            .sin()) as f32
+                    })
+                    .collect(),
+            };
+            let result = resample(&original, 8_000).unwrap();
+            assert_eq!(result.frames(), 2_000);
+            // Exclude boundary extension; measure the settled filter response.
+            let kept = &result.samples[256..result.frames() - 256];
+            let measured =
+                (kept.iter().map(|&v| (v as f64).powi(2)).sum::<f64>() / kept.len() as f64).sqrt();
+            if frequency < 4_000.0 {
+                assert!(
+                    (measured - 0.3 / 2.0_f64.sqrt()).abs() < 1e-4,
+                    "Passband gain changed at {source_rate} Hz: {measured}"
+                );
+            } else {
+                assert!(
+                    measured < 1e-4,
+                    "Out-of-band tone aliased at {source_rate} Hz: {measured}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn resampling_short_inputs_retains_duration_dc_and_channel_linking() {
+    for (frames, source_rate, target_rate, expected_frames) in [
+        (1, 384_000, 8_000, 1),
+        (3, 44_100, 16_000, 1),
+        (17, 192_000, 44_100, 4),
+        (31, 44_100, 48_000, 34),
+        (7, 8_000, 384_000, 336),
+        (11, 48_000, 48_000, 11),
+    ] {
+        let original = AudioBuffer {
+            sample_rate: source_rate,
+            channels: 2,
+            samples: [0.15, -0.15].repeat(frames),
+        };
+        let result = resample(&original, target_rate).unwrap();
+        assert_eq!(result.frames(), expected_frames);
+        assert_eq!(result.sample_rate, target_rate);
+        for frame in result.samples.as_chunks::<2>().0 {
+            assert!((frame[0] - 0.15).abs() < 1e-6);
+            assert_eq!(frame[0], -frame[1]);
+        }
+    }
+    let empty = AudioBuffer {
+        sample_rate: 48_000,
+        channels: 1,
+        samples: vec![],
+    };
+    assert!(resample(&empty, 8_000).is_err());
+    let large = AudioBuffer {
+        sample_rate: 8_000,
+        channels: 1,
+        samples: vec![0.0; 1_100_000],
+    };
+    let error = resample(&large, 384_000).unwrap_err();
+    assert!(error.to_string().contains("memory budget"));
+}
+
+#[test]
+fn analysis_does_not_count_dc_window_leakage_as_audio_bandwidth() {
+    let dc_only = AudioBuffer {
+        sample_rate: 48_000,
+        channels: 2,
+        samples: [0.4, -0.2].repeat(10_000),
+    };
+    let dc_report = analyze(&dc_only).unwrap();
+    assert_eq!(dc_report.bandwidth_hz, 0.0);
+    assert_eq!(dc_report.spectral_centroid_hz, 0.0);
+    // Removing DC for the spectrum must leave the reported DC and PCM intact.
+    assert!((dc_report.dc_offset[0] - 0.4).abs() < 1e-7);
+    let tone = AudioBuffer {
+        sample_rate: 48_000,
+        channels: 1,
+        samples: (0..10_000)
+            .map(|i| (0.01 * (std::f64::consts::TAU * 997.0 * i as f64 / 48_000.0).sin()) as f32)
+            .collect(),
+    };
+    let mut biased = tone.clone();
+    for sample in &mut biased.samples {
+        *sample += 0.4;
+    }
+    let clean = analyze(&tone).unwrap();
+    let offset = analyze(&biased).unwrap();
+    assert!(offset.bandwidth_hz > 900.0);
+    assert!((clean.bandwidth_hz - offset.bandwidth_hz).abs() < 12.0);
+    assert!((clean.spectral_centroid_hz - offset.spectral_centroid_hz).abs() < 1.0);
+}

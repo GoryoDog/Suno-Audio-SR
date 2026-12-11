@@ -502,6 +502,11 @@ fn worker_command(settings: &WorkerSettings, operation: &str) -> Result<Command>
         // while the JSON-lines transport and Rust readers use UTF-8.
         .env("PYTHONIOENCODING", "utf-8")
         .env("PYTHONUTF8", "1")
+        // Use the same interpreter isolation as the installation probe. An
+        // inherited PYTHONPATH can shadow the verified environment's model
+        // packages; PYTHONHOME can redirect or break that interpreter entirely.
+        .env_remove("PYTHONHOME")
+        .env_remove("PYTHONPATH")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -583,6 +588,90 @@ fn run_worker(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn python_worker_ignores_inherited_python_home_and_module_path() {
+        const FIXTURE_DIRECTORY: &str = "SONORA_WORKER_ENV_TEST_DIRECTORY";
+        const FIXTURE_PYTHON: &str = "SONORA_WORKER_ENV_TEST_PYTHON";
+        if let Some(directory) = std::env::var_os(FIXTURE_DIRECTORY) {
+            // Run in a separate test process: modifying this test suite's own
+            // environment would race other Python jobs running concurrently.
+            let settings = WorkerSettings {
+                python: std::env::var(FIXTURE_PYTHON).unwrap(),
+                worker: PathBuf::from(directory)
+                    .join("worker.py")
+                    .to_string_lossy()
+                    .into_owned(),
+                ..Default::default()
+            };
+            let mut command = worker_command(&settings, "doctor").unwrap();
+            let (sender, _) = mpsc::channel();
+            let result = run_worker(
+                &mut command,
+                &AtomicBool::new(false),
+                &sender,
+                &Mutex::new(None),
+            )
+            .expect("The worker must use its selected Python without inherited search paths");
+            assert_eq!(result["isolated"], true);
+            return;
+        }
+
+        let temporary = tempfile::tempdir().unwrap();
+        let poison = temporary.path().join("foreign-packages");
+        std::fs::create_dir(&poison).unwrap();
+        std::fs::write(
+            poison.join("sonora_worker_env_probe.py"),
+            "VALUE = 'foreign model code'\n",
+        )
+        .unwrap();
+        let python = std::env::var("PYTHON").unwrap_or_else(|_| {
+            if cfg!(windows) {
+                "python".into()
+            } else {
+                "python3".into()
+            }
+        });
+        // A control confirms that this foreign package really is importable
+        // through PYTHONPATH before the production worker sanitizes it.
+        let control = Command::new(&python)
+            .env_remove("PYTHONHOME")
+            .env("PYTHONPATH", &poison)
+            .args([
+                "-c",
+                "import sonora_worker_env_probe; print(sonora_worker_env_probe.VALUE)",
+            ])
+            .output()
+            .unwrap();
+        assert!(control.status.success());
+        assert_eq!(
+            String::from_utf8(control.stdout).unwrap().trim(),
+            "foreign model code"
+        );
+        std::fs::write(
+            temporary.path().join("worker.py"),
+            "import importlib.util, json, os\nassert 'PYTHONHOME' not in os.environ\nassert 'PYTHONPATH' not in os.environ\nassert importlib.util.find_spec('sonora_worker_env_probe') is None\nprint(json.dumps({'event':'result','isolated':True}), flush=True)\n",
+        )
+        .unwrap();
+        let result = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "jobs::tests::python_worker_ignores_inherited_python_home_and_module_path",
+                "--nocapture",
+            ])
+            .env(FIXTURE_DIRECTORY, temporary.path())
+            .env(FIXTURE_PYTHON, python)
+            .env("PYTHONPATH", poison)
+            .env("PYTHONHOME", temporary.path().join("wrong-python-home"))
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "Isolated worker regression failed: {}\n{}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
 
     #[test]
     fn python_worker_transports_japanese_json_and_paths_as_utf8() {

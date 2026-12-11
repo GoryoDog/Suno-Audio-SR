@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-11T12:11:43.834440+00:00",
+  "baseline_commit": "d32bb26ea53b5010e0869b59d8984e81dbc58f24",
+  "private_audio_used": false,
+  "gpu_tested": false,
+  "subjective_listening_performed": false,
+  "baseline_cli": {
+    "version": "0.2.1",
+    "core_matches_v022": true,
+    "equivalence_checked_by_git_diff": [
+      "0c59e5100b62f2b863fc1f945677958e43234ba5",
+      "b4151117bffe497f3adc58f5f1d604501f224fd1"
+    ]
+  },
+  "findings": [
+    {
+      "id": "mono-mid-calibration",
+      "impact": "Correct mono-Mid candidates for side-dominated stereo are rejected as unrelated; identical DC-only candidates also fail calibration.",
+      "fixture": {
+        "sample_rate": 48000,
+        "frames": 24000,
+        "mid_hz": 997,
+        "mid_amplitude": 0.001,
+        "side_hz": 1733,
+        "side_amplitude": 0.1
+      },
+      "baseline": {
+        "exit_code": 1,
+        "alignment_correlation_reported": 0.014
+      },
+      "fix": "Use Left fallback only for two stereo recordings. Compare mono candidates to Mid; allow matching silent/DC Mid while rejecting invented AC Mid on side-only audio.",
+      "verification": [
+        "Exact mono Mid is an identity for FullBand and HighBand, including pure Side source.",
+        "Side-only source rejects nonzero unrelated mono candidate.",
+        "Identical DC-only candidate is an identity."
+      ]
+    },
+    {
+      "id": "truncated-audio",
+      "impact": "Incomplete PCM files silently decode as shorter audio.",
+      "fixture": {
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 24000,
+        "subtype": "FLOAT",
+        "removed_bytes": 4000
+      },
+      "baseline": {
+        "rust_wav_decoded_frames": 23500,
+        "python_wav_decoded_frames": 23500,
+        "python_rf64_and_aiff_reproduced_by_root": true
+      },
+      "fix": "Rust validates declared sample-based PCM/FLAC frame counts. Python checks RIFF/RIFX chunk lengths, RF64 ds64 sizes and tables, AIFF/AIFC FORM/SSND extents, and lossless decode count.",
+      "verification": {
+        "python_container_cases": [
+          "WAV little-endian",
+          "RIFX big-endian",
+          "RF64",
+          "AIFF-C FLOAT"
+        ],
+        "negative_variants": [
+          "truncate without changing container length",
+          "truncate and update container length only; data length remains original"
+        ],
+        "negative_case_count": 8,
+        "complete_files_remain_pcm_exact": true,
+        "rust_truncated_wav_rejected": true
+      },
+      "limits": [
+        "No universal truncation claim for lossy streams or streams without exact declared lengths.",
+        "Current libsndfile already rejects the tested truncated FLAC files; the extra Python short-decode contract test uses a mocked decoder result."
+      ]
+    },
+    {
+      "id": "downsample-aliasing",
+      "impact": "Fixed input-domain tap count has inadequate stopband at large source/destination ratios, folding out-of-band content into audible output.",
+      "fix": "64 taps for equal/upsampling; ceil(64/min(ratio,1)), rounded to even, for downsampling.",
+      "measurement": {
+        "fixture_seconds": 0.25,
+        "tone_peak": 0.3,
+        "trim_output_samples_each_end": 256,
+        "rows": [
+          {
+            "source_rate": 192000,
+            "target_rate": 8000,
+            "frequency_hz": 6000,
+            "before_rms": 0.05484153196593539,
+            "after_rms": 6.233304642707637e-07,
+            "before_attenuation_db": -11.7499335767973,
+            "after_attenuation_db": -110.63775808069722
+          },
+          {
+            "source_rate": 96000,
+            "target_rate": 8000,
+            "frequency_hz": 6000,
+            "before_rms": 0.010684949179381335,
+            "after_rms": 6.233345802495791e-07,
+            "before_attenuation_db": -25.956675920183567,
+            "after_attenuation_db": -110.63770072617702
+          },
+          {
+            "source_rate": 48000,
+            "target_rate": 8000,
+            "frequency_hz": 6000,
+            "before_rms": 2.413353652743159e-05,
+            "after_rms": 6.234095345321706e-07,
+            "before_attenuation_db": -78.87970577640475,
+            "after_attenuation_db": -110.63665633443769
+          },
+          {
+            "source_rate": 192000,
+            "target_rate": 48000,
+            "frequency_hz": 30000,
+            "before_rms": 0.00023667515041443792,
+            "after_rms": 3.5211978585258803e-06,
+            "before_attenuation_db": -59.04907190180968,
+            "after_attenuation_db": -95.59831655653298
+          },
+          {
+            "source_rate": 48000,
+            "target_rate": 44100,
+            "frequency_hz": 23000,
+            "before_rms": 2.7055318071993543e-05,
+            "after_rms": 2.0883640289783267e-05,
+            "before_attenuation_db": -77.88707225735673,
+            "after_attenuation_db": -80.13600105577858
+          }
+        ]
+      },
+      "bounds": {
+        "max_taps": 3072,
+        "max_kernel_coefficient_bytes": 25165824,
+        "supported_rate_extrema": [
+          8000,
+          384000
+        ]
+      },
+      "verification": [
+        "96/192/384kHz to8kHz:1kHz passband within1e-4RMS,6kHz stopband under1e-4RMS after excluding boundary transients.",
+        "One-frame and very short inputs, noninteger ratios, DC, linked stereo, exact expected rounded duration, empty input rejection, and output allocation limit."
+      ],
+      "limits": [
+        "The ordinary48kHz paths were not all broken;48kHz->44.1kHz was already strongly suppressing the measured23kHz tone.",
+        "Downsampling output samples can change because the kernel widens; equal/upsampling retains the previous kernel."
+      ]
+    },
+    {
+      "id": "dc-spectral-leakage",
+      "impact": "Clearing FFT bin0 after Hann windowing leaves DC leakage in adjacent bins and can hide quiet music in bandwidth/centroid diagnostics.",
+      "baseline": {
+        "dc_only_bandwidth_hz": 11.71875,
+        "dc_only_centroid_hz": 11.71875,
+        "dc_offset": 0.4,
+        "tone_hz": 997,
+        "tone_peak": 0.01,
+        "biased_tone_bandwidth_hz": 11.71875,
+        "biased_tone_centroid_hz": 12.641586,
+        "clean_tone_bandwidth_hz": 1007.8125,
+        "clean_tone_centroid_hz": 997.0
+      },
+      "fix": "Subtract each real analysis window/channel mean before applying the Hann taper. Audio samples and the separately reported DC are unchanged.",
+      "verification": [
+        "Old code fails new DC-only bandwidth regression with11.71875!=0.",
+        "Fixed code returns zero bandwidth/centroid for constant DC.",
+        "Tone plus DC retains the unbiased tone bandwidth within12Hz and centroid within1Hz."
+      ]
+    }
+  ],
+  "final_checks": {
+    "python_runtime_tests_passed": 13,
+    "rust_core_invariants_passed": 21,
+    "rust_clippy_all_targets_warnings_denied": "passed",
+    "rust_edition": 2021,
+    "git_diff_check": "passed",
+    "temporary_resample_probe_not_in_repository": true
+  },
+  "files": [
+    {
+      "path": "crates/sonora-core/src/analysis.rs",
+      "sha256": "312ca27036b56c3db08b6a7d881ab7b3c3adfb6d4beeb865b8f29aef655dfc77"
+    },
+    {
+      "path": "crates/sonora-core/src/audio.rs",
+      "sha256": "cf44590c0ac883e62b6fdabee868dfff2485f42412a155217708a8f4b9b06fa0"
+    },
+    {
+      "path": "crates/sonora-core/src/fusion.rs",
+      "sha256": "30107208f1dd954a761f9e89bdffbc9d1265304ee15ed5735b8594ee516c9ef2"
+    },
+    {
+      "path": "crates/sonora-core/src/resample.rs",
+      "sha256": "969764ce3687681b351930d9e3299fb5cda9a766aed7211051d362bba3ccb205"
+    },
+    {
+      "path": "crates/sonora-core/tests/invariants.rs",
+      "sha256": "4b575f0ed4f46795162c185378a4522310d885baefa3dcddf3e5141553d498d4"
+    },
+    {
+      "path": "engines/audio_runtime.py",
+      "sha256": "e0b9a755341190c82ad7de83dc236489f0d224e6ca5b841d424ad46470256088"
+    },
+    {
+      "path": "engines/tests/test_runtime.py",
+      "sha256": "a08de85af129f574228fd242cd4ed62fdb731a5c07b86a1e43104b5e1f001fcd"
+    }
+  ],
+  "upstream_source_checksums": {
+    "symphonia-core-0.5.5": "ea00cc4f79b7f6bb7ff87eddc065a1066f3a43fe1875979056672c9ef948c2af",
+    "symphonia-format-riff-0.5.5": "c2d7c3df0e7d94efb68401d81906eae73c02b40d5ec1a141962c592d0f11a96f"
+  }
+}

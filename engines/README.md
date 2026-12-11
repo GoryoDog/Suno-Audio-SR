@@ -1,10 +1,10 @@
-# Local research-model engines (v0.2)
+# Local research-model engines (v0.2.3)
 
 The Rust application decodes, diagnoses, compares, mixes and exports audio. The
 optional Python workers generate candidates using the authors’ published neural
 weights. An inference/integration pass does not establish better music quality.
 See [the research](../docs/research-ja.md), [listening protocol](../docs/evaluation.md)
-and [current validation evidence](../docs/validation-v0.2.1.md).
+and [current validation evidence](../docs/validation-v0.2.3.md).
 
 ## Engines and normal settings
 
@@ -59,7 +59,9 @@ probe then distinguishes HIP from NVIDIA CUDA, executes required neural and FFT
 operations, and records GPU name/version/placement. Explicit GPU requests fail
 when unavailable; they are not silently changed to CPU. CPU remains an explicit
 choice. If GPU complex FFT is unavailable, the neural network can remain on the
-GPU with disclosed CPU STFT/ISTFT. AudioSR conditioning/postprocessing runs on CPU.
+GPU with disclosed CPU STFT/ISTFT. AudioSR mel/STFT preprocessing and waveform
+postprocessing run on CPU; its conditioning VAE, diffusion model and vocoder stay
+on the selected neural device.
 
 Completed environment markers include the exact absolute Python and verified
 backend. Switching engine/backend discovers the matching environment. The GUI
@@ -92,7 +94,10 @@ constructs the architecture locally, omits an unused EMA container without chang
 the active `model.*` weights, builds only the conditioning VAE’s encoder/quant_conv
 (the main VAE is unchanged), and uses checkpoint mmap/assign to reduce duplicate
 weight memory. The recorded official-checkpoint encoder equivalence test has
-exactly matching posterior mean/logvar. The adapter rejects missing active state. Checkpoint tensors are unchanged.
+exactly matching posterior mean/logvar. After loading and device placement, the
+adapter reconnects the conditioning wrapper's ordinary scale reference to the
+registered checkpoint buffer and validates its scalar value, dtype and device.
+The adapter rejects missing active state. Checkpoint tensors are unchanged.
 A full inference pass, not import success, is required by release CI.
 
 The legacy `requirements-audiosr.txt` remains an explicitly separate historical
@@ -133,7 +138,12 @@ Silent input chunks are passed through deliberately.
 
 ## Signal handling and limits
 
-The defaults are seed42, four CPU threads and CPU for direct worker invocation.
+The defaults are seed 42, four CPU threads and CPU for direct worker invocation.
+AudioSR defaults to 50 DDIM steps; its accepted exact counts are
+`1, 2, 4, 5, 8, 10, 20, 25, 40, 50, 100, 125, 200`. Other counts are rejected
+before loading the model because the pinned upstream scheduler can crash or run
+more steps than requested. The GUI exposes the same discrete choices. UniverSR
+defaults to 4 midpoint steps. See the [model state audit](../docs/model-state-audit-v0.2.3.md).
 UniverSR cutoffs are exactly 4/6/8/12 kHz; AudioSR accepts 2–16 kHz. SR bandwidth
 limiting affects only the candidate, never the stored original. High frequencies
 already present in the original may be replaced by a different estimate, so SR
@@ -143,18 +153,20 @@ Chunks use neighboring samples for context, reflect at true file edges, discard
 model context, and use normalized overlap-add. Exact output length is retained,
 including partial final chunks. This does not make chunked inference identical
 to whole-track inference. Apollo channels run serially, matching the upstream
-independent-channel behavior. MPASCNet gain normalization and AudioSR’s peak-0.5
-normalization are compensated per chunk.
+independent-channel behavior. MPASCNet's shared peak normalization is compensated
+per chunk. AudioSR also normalizes generated output to peak 0.5 upstream; its
+adapter restores the input peak scale, which is not an exact inverse of input
+normalization and can leave local level differences.
 
-AudioSR rounds its input to a multiple of5.12 s; the default retained chunk and
-context form one5.12 s block. It is not always a10.24 s minimum. UniverSR processes
+AudioSR rounds its input to a multiple of 5.12 s; the default retained chunk and
+context form one 5.12 s block. It is not always a 10.24 s minimum. UniverSR processes
 its default four-second block with its STFT-hop padding. Reports distinguish
 original fixture duration, inference block size, padding, default steps and any
 reduced experimental settings.
 
-The worker caps decoded/resampled input at50 million interleaved samples and
+The worker caps decoded/resampled input at 50 million interleaved samples and
 60 minutes. Neural-model memory is additional. Use short excerpts to establish
-hardware feasibility; default50-step AudioSR CPU inference is substantially more
+hardware feasibility; default 50-step AudioSR CPU inference is substantially more
 expensive than simple DSP. Physical GPU/VRAM capacity is verified on the user’s
 hardware, not inferred from the CPU test.
 
@@ -181,10 +193,19 @@ ceiling, preserved Side for mono SR, band-limited residual diagnostics, and refu
 of unrelated/nonfinite/wrong-duration candidates. A failure produces no success
 claim. Linux sampled RSS is an observation, not a guaranteed peak-RAM measurement.
 
-Release CI runs the packaged GUI installer and this full test for all four engines
-on Windows and Linux (eight jobs). A separate manually triggered Radeon workflow
-requires an actual compatible GPU runner and records the real device. The ordinary
-CPU matrix does not prove Radeon, CUDA or MPS end-to-end performance. Historical
+Release CI starts the model jobs after native packaging succeeds, then runs the
+packaged GUI RuntimeManager installer and this 2-second test for all four engines
+on Windows and Linux (eight jobs). AudioSR executes its real upstream scale,
+encoder and exact-schedule regressions in the managed environment without skips;
+the Linux job also compares full 50-step sampling against an independent ordinary
+copy-load reference and a stale-scale negative control in fresh processes.
+An additional mandatory Windows job reproduces the old distributed import error
+and verifies AudioSR 50-step CPU inference and both fusion modes using real AMD
+HIP wheels. It is not a physical Radeon or complete managed ROCm installation
+test. Native 3 + model 8 + AMD 1 must all pass before the final release job.
+A separate manually triggered Radeon workflow requires an actual compatible GPU
+runner and records the real device. The ordinary CPU matrix does not prove
+Radeon, CUDA or MPS end-to-end performance. Historical
 v0.1 one-step UniverSR tests remain in `validation/` as historical records, not as
 the v0.2 normal-setting evidence.
 
@@ -198,4 +219,4 @@ the v0.2 normal-setting evidence.
 | AudioSR | [haoheliu/versatile_audio_super_resolution](https://github.com/haoheliu/versatile_audio_super_resolution) | MIT | Apache-2.0 |
 
 Audited revisions, URLs, sizes and SHA-256 values are in `models.lock.json`.
-See [license details](../docs/model-licenses.md). Review date:2026-12-11 Japan time.
+See [license details](../docs/model-licenses.md). Review date: 2026-12-11 Japan time.

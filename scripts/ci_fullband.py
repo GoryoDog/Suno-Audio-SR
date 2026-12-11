@@ -119,13 +119,13 @@ with contextlib.redirect_stdout(sys.stderr):
         "engines.tests.test_audiosr_scale", "engines.tests.test_audiosr_memory",
     ])
     result = unittest.TextTestRunner(stream=sys.stderr, verbosity=2).run(suite)
-if not result.wasSuccessful() or result.testsRun < 4 or result.skipped:
+if not result.wasSuccessful() or result.testsRun < 6 or result.skipped:
     raise SystemExit("Real AudioSR state regressions failed or were skipped")
 print(json.dumps({"passed": True, "tests_run": result.testsRun, "skipped": 0,
                   "torch_version": str(torch.__version__),
                   "audiosr_version": importlib.metadata.version("audiosr"),
                   "actual_compute_device": "cpu", "physical_gpu_tested": False,
-                  "purpose": "Actual upstream conditioning input and copy-load equivalence; not a listening test"}))
+                  "purpose": "Actual upstream conditioning input, copy-load equivalence and exact DDIM schedules; not a listening test"}))
 '''
     process = subprocess.run([str(python), "-c", code], cwd=package, env=environment,
                              check=False, capture_output=True, text=True, encoding="utf-8", timeout=300)

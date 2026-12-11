@@ -38,8 +38,74 @@ def load_audio(path: Path) -> tuple[np.ndarray, int]:
     # Bound accidental resource use before loading the file, not afterwards.
     if info.frames * info.channels > MAX_AUDIO_SAMPLES:
         raise ValueError("Input exceeds 50 million samples. Use an excerpt or split long files before model inference.")
+    _validate_container_extent(path)
     audio, rate = sf.read(str(path), dtype="float32", always_2d=True)
+    if info.format in ("WAV", "WAVEX", "RF64", "AIFF", "FLAC") and len(audio) != info.frames:
+        raise ValueError(
+            f"Incomplete audio: decoded {len(audio)} frames, expected {info.frames}; the file may be truncated."
+        )
     return validate_audio(audio, rate), int(rate)
+
+
+def _validate_container_extent(path: Path) -> None:
+    """Reject truncated WAV/RF64/AIFF before libsndfile clamps frame counts.
+
+    Ordinary WAV's unspecified stream sizes are not exact lengths. RF64 uses
+    ds64's 64-bit RIFF/data lengths. Other containers keep decoder validation.
+    """
+    with path.open("rb") as handle:
+        header = handle.read(12)
+        if len(header) < 12:
+            return
+        is_aiff = header[:4] == b"FORM" and header[8:12] in (b"AIFF", b"AIFC")
+        is_wave = header[:4] in (b"RIFF", b"RIFX", b"RF64") and header[8:12] == b"WAVE"
+        if not is_wave and not is_aiff:
+            return
+        is_rf64 = header[:4] == b"RF64"
+        byteorder = "big" if is_aiff or header[:4] == b"RIFX" else "little"
+        kind = "AIFF" if is_aiff else "WAV"
+        file_size = os.fstat(handle.fileno()).st_size
+        declared = int.from_bytes(header[4:8], byteorder)
+        data_size = None
+        extended_sizes = {}
+        if is_rf64:
+            ds_header = handle.read(8)
+            ds_size = int.from_bytes(ds_header[4:8], "little")
+            if ds_header[:4] != b"ds64" or ds_size < 28 or 20 + ds_size > file_size:
+                raise ValueError("Truncated WAV: RF64 ds64 size information is incomplete.")
+            ds = handle.read(28)
+            declared = int.from_bytes(ds[:8], "little")
+            data_size = int.from_bytes(ds[8:16], "little")
+            table_count = int.from_bytes(ds[24:28], "little")
+            if table_count > (ds_size - 28) // 12:
+                raise ValueError("Truncated WAV: RF64 ds64 length table is incomplete.")
+            for _ in range(table_count):
+                entry = handle.read(12)
+                extended_sizes.setdefault(entry[:4], []).append(int.from_bytes(entry[4:], "little"))
+        unspecified = not is_aiff and not is_rf64 and declared in (0, 0xFFFFFFFF)
+        container_end = file_size if unspecified else declared + 8
+        if container_end > file_size:
+            raise ValueError(f"Truncated {kind}: container length extends past the end of the file.")
+        position = 12
+        while position + 8 <= container_end:
+            handle.seek(position)
+            chunk = handle.read(8)
+            size = int.from_bytes(chunk[4:8], byteorder)
+            if chunk[:4] == b"data" and size == 0xFFFFFFFF:
+                if not is_rf64:
+                    return
+                size = data_size
+            elif is_rf64 and size == 0xFFFFFFFF:
+                lengths = extended_sizes.get(chunk[:4], [])
+                if not lengths:
+                    raise ValueError("Truncated WAV: RF64 chunk has no declared 64-bit length.")
+                size = lengths.pop(0)
+            next_position = position + 8 + size
+            if next_position > file_size or next_position > container_end:
+                raise ValueError(f"Truncated {kind}: a declared chunk extends past the available audio.")
+            if chunk[:4] == (b"SSND" if is_aiff else b"data"):
+                return
+            position = next_position + (size & 1)
 
 
 def convert_rate(audio: np.ndarray, source_rate: int, target_rate: int) -> np.ndarray:

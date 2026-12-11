@@ -546,7 +546,7 @@ jobs:
                   'mono-candidate Side preservation and the actual export. Diffusion tests used the '
                   'engine default sampling steps and chunk/context settings. SR fixtures also passed gross '
                   'spectral-corruption checks. AudioSR verified its live conditioning scale and actual '
-                  'upstream state-loading regressions; the Linux AudioSR job additionally compared full '
+                  'upstream state-loading and exact DDIM-schedule regressions; the Linux AudioSR job additionally compared full '
                   '50-step sampling against an independent ordinary copy-load and a stale-scale negative control. '
                   'The machine-readable reports are '
                   + model_artifacts + ' artifacts in the CI run. '
@@ -578,6 +578,26 @@ jobs:
           **Export AI candidate** now saves the unchanged candidate WAV and its generation/runtime JSON before rendering. The normal **Export WAV + report** continues to save the rendered result. Candidate spectral diagnostics flag grossly abnormal output; absence of a warning is not proof of perceptual improvement.
 
           Earlier v0.2.0/v0.2.1 tests checked execution and file integrity but missed this signal failure. The added regression tests exercise live conditioning values, complete copy-load equivalence and corrupted-signal negative controls. Physical Radeon listening/inference quality remains unverified on hosted CI.
+
+          '''
+          if tag == 'v0.2.3':
+              hotfix_note = '''## Additional correctness audit
+
+          v0.2.3 fixes additional execution and audio-integrity defects found after the AudioSR conditioning-scale repair:
+
+          - AudioSR now accepts only the 13 DDIM counts its pinned upstream scheduler executes exactly. Previously, 16 of the 200 accepted values indexed outside the schedule and 171 silently executed a different count. The default remains 50.
+          - SR candidate cutoff controls now match each model's supported input bandwidth. Invalid existing values produce a visible warning and block generation until explicitly corrected; fusion settings are preserved.
+          - Workers clear inherited PYTHONHOME and PYTHONPATH, matching installation-time isolation so inference uses the verified environment.
+          - Mono candidates are aligned against the original Mid even for side-dominated stereo.
+          - Lossless input validation detects truncated container extents/frame counts instead of accepting silently shortened audio.
+          - The Rust resampler widens its filter for large rate reductions, suppressing folded aliases that the previous fixed input-tap count left behind.
+          - Spectral diagnostics remove each window's DC before tapering, preventing leaked DC from dominating bandwidth and centroid measurements while preserving source PCM.
+
+          Model-state placement checks also include registered neural buffers. The audit compared the four adapters with pinned upstream implementations and verified 28 source/configuration files; it found no additional active stale tensor alias within the inspected paths. Registered device checks do not replace model-specific validation of unregistered references.
+
+          Extract the complete archive and start the new application. Existing managed Python, matching backend packages, AudioSR 0.0.7+sonora.4 and checkpoint caches are reused. No model weights or generative equations changed. A custom worker must also be updated or switched back to the bundled worker.
+
+          See docs/validation-v0.2.3.md for reproductions, tests and limits. Hosted model tests use CPU, including the Windows AMD-wheel job; physical Radeon kernels, actual audio-device playback and subjective improvement remain separate validation tasks.
 
           '''
           notes = f'''# Sonora Restore {tag}

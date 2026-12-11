@@ -71,6 +71,19 @@ class DeviceSelectionTests(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec("torch"), "Optional PyTorch is not installed in lightweight CI.")
 class RealCpuProbeTests(unittest.TestCase):
+    def test_neural_device_guard_includes_registered_buffers(self):
+        import torch
+        model = torch.nn.Linear(2, 2)
+        model.register_buffer("scale", torch.ones(()))
+        devices.assert_model_device(model, "cpu")
+        # PyTorch accepts cpu:0 but CPU tensor devices have no numbered index.
+        devices.assert_model_device(model, "cpu:0")
+        # Meta tensors exercise a real mismatched buffer without pretending
+        # that this CPU-only test has executed a CUDA/ROCm kernel.
+        model.scale = torch.ones((), device="meta")
+        with self.assertRaisesRegex(RuntimeError, "buffer scale on meta"):
+            devices.assert_model_device(model, "cpu")
+
     def test_actual_cpu_neural_and_fft_operations(self):
         _, result = devices.configure_device("cpu", 2, 42, "mpascnet")
         self.assertTrue(result["kernel_probe"]["passed"])

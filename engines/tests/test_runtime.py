@@ -5,6 +5,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 import numpy as np
+import soundfile as sf
 
 from engines.audio_runtime import (
     convert_rate,
@@ -72,6 +73,38 @@ class ChunkAudioTests(unittest.TestCase):
 
 
 class OutputTests(unittest.TestCase):
+    def test_truncated_pcm_containers_are_rejected_before_losing_frames(self):
+        with tempfile.TemporaryDirectory() as directory:
+            audio = np.zeros((24000, 2), np.float32)
+            for format_name, endian in [("WAV", "LITTLE"), ("WAV", "BIG"), ("RF64", "LITTLE"), ("AIFF", "FILE")]:
+                path = Path(directory) / f"complete-{format_name}-{endian}.audio"
+                sf.write(path, audio, 48000, format=format_name, subtype="FLOAT", endian=endian)
+                complete = path.read_bytes()
+                for patch_container_length in (False, True):
+                    truncated = bytearray(complete[:-4000])
+                    if patch_container_length:
+                        if format_name == "RF64":
+                            truncated[20:28] = (len(truncated) - 8).to_bytes(8, "little")
+                        else:
+                            byteorder = "big" if format_name == "AIFF" or endian == "BIG" else "little"
+                            truncated[4:8] = (len(truncated) - 8).to_bytes(4, byteorder)
+                    path.write_bytes(truncated)
+                    with self.subTest(format=format_name, endian=endian, patch_container_length=patch_container_length):
+                        with self.assertRaisesRegex(ValueError, "Truncated (WAV|AIFF)"):
+                            load_audio(path)
+                path.write_bytes(complete)
+                restored, rate = load_audio(path)
+                np.testing.assert_array_equal(restored, audio)
+                self.assertEqual(rate, 48000)
+
+    def test_lossless_decoder_cannot_silently_return_a_shorter_stream(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "complete.flac"
+            sf.write(path, np.zeros((256, 1), np.float32), 48000)
+            with patch("engines.audio_runtime.sf.read", return_value=(np.zeros((240, 1), np.float32), 48000)):
+                with self.assertRaisesRegex(ValueError, "decoded 240 frames, expected 256"):
+                    load_audio(path)
+
     def test_float_export_exact_and_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "result.wav"

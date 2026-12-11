@@ -18,9 +18,11 @@ import soundfile as sf
 try:
     from .audio_runtime import convert_rate
     from .devices import assert_model_device
+    from .inference_contracts import validate_audiosr_steps, validate_sr_cutoff
 except ImportError:
     from audio_runtime import convert_rate
     from devices import assert_model_device
+    from inference_contracts import validate_audiosr_steps, validate_sr_cutoff
 
 
 @contextmanager
@@ -168,6 +170,8 @@ class AudioSRAdapter:
     defaults = (4.096, 1.024, 0.512)
 
     def __init__(self, folder: Path, device: str, seed: int, steps: int, cutoff: float, *, fft_device: str | None = None):
+        validate_audiosr_steps(steps)
+        validate_sr_cutoff("audiosr", cutoff)
         from importlib.metadata import version
 
         installed_version = version("audiosr")
@@ -182,8 +186,6 @@ class AudioSRAdapter:
         else:
             from audiosr_memory import bind_conditioning_scale
 
-        if not 2000 <= cutoff <= 16000:
-            raise ValueError("AudioSR cutoff must be 2,000–16,000 Hz, matching the published training range.")
         config = default_audioldm_config("basic")
         config["model"]["params"]["device"] = device
         compatibility_build = installed_version == "0.0.7+sonora.4"
@@ -240,6 +242,7 @@ class AudioSRAdapter:
                            "latent_scale_factor": latent_scale,
                            "conditioning_scale_factor": float(self.model.model.scale_factor.detach().cpu()),
                            "conditioning_scale_shared_reference": self.model.model.scale_factor is self.model.scale_factor,
+                           "output_level_policy": "Upstream normalizes both input and generated output to peak 0.5; adapter restores input peak scale and DC, not the original waveform's exact gain envelope.",
                            "missing_keys": mismatch.missing_keys}
 
     def __call__(self, audio: np.ndarray, index: int) -> np.ndarray:
@@ -262,8 +265,9 @@ class AudioSRAdapter:
         raw = np.asarray(output, dtype=np.float32).reshape(-1)
         if len(raw) < len(audio):
             raise RuntimeError("AudioSR returned a short chunk.")
-        # Upstream normalizes each input to peak 0.5. Undo that operation so
-        # consecutive quiet/loud chunks are not independently peak-normalized.
+        # Upstream normalizes both its input and generated output to peak 0.5.
+        # Restore the input chunk's peak scale and DC. Output normalization
+        # means this is not an exact inverse or a guarantee of local dynamics.
         return (raw[: len(audio)] * (2 * (peak + 1e-8)) + mean)[:, None]
 
 
@@ -273,8 +277,7 @@ class UniverSRAdapter:
     defaults = (3.0, 0.5, 0.5)
 
     def __init__(self, folder: Path, device: str, seed: int, steps: int, cutoff: float, *, fft_device: str | None = None):
-        if cutoff not in {4000, 6000, 8000, 12000}:
-            raise ValueError("UniverSR requires a cutoff of exactly 4,000, 6,000, 8,000 or 12,000 Hz.")
+        validate_sr_cutoff("universr", cutoff)
         with source_path(folder / "source"):
             from universr import UniverSR
 

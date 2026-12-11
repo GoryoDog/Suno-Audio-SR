@@ -155,11 +155,26 @@ def configure_device(requested: str, threads: int, seed: int, engine: str, *, ff
 
 
 def assert_model_device(model, device: str) -> None:
-    """Fail if a model was accidentally left on CPU despite a GPU request."""
-    expected = device.split(":")[0]
-    parameters = list(model.parameters())
+    """Check neural parameters and registered buffers, including GPU index.
+
+    Separately placed CPU FFT transforms are checked by their own probe; callers
+    pass the neural module here. Unregistered tensor aliases require their own
+    model-specific validation, such as AudioSR's conditioning scale binding.
+    """
+    import torch
+
+    expected = torch.device(device)
+    parameters = list(model.named_parameters())
     if not parameters:
         raise RuntimeError("Cannot verify device placement for a model with no parameters.")
-    wrong = sorted({str(value.device) for value in parameters if value.device.type != expected})
+    state = [("parameter", name, value) for name, value in parameters]
+    state += [("buffer", name, value) for name, value in model.named_buffers()]
+    wrong = [
+        f"{kind} {name} on {value.device}"
+        for kind, name, value in state
+        if value.device.type != expected.type
+        or (expected.type == "cuda" and expected.index is not None
+            and value.device.index != expected.index)
+    ]
     if wrong:
-        raise RuntimeError(f"Model parameters are on {wrong}, expected {device}; CPU fallback is prohibited.")
+        raise RuntimeError(f"Model state has {wrong[:8]}, expected {device}; CPU fallback is prohibited.")

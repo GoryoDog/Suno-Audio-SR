@@ -132,7 +132,9 @@ pub fn process(
         let candidate = candidate.context("Choose or generate a restoration candidate first")?;
         candidate.validate()?;
         if (candidate.duration_seconds() - audio.duration_seconds()).abs() > 0.25 {
-            bail!("Candidate length differs by more than 250 ms. Use the same full recording and trim model padding first");
+            bail!(
+                "Candidate length differs by more than 250 ms. Use the same full recording and trim model padding first"
+            );
         }
         check_cancel(cancel)?;
         let candidate = resample(candidate, target_rate)?;
@@ -140,7 +142,9 @@ pub fn process(
         alignment_samples = lag;
         candidate_gain_db = db(gain as f64);
         if correlation < 0.35 && rms(&audio.samples) > 1e-7 {
-            bail!("Candidate does not reliably match this recording (alignment correlation {correlation:.3}); choose the correct candidate");
+            bail!(
+                "Candidate does not reliably match this recording (alignment correlation {correlation:.3}); choose the correct candidate"
+            );
         }
         if correlation < 0.85 {
             warnings.push(format!("Candidate alignment correlation is {correlation:.3}; inspect transients and vocals carefully."));
@@ -254,7 +258,13 @@ fn calibrate(
 ) -> Result<(i32, f32, f64)> {
     let mut ref_mono = reference.mid();
     let mut cand_mono = candidate.mid();
-    if rms(&ref_mono) < rms(&reference.samples) * 0.05 && reference.channels == 2 {
+    // A mono model candidate represents Mid. Switching only the reference to
+    // Left compares different signals and rejects correct side-heavy music.
+    // The Left fallback is meaningful only when both recordings are stereo.
+    if rms(&ref_mono) < rms(&reference.samples) * 0.05
+        && reference.channels == 2
+        && candidate.channels == 2
+    {
         ref_mono = reference
             .samples
             .as_chunks::<2>()
@@ -262,21 +272,23 @@ fn calibrate(
             .iter()
             .map(|f| f[0])
             .collect();
-        if candidate.channels == 2 {
-            cand_mono = candidate
-                .samples
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .map(|f| f[0])
-                .collect();
-        }
-    }
-    if rms(&ref_mono) < 1e-8 {
-        return Ok((0, 1.0, 1.0));
+        cand_mono = candidate
+            .samples
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|f| f[0])
+            .collect();
     }
     let a = lowpass_for_alignment(&ref_mono, reference.sample_rate);
     let b = lowpass_for_alignment(&cand_mono, reference.sample_rate);
+    if rms(&a) < 1e-8 {
+        // No AC Mid provides a timing/gain reference. A matching silent/DC Mid
+        // is still valid, and total silence is protected by the fusion gate.
+        // Side-only originals must not accept invented audible Mid content.
+        let valid = rms(&b) < 1e-8 || rms(&reference.samples) < 1e-8;
+        return Ok((0, 1.0, if valid { 1.0 } else { 0.0 }));
+    }
     let max_lag = (reference.sample_rate / 20) as i32;
     let length = a.len().min(b.len());
     if length < 64 {

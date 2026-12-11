@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.3 — 2026-12-11
+
+- Audit all four pinned model adapters after the AudioSR conditioning-scale defect. Verify upstream source hashes and every AudioSR DDIM count from 1 through 200; no additional active stale tensor alias was found within the inspected paths.
+- Restrict AudioSR to DDIM step counts its pinned scheduler executes exactly. Other counts could crash or silently execute a different number of steps. Preserve the default 50; reject unsupported saved settings before launching a worker, with an explicit GUI correction action.
+- Match SR candidate cutoff controls to each model's actual contract, and reject invalid values before model imports or checkpoint verification. Keep fusion cutoff controls independent in purpose, preserving existing values until the user changes them.
+- Remove inherited `PYTHONHOME` / `PYTHONPATH` from worker processes, matching setup isolation so inference cannot select different packages than the verified environment.
+- Align mono candidates against the original Mid signal even for side-dominated stereo. Reject invented audible Mid when no original AC Mid exists, while preserving silence/DC and stereo Side.
+- Detect truncated lossless input using declared container extents/frame counts instead of accepting a silently shortened waveform.
+- Scale the Rust resampler's filter length with downsampling ratio to prevent strong folded aliases in large rate reductions. Preserve the same channel timing and bounded sample budget.
+- Subtract each analysis window's DC before tapering, so DC leakage cannot dominate bandwidth/centroid diagnostics. Preserve source PCM and the independently reported DC values.
+- Extend neural-device validation to registered buffers as well as parameters, while keeping disclosed CPU FFT transforms separate. Clarify AudioSR's peak-restoration policy without changing its generation or normalization equations.
+- Retain AudioSR `0.0.7+sonora.4`, existing Python/backend profiles, and model checkpoint hashes. See [the audit, regressions and validation scope](docs/validation-v0.2.3.md).
+
 ## 0.2.2 — 2026-12-11
 
 - Fix AudioSR's stale conditioning scale after memory-efficient checkpoint assignment. The loaded latent scale is `0.3342401385307312`, while the previous wrapper incorrectly retained `1.0`. Rebind the live tensor after both loading and device placement, and verify its value, device and dtype.
