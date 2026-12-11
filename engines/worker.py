@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Sonora Restore optional model worker, JSON Lines on stdout.
+
+prepare: explicitly download verified model/source files.
+doctor: inspect installation without importing heavyweight frameworks.
+infer: run a model offline; never replace an existing audio file.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import math
+from pathlib import Path
+import sys
+import time
+
+try:
+    from . import model_store
+except ImportError:
+    import model_store
+
+
+VERSION = "0.1.0"
+PROTOCOL_STDOUT = sys.stdout
+
+
+def emit(event: str, **data) -> None:
+    # ASCII JSON is valid UTF-8 and remains correct when redirected Python on
+    # Japanese Windows inherits CP932. JSON clients decode Unicode escapes.
+    print(json.dumps({"event": event, **data}, ensure_ascii=True, allow_nan=False), file=PROTOCOL_STDOUT, flush=True)
+
+
+def positive_float(value: str) -> float:
+    result = float(value)
+    if not math.isfinite(result) or result <= 0:
+        raise argparse.ArgumentTypeError("Value must be positive and finite.")
+    return result
+
+
+def nonnegative_float(value: str) -> float:
+    result = float(value)
+    if not math.isfinite(result) or result < 0:
+        raise argparse.ArgumentTypeError("Value must be nonnegative and finite.")
+    return result
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--version", action="version", version=VERSION)
+    commands = p.add_subparsers(dest="command", required=True)
+    for command in ("prepare", "doctor", "infer"):
+        sub = commands.add_parser(command)
+        sub.add_argument("--engine", choices=sorted(model_store.registry()), required=True)
+        sub.add_argument("--model-dir", type=Path, default=model_store.default_cache(), help="Root cache directory, shared by prepare and infer.")
+        if command == "infer":
+            sub.add_argument("--input", type=Path, required=True)
+            sub.add_argument("--output", type=Path, required=True)
+            sub.add_argument("--device", choices=("cpu", "cuda", "mps"), default="cpu")
+            sub.add_argument("--seed", type=int, default=42)
+            sub.add_argument("--steps", type=int, default=None, help="AudioSR default50; UniverSR default4; restoration models do not use sampling steps.")
+            sub.add_argument("--cutoff", type=positive_float, default=12000)
+            sub.add_argument("--chunk-seconds", type=positive_float, default=None)
+            sub.add_argument("--overlap-seconds", type=nonnegative_float, default=None)
+            sub.add_argument("--context-seconds", type=nonnegative_float, default=None)
+            sub.add_argument("--threads", type=int, default=4)
+    return p
+
+
+def infer(args) -> None:
+    # Keep startup/doctor/prepare independent of scientific Python dependencies.
+    try:
+        from .audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
+        from .adapters import ADAPTERS, configure_torch
+    except ImportError:
+        from audio_runtime import convert_rate, load_audio, process_chunks, save_exclusive, validate_paths
+        from adapters import ADAPTERS, configure_torch
+
+    if not 1 <= args.threads <= 64:
+        raise ValueError("Threads must be between 1 and 64.")
+    if args.steps is not None and not 1 <= args.steps <= 200:
+        raise ValueError("Steps must be between 1 and 200.")
+    if not 0 <= args.seed <= (2**31 - 1):
+        raise ValueError("Seed must be between 0 and 2^31-1.")
+    validate_paths(args.input, args.output)
+    emit("progress", value=0.0, message="Validating pinned local model files.")
+    item = model_store.verify_engine(args.model_dir, args.engine)
+    started = time.monotonic()
+    audio, rate = load_audio(args.input)
+    adapter_class = ADAPTERS[args.engine]
+    target_rate = adapter_class.sample_rate
+    original_channels = audio.shape[1]
+    if adapter_class.mono and original_channels == 2:
+        audio = audio.mean(axis=1, keepdims=True)
+        emit("warning", message="SR candidate uses the mono mid signal. Use Rust HighBand mode to retain the original side channel.")
+    audio = convert_rate(audio, rate, target_rate)
+    steps = args.steps if args.steps is not None else (4 if args.engine == "universr" else 50)
+    defaults = adapter_class.defaults
+    settings = [
+        defaults[0] if args.chunk_seconds is None else args.chunk_seconds,
+        defaults[1] if args.overlap_seconds is None else args.overlap_seconds,
+        defaults[2] if args.context_seconds is None else args.context_seconds,
+    ]
+    if any(not math.isfinite(x) for x in settings) or settings[0] > 30 or settings[2] > 10:
+        raise ValueError("Chunk must be <=30s and context <=10s.")
+    chunk, overlap, context = (round(seconds * target_rate) for seconds in settings)
+    if chunk < 1 or overlap * 2 > chunk:
+        raise ValueError("Overlap must be at most half the chunk duration.")
+    if args.engine == "audiosr" and chunk + 2 * context > round(10.24 * target_rate):
+        raise ValueError("AudioSR model input including context must be <=10.24 seconds.")
+    with model_store.offline(), contextlib.redirect_stdout(sys.stderr):
+        configure_torch(args.device, args.threads, args.seed)
+        emit("progress", value=0.03, message=f"Loading {item['name']} on {args.device}; network disabled.")
+        adapter = adapter_class(args.model_dir / args.engine, args.device, args.seed, steps, args.cutoff)
+        restored = process_chunks(
+            audio, adapter, chunk=chunk, overlap=overlap, context=context,
+            progress=lambda value: emit("progress", value=0.05 + 0.9 * value, message="Restoring audio chunks."),
+        )
+    save_exclusive(args.output, restored, target_rate)
+    emit(
+        "result", output=str(args.output.resolve()), sample_rate=target_rate,
+        channels=int(restored.shape[1]), frames=int(len(restored)),
+        engine=args.engine, model_revision=item["model_revision"],
+        weights_sha256=[a["sha256"] for a in item["artifacts"] if a["kind"] == "weights"],
+        provenance={
+            "source_repository": item["repository"], "source_revision": item.get("revision", item.get("package")),
+            "model_repository": item["model_repo"], "model_revision": item["model_revision"],
+            "weights_sha256": [a["sha256"] for a in item["artifacts"] if a["kind"] == "weights"],
+            "code_license": item["code_license"], "weights_license": item["weights_license"],
+        },
+        seed=args.seed, steps=steps if args.engine in ("audiosr", "universr") else None,
+        chunk_seconds=settings[0], overlap_seconds=settings[1], context_seconds=settings[2],
+        elapsed_seconds=round(time.monotonic() - started, 3), version=VERSION,
+        note="Candidate only. Model execution is not a perceptual-quality guarantee; audition with the original.",
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    try:
+        args = parser().parse_args(argv)
+        if args.command == "prepare":
+            model_store.prepare(args.model_dir, args.engine, emit)
+        elif args.command == "doctor":
+            emit("result", **model_store.doctor(args.model_dir, args.engine))
+        else:
+            infer(args)
+        return 0
+    except KeyboardInterrupt:
+        emit("error", message="Cancelled.")
+        return 130
+    except Exception as error:
+        emit("error", message=f"{type(error).__name__}: {error}")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

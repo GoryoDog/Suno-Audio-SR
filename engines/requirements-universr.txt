@@ -1,0 +1,8 @@
+# Install matching torch==2.8.0, torchaudio==2.8.0, torchvision==0.23.0 first.
+# The optional worker loads pinned source files from models.lock.json.
+-r requirements-restoration.txt
+einops==0.8.1
+torchdiffeq==0.2.5
+timm==1.0.15
+PyYAML==6.0.2
+tqdm==4.67.1

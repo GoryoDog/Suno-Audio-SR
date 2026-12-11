@@ -1,0 +1,20 @@
+[package]
+name = "sonora-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Conservative, auditable music restoration and candidate fusion"
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+sha2 = "0.10.9"
+hound = "3.5.1"
+rustfft = "6.2.0"
+symphonia = { version = "0.5.4", features = ["all"] }
+
+[dev-dependencies]
+tempfile = "3.20.0"
+serde_json.workspace = true

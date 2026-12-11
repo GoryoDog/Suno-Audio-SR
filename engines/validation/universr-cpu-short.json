@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "utc_time": "2026-12-10T19:37:22.499980+00:00",
+  "purpose": "Execution/integrity smoke test only; no perceptual-quality or speed claim.",
+  "environment": {
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "numpy": "1.26.4",
+    "threads": 4,
+    "device": "cpu"
+  },
+  "input": {
+    "kind": "synthetic stereo tones with fades",
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 4800,
+    "pcm_sha256": "ba41152751caf5da8cb1b5918a059ba6d109a1f1aa3c17768d2b1ae0eddc8888"
+  },
+  "checks": {
+    "finite": true,
+    "duration_preserved": true,
+    "channels_expected": true,
+    "nonidentity": true,
+    "output_peak": 0.1536630094051361,
+    "difference_rms": 4.766892032623149e-05,
+    "output_pcm_sha256": "67624acd9244773c431ac4689ff724a60f5269cefec6fbb75725fb6ff6fc1974"
+  },
+  "worker_result": {
+    "event": "result",
+    "sample_rate": 48000,
+    "channels": 1,
+    "frames": 4800,
+    "engine": "universr",
+    "model_revision": "1c3294844285af851b6ffa56cbde4e43cd41fc2b",
+    "weights_sha256": [
+      "eb99f98943cc32fa82226c2da14b32b5d890416070af4946acbce442b30dc20b"
+    ],
+    "provenance": {
+      "source_repository": "woongzip1/UniverSR",
+      "source_revision": "d8636623fe0c0704296239c1d3d3c5b911ecb2e0",
+      "model_repository": "woongzip1/universr-audio",
+      "model_revision": "1c3294844285af851b6ffa56cbde4e43cd41fc2b",
+      "weights_sha256": [
+        "eb99f98943cc32fa82226c2da14b32b5d890416070af4946acbce442b30dc20b"
+      ],
+      "code_license": "MIT",
+      "weights_license": "CC-BY-4.0"
+    },
+    "seed": 42,
+    "steps": 1,
+    "chunk_seconds": 0.256,
+    "overlap_seconds": 0.0,
+    "context_seconds": 0.128,
+    "elapsed_seconds": 14.762,
+    "version": "0.1.0",
+    "note": "Candidate only. Model execution is not a perceptual-quality guarantee; audition with the original."
+  }
+}

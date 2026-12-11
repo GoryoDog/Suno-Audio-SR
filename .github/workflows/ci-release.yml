@@ -1,0 +1,464 @@
+name: Test, package and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      real_model_smoke:
+        description: 'Download pinned MPASCNet weights and run a short synthetic CPU inference check'
+        required: false
+        default: false
+        type: boolean
+      publish_release:
+        description: 'Publish this verified main commit as a new versioned GitHub Release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonora-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTUP_TOOLCHAIN: '1.100.1'
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  verify:
+    name: Verify and package (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: macos-15
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Version/commit pairs verified from the upstream releases on 2026-12-11.
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python for worker contract tests
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install Linux audio and desktop build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            pkg-config libasound2-dev libudev-dev libxkbcommon-dev \
+            libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev xvfb xauth
+
+      - name: Install the pinned Rust toolchain
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --component clippy
+          rustc --version --verbose
+          cargo --version
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Lint Rust
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Test Rust audio and application logic
+        run: cargo test --workspace --locked
+
+      - name: Install lightweight worker test dependencies
+        run: python -m pip install --disable-pip-version-check -r engines/requirements-ci.txt
+
+      - name: Test worker validation and audio stitching
+        run: python -m unittest discover -s engines/tests -v
+
+      - name: Build native release executables
+        run: cargo build --release --workspace --locked
+
+      - name: Render the real Linux desktop and capture a screenshot
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --release -p sonora-desktop --features screenshot --locked
+          mkdir -p artifacts
+          timeout 60s xvfb-run -a -s '-screen 0 1440x1000x24' \
+            env EFRAME_SCREENSHOT_TO="$PWD/artifacts/gui-linux.png" \
+            LIBGL_ALWAYS_SOFTWARE=1 target/release/sonora-restore --demo
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+
+          png = Path('artifacts/gui-linux.png').read_bytes()
+          if not png.startswith(b'\x89PNG\r\n\x1a\n') or len(png) < 1000:
+              raise SystemExit('Desktop screenshot is missing or not a valid PNG')
+          width, height = struct.unpack('>II', png[16:24])
+          if width < 640 or height < 480:
+              raise SystemExit(f'Unexpected desktop capture dimensions: {width}x{height}')
+          print(f'Native desktop renderer produced {width}x{height} PNG')
+          PY
+
+      - name: Upload Linux desktop rendering evidence
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-render-linux
+          path: artifacts/gui-linux.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Exercise CLI and headless desktop entry points
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          import numpy as np
+          import soundfile as sf
+
+          extension = '.exe' if os.name == 'nt' else ''
+          root = Path.cwd()
+          cli = root / 'target' / 'release' / ('sonora' + extension)
+          desktop = root / 'target' / 'release' / ('sonora-restore' + extension)
+          subprocess.run([str(cli), 'self-test'], check=True)
+          subprocess.run([str(desktop), '--smoke-test'], check=True)
+          with tempfile.TemporaryDirectory(prefix='sonora ci ') as directory:
+              work = Path(directory)
+              original = work / 'input 音楽.wav'
+              restored = work / 'result 音楽.wav'
+              subprocess.run([str(cli), 'demo', '--output', str(original)], check=True)
+              subprocess.run([str(cli), 'analyze', str(original)], check=True)
+              subprocess.run([
+                  str(cli), 'restore', str(original), '--output', str(restored),
+                  '--mode', 'cleanup',
+              ], check=True)
+              x, sr = sf.read(original, always_2d=True)
+              y, out_sr = sf.read(restored, always_2d=True)
+              assert sr == out_sr and x.shape == y.shape, 'Audio dimensions changed'
+              assert np.isfinite(y).all(), 'Non-finite exported samples'
+              # Existing outputs must remain protected on repeated invocation.
+              before = restored.read_bytes()
+              duplicate = subprocess.run([
+                  str(cli), 'restore', str(original), '--output', str(restored),
+                  '--mode', 'cleanup',
+              ], capture_output=True)
+              assert duplicate.returncode != 0, 'Overwrite protection did not reject existing file'
+              assert restored.read_bytes() == before, 'Existing output was modified'
+          print(json.dumps({'native_smoke': 'passed', 'ml_inference': 'not_run'}))
+          PY
+
+      - name: Assemble portable archive and checksums
+        env:
+          PACKAGE_TARGET: ${{ matrix.target }}
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timezone
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import re
+          import shutil
+          import subprocess
+          import tomllib
+
+          root = Path.cwd()
+          version = tomllib.loads((root / 'Cargo.toml').read_text(encoding='utf-8'))['workspace']['package']['version']
+          tag = os.environ.get('GITHUB_REF_NAME', '')
+          if os.environ.get('GITHUB_REF_TYPE') == 'tag':
+              if tag != 'v' + version:
+                  raise SystemExit(f'Tag {tag!r} does not match workspace version {version!r}')
+              if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', version):
+                  raise SystemExit('Release version is not an accepted semantic version')
+          target = os.environ['PACKAGE_TARGET']
+          native = subprocess.check_output(['rustc', '-vV'], text=True)
+          if f'host: {target}' not in native:
+              raise SystemExit(f'Runner host does not match package target {target}')
+          name = f'sonora-restore-{version}-{target}'
+          staging = root / 'dist' / name
+          staging.mkdir(parents=True, exist_ok=False)
+          extension = '.exe' if os.name == 'nt' else ''
+          for binary in ('sonora', 'sonora-restore'):
+              shutil.copy2(root / 'target' / 'release' / (binary + extension), staging)
+          for filename in ('README.md', 'LICENSE', 'Cargo.lock'):
+              shutil.copy2(root / filename, staging / filename)
+          for filename in ('CHANGELOG.md', 'NOTICE', 'THIRD_PARTY_NOTICES.md'):
+              path = root / filename
+              if path.is_file():
+                  shutil.copy2(path, staging / filename)
+          # Include small first-party scripts/docs, never models, music or local environments.
+          allowed = {'.py', '.toml', '.json', '.txt', '.md', '.ps1', '.sh', '.yaml', '.yml', '.lock'}
+          excluded = {'__pycache__', '.venv', 'venv', 'models', 'checkpoints', '.git', 'downloads'}
+          for dirname in ('engines', 'docs', 'scripts'):
+              source = root / dirname
+              if not source.is_dir():
+                  continue
+              for path in sorted(source.rglob('*')):
+                  relative = path.relative_to(source)
+                  if not path.is_file() or path.is_symlink():
+                      continue
+                  if any(part in excluded or part.startswith('.') for part in relative.parts):
+                      continue
+                  if path.suffix.lower() not in allowed and path.name != 'LICENSE':
+                      continue
+                  destination = staging / dirname / relative
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(path, destination)
+          information = {
+              'version': version,
+              'commit': os.environ['GITHUB_SHA'],
+              'target': target,
+              'built_at_utc': datetime.now(timezone.utc).isoformat(),
+              'rustc': native.strip(),
+              'python': platform.python_version(),
+              'validation': {
+                  'rust_tests': 'passed',
+                  'worker_contract_tests': 'passed',
+                  'cli_smoke': 'passed',
+                  'desktop_headless_smoke': 'passed',
+                  'desktop_renderer_capture': 'passed' if target.endswith('linux-gnu') else 'not_tested',
+                  'real_audio_device': 'not_tested',
+                  'ml_checkpoint_inference': 'not_tested',
+                  'perceptual_improvement': 'not_tested',
+              },
+              'model_weights_included': False,
+              'code_signed': False,
+          }
+          (staging / 'BUILD_INFO.json').write_text(json.dumps(information, indent=2) + '\n', encoding='utf-8')
+          bundle_format = 'zip' if os.name == 'nt' else 'gztar'
+          archive = Path(shutil.make_archive(str(root / 'dist' / name), bundle_format, root_dir=root / 'dist', base_dir=name))
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          archive.with_name(archive.name + '.sha256').write_text(f'{digest}  {archive.name}\n', encoding='ascii')
+          print(f'Packaged {archive.name}; SHA-256 {digest}')
+          PY
+
+      - name: Upload portable packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.target }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  real_model_smoke:
+    name: Optional MPASCNet checkpoint execution
+    if: github.event_name == 'workflow_dispatch' && inputs.real_model_smoke
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out the exact requested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python for official checkpoint inference
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install the pinned CPU inference dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check -r engines/requirements-restoration.txt
+
+      - name: Download and verify the registry-pinned MPASCNet artifacts
+        run: python engines/worker.py prepare --engine mpascnet --model-dir "${{ runner.temp }}/sonora-models"
+
+      - name: Run real inference on one second of generated test tones
+        run: |
+          python engines/smoke.py --engine mpascnet \
+            --model-dir "${{ runner.temp }}/sonora-models" \
+            --seconds 1 --threads 2 --report artifacts/mpascnet-cpu-smoke.json
+
+      - name: Upload execution evidence without weights or audio
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: model-smoke-mpascnet
+          path: artifacts/mpascnet-cpu-smoke.json
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish verified tag to GitHub Releases
+    needs: [verify, real_model_smoke]
+    if: >-
+      ${{ always() && needs.verify.result == 'success' &&
+          (needs.real_model_smoke.result == 'success' || needs.real_model_smoke.result == 'skipped') &&
+          ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+           (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) ||
+           (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_release)) }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download packages from this successful run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Verify all three archives and prepare release notes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import tarfile
+          import zipfile
+
+          assets = Path('release-assets')
+          checksums = sorted(assets.glob('*.sha256'))
+          if len(checksums) != 3:
+              raise SystemExit(f'Expected three platform checksums, found {len(checksums)}')
+          rows = []
+          metadata = []
+          for checksum in checksums:
+              expected, name = checksum.read_text(encoding='ascii').strip().split('  ', 1)
+              if Path(name).name != name:
+                  raise SystemExit('Unexpected archive path in checksum')
+              archive = assets / name
+              actual = hashlib.sha256(archive.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f'Checksum mismatch: {name}')
+              rows.append(f'{actual}  {name}')
+              if name.endswith('.zip'):
+                  with zipfile.ZipFile(archive) as bundle:
+                      members = [member for member in bundle.namelist() if member.endswith('/BUILD_INFO.json')]
+                      if len(members) != 1:
+                          raise SystemExit(f'Expected one build metadata file in {name}')
+                      info = json.loads(bundle.read(members[0]))
+              elif name.endswith('.tar.gz'):
+                  with tarfile.open(archive, 'r:gz') as bundle:
+                      members = [member for member in bundle.getmembers() if member.name.endswith('/BUILD_INFO.json') and member.isfile()]
+                      if len(members) != 1:
+                          raise SystemExit(f'Expected one build metadata file in {name}')
+                      handle = bundle.extractfile(members[0])
+                      if handle is None:
+                          raise SystemExit(f'Unable to read build metadata in {name}')
+                      info = json.load(handle)
+              else:
+                  raise SystemExit(f'Unexpected package format: {name}')
+              version, target = info['version'], info['target']
+              if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', version):
+                  raise SystemExit('Invalid release version in build metadata')
+              suffix = '.zip' if target.endswith('windows-msvc') else '.tar.gz'
+              if name != f'sonora-restore-{version}-{target}{suffix}':
+                  raise SystemExit(f'Archive name does not match metadata: {name}')
+              if info['commit'] != os.environ['GITHUB_SHA']:
+                  raise SystemExit(f'Package commit does not match this run: {name}')
+              metadata.append(info)
+          if {info['target'] for info in metadata} != {
+              'x86_64-pc-windows-msvc', 'x86_64-unknown-linux-gnu', 'aarch64-apple-darwin',
+          }:
+              raise SystemExit('Packages do not contain all three expected targets')
+          versions = {info['version'] for info in metadata}
+          if len(versions) != 1:
+              raise SystemExit('Package versions do not agree')
+          tag = 'v' + versions.pop()
+          if os.environ['GITHUB_EVENT_NAME'] == 'push':
+              if os.environ['GITHUB_REF'].startswith('refs/tags/v'):
+                  if tag != os.environ['GITHUB_REF_NAME']:
+                      raise SystemExit('Release tag does not match the package version')
+              elif os.environ['GITHUB_REF'] == 'refs/heads/main':
+                  event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+                  head = event.get('head_commit') or {}
+                  first_line = head.get('message', '').split('\n', 1)[0]
+                  if first_line != f'release: {tag}':
+                      raise SystemExit(f'Release commit first line must be exactly release: {tag}')
+                  if head.get('id') != os.environ['GITHUB_SHA']:
+                      raise SystemExit('Release commit does not match this workflow run')
+              else:
+                  raise SystemExit('Push publication requires a version tag or an explicit main release commit')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as handle:
+              handle.write(f'RELEASE_TAG={tag}\n')
+          (assets / 'SHA256SUMS').write_text('\n'.join(rows) + '\n', encoding='ascii')
+          sha = os.environ['GITHUB_SHA']
+          run = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          notes = f'''# Sonora Restore {tag}
+
+          Native Rust desktop and command-line application for conservative music restoration.
+
+          ## Downloads
+
+          - Windows x64: extract the ZIP and open `sonora-restore.exe`.
+          - Linux x64: extract the archive and run `sonora-restore` (desktop/audio system libraries required).
+          - macOS Apple Silicon: extract the archive and run `sonora-restore`.
+          - Each archive includes the `sonora` CLI, optional Python engine adapters, documentation, and build metadata.
+
+          Model weights, Python itself, and GPU runtimes are not bundled. The native signal-processing path works without them. Follow the included engine documentation to enable a model. These binaries are not code-signed or notarized.
+
+          ## Verification and scope
+
+          All three platforms passed formatting, Clippy, Rust tests, Python worker contract tests, CLI processing smoke tests, and the headless desktop smoke entry point before this release job ran. These tests do not claim a real audio-device test, successful checkpoint inference, or perceptual improvement on generated music. See `docs/evaluation.md` for the distinction.
+
+          Linux additionally launched the real native renderer under Xvfb and produced a PNG screenshot, available as the separate `desktop-render-linux` artifact in the CI run. This is a renderer startup check, not a listening test.
+
+          Verify archives against `SHA256SUMS`. Each package includes `BUILD_INFO.json`.
+
+          Source commit: `{sha}`
+
+          [CI run]({run})
+          '''
+          Path('release-notes.md').write_text(notes, encoding='utf-8')
+          PY
+
+      - name: Publish a new GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag_options=(--verify-tag)
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_REF" = refs/heads/main ]; then
+            # Main release commits and manual bootstrap create a fresh tag on this verified commit.
+            gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$RELEASE_TAG" > existing-tag-refs.json
+            python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          expected = 'refs/tags/' + os.environ['RELEASE_TAG']
+          refs = json.loads(Path('existing-tag-refs.json').read_text(encoding='utf-8'))
+          if any(ref['ref'] == expected for ref in refs):
+              raise SystemExit(f'{expected} already exists; new-tag publication does not overwrite tags or releases')
+          PY
+            tag_options=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            "${tag_options[@]}" \
+            --title "Sonora Restore $RELEASE_TAG" \
+            --notes-file release-notes.md \
+            release-assets/*.zip release-assets/*.tar.gz \
+            release-assets/SHA256SUMS

@@ -1,0 +1,18 @@
+# Separate Python 3.10/3.11 environment; upstream AudioSR requires NumPy <= 1.23.5.
+# Install torch==2.8.0, torchaudio==2.8.0, torchvision==0.23.0 first.
+# Legacy dependency constraints are separate from the newer restoration engines.
+numpy==1.23.5
+scipy==1.13.1
+soundfile==0.13.1
+audiosr @ https://files.pythonhosted.org/packages/7e/12/e53ffbe19d52d544ab7bcc4f1e0a691fd6ed5e4dc342ebc5a30fcbe519bf/audiosr-0.0.7-py3-none-any.whl#sha256=05794f995ab42458216eb302dd9768c1c1e535091ee54e9e09f69a60eaad96e2
+librosa==0.9.2
+numba==0.60.0
+transformers==4.30.2
+huggingface-hub==0.28.1
+gradio==4.44.1
+pandas==2.2.3
+torchlibrosa==0.1.0
+einops==0.8.1
+timm==1.0.15
+PyYAML==6.0.2
+tqdm==4.67.1

@@ -1,0 +1,21 @@
+[workspace]
+members = ["crates/sonora-core", "crates/sonora-cli", "crates/sonora-desktop"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/GoryoDog/Suno-Audio-SR"
+rust-version = "1.100"
+
+[workspace.dependencies]
+anyhow = "1.0.98"
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0.140"
+sonora-core = { path = "crates/sonora-core" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
