@@ -1,0 +1,123 @@
+{
+  "release": "https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.1.0",
+  "tag": "v0.1.0",
+  "commit": "6a6291f79c7ca78ec8f1b98ad5b9ec3bab871221",
+  "assets": [
+    {
+      "name": "SHA256SUMS",
+      "bytes": 348,
+      "sha256": "07a491555a3591a073f91f6046feeb8a181385adf219fe546112b83427a49d09"
+    },
+    {
+      "name": "sonora-restore-0.1.0-aarch64-apple-darwin.tar.gz",
+      "bytes": 5133566,
+      "sha256": "fbe03771492652a8f78eeaf3191f800322efd6e29b0c8842ed608a699ea3c4a3"
+    },
+    {
+      "name": "sonora-restore-0.1.0-x86_64-pc-windows-msvc.zip",
+      "bytes": 5767924,
+      "sha256": "7f0ce1258133f70c78c3f27ae46b83a156a04456ad3b502ee20fa8f0c81aa492"
+    },
+    {
+      "name": "sonora-restore-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
+      "bytes": 8102437,
+      "sha256": "78dcca257917a2da0fe9222551b48560746b11cb9420c6cdd2c2b181857d714e"
+    }
+  ],
+  "github_asset_digests": "all matched",
+  "sha256sums": "all 3 archives matched",
+  "build_information": [
+    {
+      "version": "0.1.0",
+      "commit": "6a6291f79c7ca78ec8f1b98ad5b9ec3bab871221",
+      "target": "aarch64-apple-darwin",
+      "built_at_utc": "2026-12-11T02:02:27.157420+00:00",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.5",
+      "python": "3.11.9",
+      "validation": {
+        "rust_tests": "passed",
+        "worker_contract_tests": "passed",
+        "cli_smoke": "passed",
+        "desktop_headless_smoke": "passed",
+        "desktop_renderer_capture": "not_tested",
+        "real_audio_device": "not_tested",
+        "ml_checkpoint_inference": "not_tested",
+        "perceptual_improvement": "not_tested"
+      },
+      "model_weights_included": false,
+      "code_signed": false
+    },
+    {
+      "version": "0.1.0",
+      "commit": "6a6291f79c7ca78ec8f1b98ad5b9ec3bab871221",
+      "target": "x86_64-pc-windows-msvc",
+      "built_at_utc": "2026-12-11T02:03:34.632238+00:00",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+      "python": "3.11.9",
+      "validation": {
+        "rust_tests": "passed",
+        "worker_contract_tests": "passed",
+        "cli_smoke": "passed",
+        "desktop_headless_smoke": "passed",
+        "desktop_renderer_capture": "not_tested",
+        "real_audio_device": "not_tested",
+        "ml_checkpoint_inference": "not_tested",
+        "perceptual_improvement": "not_tested"
+      },
+      "model_weights_included": false,
+      "code_signed": false,
+      "download_validation_binaries": [
+        {
+          "name": "sonora.exe",
+          "format": "PE x86_64",
+          "bytes": 4201984
+        },
+        {
+          "name": "sonora-restore.exe",
+          "format": "PE x86_64",
+          "bytes": 9280000
+        }
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "commit": "6a6291f79c7ca78ec8f1b98ad5b9ec3bab871221",
+      "target": "x86_64-unknown-linux-gnu",
+      "built_at_utc": "2026-12-11T02:03:34.557217+00:00",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+      "python": "3.11.18",
+      "validation": {
+        "rust_tests": "passed",
+        "worker_contract_tests": "passed",
+        "cli_smoke": "passed",
+        "desktop_headless_smoke": "passed",
+        "desktop_renderer_capture": "passed",
+        "real_audio_device": "not_tested",
+        "ml_checkpoint_inference": "not_tested",
+        "perceptual_improvement": "not_tested"
+      },
+      "model_weights_included": false,
+      "code_signed": false
+    }
+  ],
+  "windows_pe_machine": "0x8664 (x86_64) for both executables",
+  "scope": "Published archive integrity and metadata checks, Windows PE architecture inspection, and Linux CLI/headless desktop execution. This download check does not add Windows/macOS execution or real audio-device testing.",
+  "downloaded_linux_execution": [
+    {
+      "binary": "sonora",
+      "arguments": [
+        "self-test"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"checks\":[\"bypass_identity\",\"dc_correction\",\"finite_audio\",\"unicode_path\",\"float_wav_roundtrip\",\"overwrite_protection\"],\"neural_model_tested\":false,\"status\":\"passed\",\"version\":\"0.1.0\"}"
+    },
+    {
+      "binary": "sonora-restore",
+      "arguments": [
+        "--smoke-test"
+      ],
+      "exit_code": 0,
+      "stdout": "Sonora desktop smoke test passed (no display or audio device required)."
+    }
+  ]
+}

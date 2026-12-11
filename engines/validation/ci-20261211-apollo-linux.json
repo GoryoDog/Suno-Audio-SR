@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "utc_time": "2026-12-11T01:59:20.445379+00:00",
+  "purpose": "Execution/integrity smoke test only; no perceptual-quality or speed claim.",
+  "environment": {
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.18",
+    "torch": "2.8.0+cpu",
+    "numpy": "1.26.4",
+    "threads": 2,
+    "device": "cpu"
+  },
+  "input": {
+    "kind": "synthetic stereo tones with fades",
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 48000,
+    "pcm_sha256": "2a7f78a7d4560ed4396d0c159748775fbd1941df1e9f7228f55d5abf14309875"
+  },
+  "checks": {
+    "finite": true,
+    "duration_preserved": true,
+    "channels_expected": true,
+    "nonidentity": true,
+    "output_peak": 0.18649327754974365,
+    "difference_rms": 0.004220755814824975,
+    "output_pcm_sha256": "6b59adb65706e3e5a95af6199277d16b09d2b30e45131550998cc4cf4462346e"
+  },
+  "worker_result": {
+    "event": "result",
+    "sample_rate": 44100,
+    "channels": 2,
+    "frames": 44100,
+    "engine": "apollo",
+    "model_revision": "c68bd80fdd9c0d93d2f4a833cb154624f660a561",
+    "weights_sha256": [
+      "99d9af7f1ff20e63c393035513a655392818d66b4d7fc23d658175c1f15e8d76"
+    ],
+    "provenance": {
+      "source_repository": "JusperLee/Apollo",
+      "source_revision": "e84bcacc59d5455f05d86a5c97dd4aeb3c14dbb6",
+      "model_repository": "JusperLee/Apollo",
+      "model_revision": "c68bd80fdd9c0d93d2f4a833cb154624f660a561",
+      "weights_sha256": [
+        "99d9af7f1ff20e63c393035513a655392818d66b4d7fc23d658175c1f15e8d76"
+      ],
+      "code_license": "CC-BY-SA-4.0",
+      "weights_license": "CC-BY-SA-4.0"
+    },
+    "seed": 42,
+    "steps": null,
+    "chunk_seconds": 3.0,
+    "overlap_seconds": 0.5,
+    "context_seconds": 0.5,
+    "elapsed_seconds": 18.694,
+    "version": "0.1.0",
+    "note": "Candidate only. Model execution is not a perceptual-quality guarantee; audition with the original."
+  }
+}

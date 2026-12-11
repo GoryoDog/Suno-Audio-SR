@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "utc_time": "2026-12-11T01:58:56.305922+00:00",
+  "purpose": "Execution/integrity smoke test only; no perceptual-quality or speed claim.",
+  "environment": {
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.18",
+    "torch": "2.8.0+cpu",
+    "numpy": "1.26.4",
+    "threads": 2,
+    "device": "cpu"
+  },
+  "input": {
+    "kind": "synthetic stereo tones with fades",
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 48000,
+    "pcm_sha256": "2a7f78a7d4560ed4396d0c159748775fbd1941df1e9f7228f55d5abf14309875"
+  },
+  "checks": {
+    "finite": true,
+    "duration_preserved": true,
+    "channels_expected": true,
+    "nonidentity": true,
+    "output_peak": 0.15023395419120789,
+    "difference_rms": 0.11607416502920949,
+    "output_pcm_sha256": "4f23af023b843f424afa3c37b3690980bc92c272c7f1b34013a10cfb688fcccc"
+  },
+  "worker_result": {
+    "event": "result",
+    "sample_rate": 44100,
+    "channels": 2,
+    "frames": 44100,
+    "engine": "mpascnet",
+    "model_revision": "2703c2709dcb90bc24c35bfa272b6e6f6a7f3177",
+    "weights_sha256": [
+      "641ba891ca4cfb4589e932b174b73569d2d78ead3d5e750f3f9d5eb6d416bc19"
+    ],
+    "provenance": {
+      "source_repository": "xinghour/MPASCNet",
+      "source_revision": "93a6bbf527d91710a65b49c01679d08af7bea387",
+      "model_repository": "Xinghour/MPASCNet",
+      "model_revision": "2703c2709dcb90bc24c35bfa272b6e6f6a7f3177",
+      "weights_sha256": [
+        "641ba891ca4cfb4589e932b174b73569d2d78ead3d5e750f3f9d5eb6d416bc19"
+      ],
+      "code_license": "Apache-2.0",
+      "weights_license": "CC-BY-4.0"
+    },
+    "seed": 42,
+    "steps": null,
+    "chunk_seconds": 3.0,
+    "overlap_seconds": 0.5,
+    "context_seconds": 0.5,
+    "elapsed_seconds": 9.839,
+    "version": "0.1.0",
+    "note": "Candidate only. Model execution is not a perceptual-quality guarantee; audition with the original."
+  }
+}
