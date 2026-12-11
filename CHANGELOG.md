@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.4 — 2026-12-11
+
+- Add a directory batch pipeline: Apollo candidate, conservative FullBand fusion, AudioSR candidate using the fused intermediate, then HighBand fusion. Keep both candidates, the intermediate and final WAVs with logs, settings and provenance.
+- Add native managed-Python bootstrap for batch processing and a Windows PowerShell entry script. Reuse verified GUI runtime installation for both engines, without manual Python PATH or setup_engine commands.
+- Support recursive WAV discovery, sequential model execution, resumable stages verified against input/configuration/tool/output hashes, and per-file error accounting. Preserve interrupted attempts and existing user outputs.
+- Keep batch subprocess descendants within the owned cancellation tree, including nested native installers and their uv/pip processes.
+- Add mandatory Linux and Windows real-checkpoint batch CI with two WAVs, intermediate-data checks, resume, stale-state rejection and Windows PowerShell execution. Retain all earlier model and AMD-wheel release gates.
+- Preserve model checkpoints, backend profiles and AudioSR `0.0.7+sonora.4`. Batch completion is an execution result, not a perceptual-quality guarantee.
+
 ## 0.2.3 — 2026-12-11
 
 - Audit all four pinned model adapters after the AudioSR conditioning-scale defect. Verify upstream source hashes and every AudioSR DDIM count from 1 through 200; no additional active stale tensor alias was found within the inspected paths.

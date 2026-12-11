@@ -7,8 +7,43 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Mutex};
 use std::time::Duration;
 
+pub const BATCH_PROCESS_GROUP_ENV: &str = "SONORA_BATCH_PROCESS_GROUP";
+
+#[cfg(unix)]
+static INHERITED_BATCH_GROUP: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+/// Called only by the explicit headless installer entry point. A batch parent
+/// owns the complete process group, so nested installers must not detach uv or
+/// pip into groups which would survive cancellation of that parent.
+pub fn inherit_batch_process_group() -> Result<()> {
+    #[cfg(unix)]
+    if let Some(marker) = std::env::var_os(BATCH_PROCESS_GROUP_ENV) {
+        let marker = marker
+            .to_str()
+            .context("The batch process-group marker is not valid text")?;
+        let current = unsafe { libc::getpgrp() };
+        let expected = if marker == "self" {
+            unsafe { libc::getpid() }
+        } else {
+            marker
+                .parse::<i32>()
+                .context("The batch process-group marker must name its owning PID")?
+        };
+        ensure!(
+            expected > 1 && current == expected,
+            "The declared batch process group does not match this installer's actual process group"
+        );
+        INHERITED_BATCH_GROUP.store(expected, Ordering::Relaxed);
+    }
+    // Windows retains its nested Job Objects. The outer batch's Job Object
+    // closes the entire descendant tree, including nested installer jobs.
+    Ok(())
+}
+
 pub struct ManagedChild {
     child: Child,
+    #[cfg(unix)]
+    owned_group: Option<i32>,
     #[cfg(windows)]
     job: std::os::windows::io::OwnedHandle,
 }
@@ -16,10 +51,15 @@ pub struct ManagedChild {
 impl ManagedChild {
     pub fn spawn(command: &mut Command) -> Result<Self> {
         #[cfg(unix)]
-        {
+        let inherit_group = {
             use std::os::unix::process::CommandExt;
-            command.process_group(0);
-        }
+            let inherited = INHERITED_BATCH_GROUP.load(Ordering::Relaxed);
+            let inherit = inherited > 1 && unsafe { libc::getpgrp() } == inherited;
+            if !inherit {
+                command.process_group(0);
+            }
+            inherit
+        };
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -66,7 +106,12 @@ impl ManagedChild {
             }
             Ok(Self { child, job })
         }
-        #[cfg(not(windows))]
+        #[cfg(unix)]
+        {
+            let owned_group = (!inherit_group).then_some(child.id() as i32);
+            Ok(Self { child, owned_group })
+        }
+        #[cfg(not(any(unix, windows)))]
         Ok(Self { child })
     }
 
@@ -74,8 +119,10 @@ impl ManagedChild {
         #[cfg(unix)]
         // process_group(0) creates this task's group before exec. No other
         // application's children are targeted, and no shell/taskkill is used.
-        unsafe {
-            libc::kill(-(self.child.id() as i32), libc::SIGKILL);
+        if let Some(group) = self.owned_group {
+            unsafe {
+                libc::kill(-group, libc::SIGKILL);
+            }
         }
         #[cfg(windows)]
         {
@@ -264,6 +311,90 @@ pub fn run_json(
 mod tests {
     use super::*;
     use std::sync::Arc;
+
+    #[test]
+    #[ignore = "Subprocess fixture for nested batch cancellation"]
+    fn nested_batch_installer_fixture() {
+        inherit_batch_process_group().unwrap();
+        let python = std::env::var("SONORA_BATCH_TEST_PYTHON").unwrap();
+        let marker = std::env::var_os("SONORA_BATCH_TEST_MARKER").unwrap();
+        let script = "import subprocess,sys,time\nchild=subprocess.Popen([sys.executable,'-c','import pathlib,sys,time;print(\"ready\",flush=True);time.sleep(2);pathlib.Path(sys.argv[1]).write_text(\"leaked\")',sys.argv[1]],stdout=subprocess.PIPE,text=True)\nassert child.stdout.readline().strip() == 'ready'\nprint('SONORA_BATCH_DESCENDANTS_READY',flush=True)\ntime.sleep(30)";
+        let mut command = Command::new(python);
+        command.args(["-c", script]).arg(marker);
+        let _ = run_stream(
+            &mut command,
+            &AtomicBool::new(false),
+            &Mutex::new(None),
+            |_, line| println!("{line}"),
+        );
+    }
+
+    #[test]
+    fn batch_cancellation_terminates_nested_native_installer_descendants() {
+        let directory = tempfile::tempdir().unwrap();
+        let marker = directory.path().join("nested-grandchild-completed");
+        let python = std::env::var("PYTHON").unwrap_or_else(|_| {
+            if cfg!(windows) {
+                "python".into()
+            } else {
+                "python3".into()
+            }
+        });
+        #[cfg(unix)]
+        {
+            let mut invalid = Command::new(std::env::current_exe().unwrap());
+            invalid
+                .args([
+                    "--exact",
+                    "process::tests::nested_batch_installer_fixture",
+                    "--ignored",
+                    "--nocapture",
+                ])
+                .env(BATCH_PROCESS_GROUP_ENV, "1")
+                .env("SONORA_BATCH_TEST_PYTHON", &python)
+                .env("SONORA_BATCH_TEST_MARKER", &marker);
+            let mut output = Vec::new();
+            let status = run_stream(
+                &mut invalid,
+                &AtomicBool::new(false),
+                &Mutex::new(None),
+                |_, line| output.push(line.to_owned()),
+            )
+            .unwrap();
+            assert!(!status.success());
+            assert!(output
+                .join("\n")
+                .contains("does not match this installer's actual process group"));
+            assert!(!marker.exists());
+        }
+        // This mirrors native batch -> Python coordinator -> native installer
+        // -> uv/setup Python -> worker grandchild, including nested Job Objects.
+        let script = "import os,subprocess,sys\nenv=os.environ.copy()\nif os.name=='posix':\n assert os.getpgrp()==os.getpid()\n env['SONORA_BATCH_PROCESS_GROUP']=str(os.getpgrp())\nelse:\n env['SONORA_BATCH_PROCESS_GROUP']='windows-job'\nchild=subprocess.Popen([sys.argv[1],'--exact','process::tests::nested_batch_installer_fixture','--ignored','--nocapture'],env=env)\nraise SystemExit(child.wait())";
+        let mut command = Command::new(&python);
+        command
+            .args(["-c", script])
+            .arg(std::env::current_exe().unwrap())
+            .env("SONORA_BATCH_TEST_PYTHON", &python)
+            .env("SONORA_BATCH_TEST_MARKER", &marker)
+            .env_remove(BATCH_PROCESS_GROUP_ENV);
+        let cancel = Arc::new(AtomicBool::new(false));
+        let subprocess = Mutex::new(None);
+        let mut tail = Vec::new();
+        let result = run_stream(&mut command, &cancel, &subprocess, |_, line| {
+            tail.push(line.to_owned());
+            if line.ends_with("SONORA_BATCH_DESCENDANTS_READY") {
+                cancel.store(true, Ordering::Relaxed);
+            }
+        });
+        assert!(cancel.load(Ordering::Relaxed), "{}", tail.join("\n"));
+        assert!(result.is_err());
+        assert!(subprocess.lock().unwrap().is_none());
+        std::thread::sleep(Duration::from_millis(2200));
+        assert!(
+            !marker.exists(),
+            "A nested batch descendant survived cancellation"
+        );
+    }
 
     #[test]
     fn cancellation_terminates_a_subprocess_and_its_grandchild() {

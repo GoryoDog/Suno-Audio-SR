@@ -1,0 +1,33 @@
+{
+  "version": "0.2.4",
+  "scope": "Local worktree tests; batch control fixtures use stand-in subprocesses, not real neural inference",
+  "physical_gpu_tested": false,
+  "private_audio_used": false,
+  "suites": [
+    {
+      "suite": "engines/tests",
+      "tests_run": 78,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        [
+          "test_split_fft_forward_matches_official_cpu_forward (test_adapter_models.ApolloHybridTests.test_split_fft_forward_matches_official_cpu_forward)",
+          "Set SONORA_TEST_MODEL_DIR to opt into real-model adapter validation."
+        ]
+      ],
+      "passed": true,
+      "seconds": 11.363
+    },
+    {
+      "suite": "scripts/tests",
+      "tests_run": 64,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "passed": true,
+      "seconds": 15.238,
+      "validated_at_utc": "2026-12-11T13:16:16.429289+00:00",
+      "command": "python -m unittest discover -s scripts/tests -v"
+    }
+  ]
+}

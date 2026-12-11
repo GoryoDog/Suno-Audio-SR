@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       real_model_smoke:
-        description: 'Run managed setup and real FullBand inference for all four engines on Linux and Windows'
+        description: 'Run managed setup, four-model inference and Apollo + AudioSR directory batch on Linux and Windows'
         required: false
         default: false
         type: boolean
@@ -424,12 +424,78 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  batch_smoke:
+    name: Managed Apollo + AudioSR directory batch (${{ matrix.os }})
+    needs: verify
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && (inputs.real_model_smoke || inputs.publish_release)) ||
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out the exact requested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up orchestration Python (not either model environment)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Download the verified native package from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-${{ matrix.target }}
+          path: packaged-desktop
+
+      - name: Install Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            libasound2 libudev1 libxkbcommon0 libxkbcommon-x11-0 libwayland-client0 \
+            libx11-6 libxcursor1 libxrandr2 libxi6 libgl1
+
+      - name: Install signal-inspection dependencies
+        run: python -m pip install --disable-pip-version-check -r engines/requirements-ci.txt
+
+      - name: Run the real two-file chain and verify resume and changed-settings rejection
+        run: |
+          python scripts/ci_batch.py \
+            --package-dir packaged-desktop --target "${{ matrix.target }}" \
+            --work-dir batch-evidence --threads 2 --seconds 2 --timeout-seconds 5400
+
+      - name: Upload batch evidence without input, intermediate audio, or models
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: model-batch-apollo-audiosr-${{ matrix.os }}
+          path: batch-evidence/batch-ci-evidence.json
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     name: Publish verified tag to GitHub Releases
-    needs: [verify, real_model_smoke, windows_rocm_import]
+    needs: [verify, real_model_smoke, windows_rocm_import, batch_smoke]
     if: >-
       ${{ always() && !cancelled() && needs.verify.result == 'success' &&
-          needs.real_model_smoke.result == 'success' && needs.windows_rocm_import.result == 'success' &&
+          needs.real_model_smoke.result == 'success' && needs.windows_rocm_import.result == 'success' && needs.batch_smoke.result == 'success' &&
           ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
            (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')) ||
            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_release)) }}
@@ -449,6 +515,7 @@ jobs:
         env:
           MODEL_SMOKE_RESULT: ${{ needs.real_model_smoke.result }}
           WINDOWS_ROCM_IMPORT_RESULT: ${{ needs.windows_rocm_import.result }}
+          BATCH_SMOKE_RESULT: ${{ needs.batch_smoke.result }}
         shell: bash
         run: |
           python3 - <<'PY'
@@ -531,6 +598,8 @@ jobs:
           model_result = os.environ['MODEL_SMOKE_RESULT']
           if os.environ['WINDOWS_ROCM_IMPORT_RESULT'] != 'success':
               raise SystemExit('Release requires the real Windows AMD wheel import regression')
+          if os.environ['BATCH_SMOKE_RESULT'] != 'success':
+              raise SystemExit('Release requires both real Apollo + AudioSR directory batch jobs')
           if model_result == 'success':
               model_artifacts = ', '.join(
                   f'`model-fullband-{engine}-{platform}`'
@@ -600,6 +669,18 @@ jobs:
           See docs/validation-v0.2.3.md for reproductions, tests and limits. Hosted model tests use CPU, including the Windows AMD-wheel job; physical Radeon kernels, actual audio-device playback and subjective improvement remain separate validation tasks.
 
           '''
+          if tag == 'v0.2.4':
+              hotfix_note = '''## Apollo + AudioSR directory batch
+
+          Process every WAV in a directory through Apollo, a conservative FullBand fusion, AudioSR, and a HighBand fusion. Each input keeps both raw AI candidates, the Apollo fused intermediate, the final WAV, inference logs and machine-readable provenance. Optional recursive discovery preserves relative folders.
+
+          Use the bundled `scripts/batch_restore.ps1` on Windows, or the native `sonora-restore --batch-restore` entry point on all supported platforms. The native runtime manager provisions and resolves Python automatically; no Python PATH entry or manual setup_engine command is required. Use `--backend rocm` (PowerShell `-Backend rocm`) for an explicitly selected supported Radeon. Existing managed environments and model caches are verified and reused.
+
+          Processing is sequential. Resume verifies source, settings, tool fingerprints and completed output hashes. Existing user outputs are never silently overwritten; interrupted attempts remain available for inspection. A failed file is recorded and makes the overall run fail even when other files continue. Cancellation terminates the owned subprocess tree.
+
+          Default fusion strengths are 0.25 for each stage, with AudioSR's usual 50 steps. Choose the cutoff from an actual bandwidth deficit: applying SR to already natural high frequencies can change sound without improving it. See `docs/batch-processing-ja.md` and `docs/processing-order-ja.md` for commands, outputs, resume and comparison guidance.
+
+          '''
           notes = f'''# Sonora Restore {tag}
 
           Native Rust desktop and command-line application for conservative music restoration.
@@ -624,6 +705,10 @@ jobs:
           ## Official checkpoint execution
 
           {model_note}
+
+          ## Directory batch execution
+
+          Two additional jobs used the exact Linux and Windows packages to process two synthetic WAV files through the complete Apollo + AudioSR chain, including a nested path, Japanese text and spaces. They verified all four retained WAV stages per input, the actual intermediate passed to AudioSR, successful resume without repeating inference, and rejection of changed settings. Windows also exercised the bundled PowerShell wrapper. Reports are the `model-batch-apollo-audiosr-ubuntu-22.04` and `model-batch-apollo-audiosr-windows-2022` artifacts. These are CPU execution and integrity tests; they do not establish a universally optimal processing order or subjective improvement.
 
           ## Windows ROCm import regression
 

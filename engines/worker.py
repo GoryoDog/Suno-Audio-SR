@@ -27,7 +27,7 @@ else:
     from inference_contracts import validate_audiosr_steps, validate_sr_cutoff
 
 
-VERSION = "0.2.3"
+VERSION = "0.2.4"
 PROTOCOL_STDOUT = sys.stdout
 
 

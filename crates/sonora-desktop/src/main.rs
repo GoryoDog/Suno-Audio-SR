@@ -1,6 +1,7 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
 mod app;
+mod batch;
 mod jobs;
 mod playback;
 mod process;
@@ -12,9 +13,37 @@ fn main() -> eframe::Result<()> {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     if arguments
         .iter()
+        .any(|argument| argument == "--batch-restore")
+    {
+        if arguments
+            .iter()
+            .any(|argument| argument == "--help" || argument == "-h")
+        {
+            println!(
+                "Sonora Restore {}\n\n{}",
+                env!("CARGO_PKG_VERSION"),
+                batch::HELP
+            );
+            return Ok(());
+        }
+        match batch::run(&arguments) {
+            Ok(0) => return Ok(()),
+            Ok(code) => std::process::exit(code),
+            Err(error) => {
+                println!(
+                    "{}",
+                    serde_json::json!({"event":"error", "operation":"batch", "message":format!("{error:#}")})
+                );
+                std::process::exit(1);
+            }
+        }
+    }
+    if arguments
+        .iter()
         .any(|argument| argument == "--help" || argument == "-h")
     {
         println!("Sonora Restore {}\n\nUsage: sonora-restore [--demo] [--smoke-test] [--version]\n       sonora-restore --install-engine ENGINE --backend BACKEND [--json]\n                      [--no-prepare] [--runtime-dir ABS_PATH] [--model-dir ABS_PATH]\n\n  --demo            Open a generated test signal, not a music recording\n  --show-setup      Show the AI environment controls immediately\n  --smoke-test      Run the audio integration without a window or audio device\n  --install-engine  Use the GUI's managed runtime installer without opening a window\n                    ENGINE: apollo, mpascnet, universr, audiosr\n  --backend         auto (default), cpu, rocm, cuda, mps\n  --no-prepare      Install dependencies / verify the device without downloading models\n  --bootstrap-only  Verify uv / managed Python and resolve the plan, then stop\n  --json            Write progress/result/error as JSON lines\n  --runtime-dir     Isolated application root (default: per-user SonoraRestore directory)\n  --model-dir       Absolute model-cache directory passed to the setup / worker\n  --version         Print the application version\n\nThe installer does not require a pre-installed Python. Its final JSON event has\noperation=install, an absolute python path, backend, device and verified=true.\nFor command-line restoration use sonora-cli.", env!("CARGO_PKG_VERSION"));
+        println!("\nDirectory restoration: sonora-restore --batch-restore --help");
         return Ok(());
     }
     if arguments.iter().any(|argument| argument == "--version") {
@@ -130,6 +159,7 @@ fn headless_install(arguments: &[String]) -> anyhow::Result<()> {
     use std::sync::atomic::Ordering;
     use std::sync::{Arc, Mutex};
     let (request, json) = installation_arguments(arguments)?;
+    process::inherit_batch_process_group()?;
     let cancel = Arc::new(AtomicBool::new(false));
     let signal_cancel = cancel.clone();
     ctrlc::set_handler(move || signal_cancel.store(true, Ordering::Relaxed))?;
