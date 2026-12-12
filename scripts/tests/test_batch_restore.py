@@ -208,6 +208,10 @@ class BatchTests(unittest.TestCase):
                 for folder in (self.output / self.source.relative_to(self.input),)
                 for path in folder.rglob("*") if path.is_file()}
 
+    def tree_snapshot(self, root):
+        return {path.relative_to(root).as_posix(): (batch.file_digest(path), path.stat().st_mtime_ns)
+                for path in root.rglob("*") if path.is_file()}
+
     def test_unicode_recursive_chain_retains_four_outputs_and_actual_provenance(self):
         other = self.input / "入れ子 フォルダ" / "音楽 テスト.wav"
         write_source(other, frames=401)
@@ -435,6 +439,205 @@ class BatchTests(unittest.TestCase):
         code, result, _ = self.run_batch()
         self.assertEqual(code, 1)
         self.assertIn("engine_import_verified", result["error"])
+
+    def test_retry_failed_recomputes_all_four_stages_only_for_incomplete_tracks(self):
+        failed_source = self.input / "unfinished track.wav"
+        write_source(failed_source, frames=401)
+        self.control(error_engine="audiosr", error_match=failed_source.name)
+        code, original, _ = self.run_batch()
+        self.assertEqual((code, original["processed"], original["failed"]), (1, 1, 1))
+        old_output = self.output
+        old_failed_path, old_failed = self.manifest(failed_source)
+        self.assertEqual(len(old_failed["stages"]), 2)
+        self.assertTrue((old_failed_path.parent / "attempt-0001" / "03-audiosr-candidate.wav").is_file())
+        old_snapshot, calls = self.tree_snapshot(old_output), self.calls()
+        self.control()
+        (self.package / "engines" / "new_fix.py").write_text("# A new package fingerprint\n", encoding="utf-8")
+        self.output = self.root / "retry output 日本語"
+        code, recovered, events = self.run_batch("--retry-failed-from", str(old_output))
+        self.assertEqual(code, 0, events)
+        self.assertEqual((recovered["processed"], recovered["skipped"], recovered["executed_stages"]), (1, 1, 4))
+        self.assertEqual(self.tree_snapshot(old_output), old_snapshot)
+        recent = self.calls()[len(calls):]
+        self.assertEqual(sum(item[0] == "install" for item in recent), 2)
+        self.assertEqual(sum(item[0] == "infer" and "apollo" in item for item in recent), 1)
+        self.assertEqual(sum(item[0] == "infer" and "audiosr" in item for item in recent), 1)
+        by_name = {entry["relative_input"]: entry for entry in recovered["files"]}
+        retained = by_name[self.source.name]
+        self.assertTrue(retained["reused_previous_completed"])
+        self.assertEqual(retained["previous_output_dir"], str(old_output))
+        self.assertEqual(Path(retained["manifest"]), old_output / self.source.name / "manifest.json")
+        self.assertTrue(Path(retained["final_output"]).is_relative_to(old_output))
+        self.assertFalse((self.output / self.source.name).exists())
+        new_path, new_manifest = self.manifest(failed_source)
+        self.assertEqual(len(new_manifest["stages"]), 4)
+        self.assertNotEqual(new_manifest["tools_sha256"], old_failed["tools_sha256"])
+        self.assertFalse(new_manifest["retry_source"]["previous_stages_reused"])
+        self.assertEqual(new_manifest["retry_source"]["completed_stages_in_previous_attempt"], 2)
+        self.assertTrue(all(Path(stage["output"]["path"]).is_relative_to(new_path.parent) for stage in new_manifest["stages"]))
+        state = json.loads((self.output / "batch-state.json").read_text())
+        self.assertEqual(state["recovery_source"], recovered["retry_failed_from"])
+        saved_new, calls = self.tree_snapshot(new_path.parent), self.calls()
+        code, resumed, events = self.run_batch("--retry-failed-from", str(old_output), "--resume")
+        self.assertEqual(code, 0, events)
+        self.assertEqual((resumed["skipped"], resumed["executed_stages"]), (2, 0))
+        self.assertEqual(self.calls(), calls)
+        self.assertEqual(self.tree_snapshot(old_output), old_snapshot)
+        self.assertEqual(self.tree_snapshot(new_path.parent), saved_new)
+
+    def test_retry_completed_tracks_needs_no_model_install_and_preserves_prior_outputs(self):
+        self.assertEqual(self.run_batch()[0], 0)
+        old_output = self.output
+        state = json.loads((old_output / "batch-state.json").read_text())
+        for stored in state["engines"].values():
+            environment = Path(stored["result"]["environment"])
+            (environment / batch.ENVIRONMENT_MARKER).unlink()
+            environment.rmdir()
+        Path(state["engines"]["apollo"]["result"]["model_dir"]).rmdir()
+        old_snapshot, calls = self.tree_snapshot(old_output), self.calls()
+        self.control(unverified=True)  # An unnecessary installer would now fail.
+        (self.package / "engines" / "new_fix.py").write_text("# Upgrade\n", encoding="utf-8")
+        self.output = self.root / "new completed-reference output"
+        code, recovered, events = self.run_batch("--retry-failed-from", str(old_output))
+        self.assertEqual(code, 0, events)
+        self.assertEqual((recovered["skipped"], recovered["processed"], recovered["executed_stages"]), (1, 0, 0))
+        self.assertEqual(self.calls(), calls)
+        self.assertEqual(self.tree_snapshot(old_output), old_snapshot)
+        current_state = json.loads((self.output / "batch-state.json").read_text())
+        self.assertEqual(current_state["engines"], {})
+        self.assertNotEqual(current_state["tools_sha256"], state["tools_sha256"])
+        self.assertEqual(self.run_batch("--retry-failed-from", str(old_output), "--resume")[0], 0)
+        self.assertEqual(self.calls(), calls)
+        self.assertEqual(self.tree_snapshot(old_output), old_snapshot)
+
+    def test_retry_rejects_changed_configuration_source_or_retained_audio_before_execution(self):
+        self.assertEqual(self.run_batch()[0], 0)
+        old_output = self.output
+        _, original = self.manifest()
+        old_wave = Path(original["stages"][0]["output"]["path"])
+        calls = self.calls()
+        for label, changed, extra, message in (
+                ("settings", None, ["--cutoff", "10000"], "configuration mismatch"),
+                ("source", self.source, [], "source fingerprint mismatch"),
+                ("output", old_wave, [], "output hash mismatch")):
+            with self.subTest(label=label):
+                before_bytes = changed.read_bytes() if changed else None
+                if changed:
+                    changed.write_bytes(before_bytes + b"modified")
+                previous = self.tree_snapshot(old_output)
+                self.output = self.root / ("rejected retry " + label)
+                code, result, _ = self.run_batch("--retry-failed-from", str(old_output), *extra)
+                self.assertEqual(code, 1)
+                self.assertEqual(result["executed_stages"], 0)
+                self.assertIn(message, result["error"])
+                self.assertEqual(self.calls(), calls)
+                self.assertEqual(self.tree_snapshot(old_output), previous)
+                if changed:
+                    changed.write_bytes(before_bytes)
+
+    def test_retry_resume_requires_same_unchanged_previous_manifests(self):
+        self.assertEqual(self.run_batch()[0], 0)
+        old_output = self.output
+        old_path, _ = self.manifest()
+        self.output = self.root / "new reference output"
+        self.assertEqual(self.run_batch("--retry-failed-from", str(old_output))[0], 0)
+        calls = self.calls()
+        code, result, _ = self.run_batch("--resume")
+        self.assertEqual(code, 1)
+        self.assertIn("recovery-source mismatch", result["error"])
+        with old_path.open("ab") as handle:
+            handle.write(b"\n")
+        previous = self.tree_snapshot(old_output)
+        code, result, _ = self.run_batch("--resume", "--retry-failed-from", str(old_output))
+        self.assertEqual(code, 1)
+        self.assertIn("recovery-source mismatch", result["error"])
+        self.assertEqual(result["executed_stages"], 0)
+        self.assertEqual(self.calls(), calls)
+        self.assertEqual(self.tree_snapshot(old_output), previous)
+
+    def test_retry_excludes_previous_output_nested_inside_input_directory(self):
+        self.output = self.input / "old output"
+        self.assertEqual(self.run_batch("--recursive")[0], 0)
+        old_output = self.output
+        previous, calls = self.tree_snapshot(old_output), self.calls()
+        self.output = self.input / "new output"
+        code, result, events = self.run_batch("--recursive", "--retry-failed-from", str(old_output))
+        self.assertEqual(code, 0, events)
+        self.assertEqual((result["discovered"], result["skipped"], result["executed_stages"]), (1, 1, 0))
+        self.assertEqual(self.calls(), calls)
+        self.assertEqual(self.tree_snapshot(old_output), previous)
+
+    def test_retry_rejects_overlapping_outputs_and_unknown_input_manifests(self):
+        self.assertEqual(self.run_batch()[0], 0)
+        old_output = self.output
+        previous, calls = self.tree_snapshot(old_output), self.calls()
+        for output in (old_output, old_output / "nested new output", old_output.parent):
+            with self.subTest(output=output):
+                self.output = output
+                code, result, _ = self.run_batch("--retry-failed-from", str(old_output))
+                self.assertEqual(code, 1)
+                self.assertIn("separate output directory", result["error"])
+                self.assertEqual(self.tree_snapshot(old_output), previous)
+        write_source(self.input / "new unknown.wav")
+        self.output = self.root / "unknown input retry"
+        code, result, _ = self.run_batch("--retry-failed-from", str(old_output))
+        self.assertEqual(code, 1)
+        self.assertIn("no previous per-file manifest", result["error"])
+        self.assertEqual(result["executed_stages"], 0)
+        self.assertEqual(self.calls(), calls)
+        self.assertEqual(self.tree_snapshot(old_output), previous)
+
+    def test_retry_rejects_inconsistent_old_state_or_changed_pinned_models(self):
+        self.assertEqual(self.run_batch()[0], 0)
+        old_output = self.output
+        state_path = old_output / "batch-state.json"
+        state_bytes = state_path.read_bytes()
+        state = json.loads(state_bytes)
+        state["tools_sha256"] = "not the stored fingerprint"
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        previous, calls = self.tree_snapshot(old_output), self.calls()
+        self.output = self.root / "bad old identity retry"
+        code, result, _ = self.run_batch("--retry-failed-from", str(old_output))
+        self.assertEqual(code, 1)
+        self.assertIn("tool provenance is inconsistent", result["error"])
+        self.assertEqual(self.calls(), calls)
+        self.assertEqual(self.tree_snapshot(old_output), previous)
+        state_path.write_bytes(state_bytes)
+        registry_path = self.package / "engines" / "models.lock.json"
+        registry = json.loads(registry_path.read_text())
+        registry["engines"]["audiosr"]["model_revision"] = "a different model"
+        registry_path.write_text(json.dumps(registry), encoding="utf-8")
+        self.output = self.root / "different registry retry"
+        code, result, _ = self.run_batch("--retry-failed-from", str(old_output))
+        self.assertEqual(code, 1)
+        self.assertIn("model registry differs", result["error"])
+        self.assertEqual(result["executed_stages"], 0)
+        self.assertEqual(self.calls(), calls)
+
+    def test_retry_accepts_only_exact_lf_crlf_registry_variants(self):
+        registry_path = self.package / "engines" / "models.lock.json"
+        lf = (json.dumps(json.loads(registry_path.read_bytes()), indent=2) + "\n").encode("utf-8")
+        crlf = lf.replace(b"\n", b"\r\n")
+        for name, original, current in (("LF to CRLF", lf, crlf), ("CRLF to LF", crlf, lf)):
+            with self.subTest(direction=name):
+                registry_path.write_bytes(original)
+                self.output = self.root / ("prior " + name)
+                self.assertEqual(self.run_batch()[0], 0)
+                old_output = self.output
+                before, calls = self.tree_snapshot(old_output), self.calls()
+                registry_path.write_bytes(current)
+                self.output = self.root / ("recovery " + name)
+                code, result, events = self.run_batch("--retry-failed-from", str(old_output))
+                self.assertEqual(code, 0, events)
+                self.assertEqual((result["skipped"], result["executed_stages"]), (1, 0))
+                self.assertEqual(self.calls(), calls)
+                self.assertEqual(self.tree_snapshot(old_output), before)
+                registry_path.write_bytes(current + b" ")
+                self.output = self.root / ("different content " + name)
+                code, result, _ = self.run_batch("--retry-failed-from", str(old_output))
+                self.assertEqual(code, 1)
+                self.assertIn("model registry differs", result["error"])
+                self.assertEqual(self.calls(), calls)
 
     @unittest.skipIf(os.name == "nt", "Unix signal and /proc process-group regression")
     def test_sigterm_retains_interruption_and_kills_a_stubborn_grandchild(self):

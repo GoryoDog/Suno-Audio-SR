@@ -9,11 +9,14 @@ are prepared automatically. Every intermediate is retained by the batch runner.
 .\scripts\batch_restore.ps1 -InputDir "D:\Music\Source" -OutputDir "D:\Music\Restored" -Backend rocm -Recursive
 .EXAMPLE
 .\scripts\batch_restore.ps1 -InputDir "D:\Music\Source" -OutputDir "D:\Music\Restored" -Backend rocm -Recursive -Resume
+.EXAMPLE
+.\scripts\batch_restore.ps1 -InputDir "D:\Music\Source" -OutputDir "D:\Music\Retried" -RetryFailedFrom "D:\Music\Restored" -Backend rocm -Recursive
 #>
 [CmdletBinding()]
 param(
     [string]$InputDir,
     [string]$OutputDir,
+    [string]$RetryFailedFrom,
     [ValidateSet('auto', 'cpu', 'rocm', 'cuda', 'mps')]
     [string]$Backend = 'auto',
     [string]$RuntimeDir,
@@ -120,6 +123,10 @@ try {
         if (-not [string]::IsNullOrWhiteSpace($ModelDir)) {
             $nativeArguments.Add('--model-dir')
             $nativeArguments.Add((Resolve-DirectoryArgument $ModelDir))
+        }
+        if (-not [string]::IsNullOrWhiteSpace($RetryFailedFrom)) {
+            $nativeArguments.Add('--retry-failed-from')
+            $nativeArguments.Add((Resolve-DirectoryArgument $RetryFailedFrom))
         }
         if ($Recursive) { $nativeArguments.Add('--recursive') }
         if ($Resume) { $nativeArguments.Add('--resume') }

@@ -118,6 +118,26 @@ def validate_stale_rejection(execution: dict) -> dict:
             "executed_stages": 0, "nonzero_exit_status": execution["returncode"]}
 
 
+def validate_completed_recovery(execution: dict, relative_inputs: list[str],
+                                original_result: dict, previous_output: Path) -> dict:
+    """A retry-only selection must reference verified completed older outputs."""
+    result = validate_summary(execution, relative_inputs, resume=True)
+    original = {item["relative_input"]: item for item in original_result["files"]}
+    require(isinstance(result.get("retry_failed_from"), dict),
+            "Failed-only recovery omitted its previous-output identity")
+    for item in result["files"]:
+        old = original[item["relative_input"]]
+        require(item.get("reused_previous_completed") is True,
+                "Completed old result was not explicitly marked as a previous result")
+        require(same_path(item.get("previous_output_dir", ""), previous_output),
+                "Recovery referenced a different previous output directory")
+        require(same_path(item.get("manifest", ""), old["manifest"])
+                and same_path(item.get("final_output", ""), old["final_output"]),
+                "Recovery changed the selected manifest/final output instead of preserving the old result")
+        validate_retained_diagnostics(json_read(Path(item["manifest"])), item)
+    return result
+
+
 def validate_stage_chain(stages: list[dict], source: dict) -> None:
     require([item.get("name") for item in stages] == list(STAGES),
             "Batch manifest has missing, duplicate or reordered stages")
@@ -660,6 +680,39 @@ def main() -> int:
         stale_checks = validate_stale_rejection(rejected)
         report["stale_resume"] = {"changed_setting": "audiosr_strength", "before": 0.25, "requested": 0.30,
                                   **stale_checks, **unchanged(before, snapshot_folders(folders, output), "Stale resume")}
+        # Exercise the explicit recovery selector with actual completed model
+        # artifacts. Use a separately extracted package path so strict ordinary
+        # resume would have different absolute tool fingerprints. This checks
+        # relocation/recovery, not an invented second version's compatibility.
+        relocated = work / "Relocated package 移動"
+        shutil.copytree(desktop.parent, relocated)
+        recovery_desktop = relocated / desktop.name
+        recovery_output = work / "Recovered output 再処理"
+        if use_powershell:
+            recovery_command = powershell_resume(recovery_desktop, source, recovery_output,
+                                                  runtime, models, args.threads)
+            recovery_command.remove("-Resume")
+            recovery_command.extend(("-RetryFailedFrom", str(output)))
+            recovery_resume = recovery_command + ["-Resume"]
+        else:
+            recovery_command = native_command(recovery_desktop, source, recovery_output,
+                                               runtime, models, args.threads)
+            recovery_command.extend(("--retry-failed-from", str(output)))
+            recovery_resume = recovery_command + ["--resume"]
+        recovered = run_batch(recovery_command, work / "harness-logs", "recover-completed", 300, args.threads)
+        report["recovery_execution"] = execution_summary(recovered)
+        recovery_result = validate_completed_recovery(recovered, relative_inputs, result, output)
+        require(json_read(recovery_output / "batch-state.json")["tools_sha256"] != batch_state["tools_sha256"],
+                "Recovery did not exercise a different package path/tool identity")
+        repeated = run_batch(recovery_resume, work / "harness-logs", "resume-recovery", 300, args.threads)
+        report["recovery_resume_execution"] = execution_summary(repeated)
+        validate_completed_recovery(repeated, relative_inputs, result, output)
+        report["completed_result_recovery"] = {
+            "launcher": "packaged_powershell_wrapper" if use_powershell else "packaged_native",
+            "different_package_tool_identity": True,
+            "scope": "Actual completed model outputs referenced from a relocated package; failed-track reruns and changed inputs are covered by subprocess contract tests",
+            "result": recovery_result, "executed_stages": 0, "resume_executed_stages": 0,
+            **unchanged(before, snapshot_folders(folders, output), "Completed-result recovery")}
         report["original_inputs_preserved"] = unchanged(source_before, snapshot_folders([source], source), "Original inputs")
         report["status"] = "passed"
     except Exception as error:

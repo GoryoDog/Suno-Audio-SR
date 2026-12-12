@@ -19,6 +19,8 @@ processing reports and logs. Python and engine environments are managed automati
   --backend BACKEND     auto (default), cpu, rocm, cuda, mps
   --recursive          Include WAV files in subdirectories
   --resume             Resume verified completed stages; reject changed configurations
+  --retry-failed-from DIR  Retain completed tracks from a prior batch; recompute
+                          incomplete tracks in a separate output directory
   --fail-fast          Stop after the first failed source
   --runtime-dir DIR    Managed runtime root (default: per-user SonoraRestore)
   --model-dir DIR      Model cache directory
@@ -65,6 +67,7 @@ fn parse_arguments(arguments: &[String], package_dir: &Path) -> Result<BatchArgu
     let valued = [
         "--input-dir",
         "--output-dir",
+        "--retry-failed-from",
         "--backend",
         "--runtime-dir",
         "--model-dir",
@@ -117,13 +120,18 @@ fn parse_arguments(arguments: &[String], package_dir: &Path) -> Result<BatchArgu
                 .with_context(|| format!("{key} requires a value"))?,
         };
         let value = match key {
-            "--input-dir" | "--output-dir" | "--runtime-dir" | "--model-dir" => {
+            "--input-dir"
+            | "--output-dir"
+            | "--runtime-dir"
+            | "--model-dir"
+            | "--retry-failed-from" => {
                 let path = absolute_path(&value)?;
                 match key {
                     "--input-dir" => input = Some(path.clone()),
                     "--output-dir" => output = Some(path.clone()),
                     "--runtime-dir" => root = Some(path.clone()),
                     "--model-dir" => model_dir = Some(path.clone()),
+                    "--retry-failed-from" => {}
                     _ => unreachable!(),
                 }
                 path.to_string_lossy().into_owned()
@@ -307,6 +315,7 @@ mod tests {
         let input = temporary.path().join("input 日本語 & spaces");
         let output = temporary.path().join("output 日本語");
         let runtime = temporary.path().join("runtime path");
+        let previous = temporary.path().join("previous results 日本語");
         std::fs::create_dir(&input).unwrap();
         let args = vec![
             "--batch-restore".into(),
@@ -314,6 +323,8 @@ mod tests {
             input.to_string_lossy().into_owned(),
             "--output-dir".into(),
             output.to_string_lossy().into_owned(),
+            "--retry-failed-from".into(),
+            previous.to_string_lossy().into_owned(),
             "--backend".into(),
             "rocm".into(),
             "--runtime-dir".into(),
@@ -331,6 +342,10 @@ mod tests {
         assert!(!parsed.bootstrap.prepare);
         assert_eq!(parsed.bootstrap.backend, "rocm");
         assert_eq!(parsed.bootstrap.root, runtime);
+        assert!(parsed
+            .forwarded
+            .windows(2)
+            .any(|p| p == ["--retry-failed-from", previous.to_string_lossy().as_ref()]));
         assert!(parsed
             .forwarded
             .windows(2)
@@ -373,7 +388,7 @@ mod tests {
         ];
         let mut request = parse_arguments(&args, &package).unwrap();
         let literal = "日本語 path with spaces; $(must_not_run) and \"quotes\"";
-        request.forwarded = vec!["--literal".into(), literal.into()];
+        request.forwarded = vec!["--retry-failed-from".into(), literal.into()];
         std::fs::write(&request.script, "import json,os,sys\nassert 'PYTHONHOME' not in os.environ and 'PYTHONPATH' not in os.environ\nif os.name=='posix': assert os.getpgrp()==os.getpid()\nprint(json.dumps({'event':'result','operation':'batch','status':'completed','argv':sys.argv[1:]}),flush=True)\nraise SystemExit(17 if '--fail' in sys.argv else 0)\n").unwrap();
         let python = PathBuf::from(std::env::var("PYTHON").unwrap_or_else(|_| {
             if cfg!(windows) {
@@ -397,7 +412,7 @@ mod tests {
         let value: Value = serde_json::from_str(output.last().unwrap()).unwrap();
         assert_eq!(
             value["argv"],
-            json!(["--package-dir", package, "--literal", literal])
+            json!(["--package-dir", package, "--retry-failed-from", literal])
         );
         request.forwarded.push("--fail".into());
         assert_eq!(

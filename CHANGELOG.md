@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5 — 2026-12-12
+
+- Fix AudioSR preprocessing when its inferred bandwidth is below 1 kHz. The upstream full-Nyquist sentinel now means identity lowpass conditioning instead of an invalid digital IIR cutoff. Neural inference continues for non-silent low-frequency chunks.
+- Preserve ordinary-input preprocessing, random-number consumption, pinned model weights and managed environments. Record the preprocessing policy and boundary handling in candidate provenance.
+- Add actual-upstream boundary and equivalence regressions on Linux, Windows and the Windows AMD wheel, including a default-step real-checkpoint multichunk case with a low-frequency tail on Linux.
+- Add explicit failed-only recovery across package updates. Verify completed older results and reference them without rewriting them; recompute incomplete tracks in a separate output directory. Keep strict normal resume checks.
+
 ## 0.2.4 — 2026-12-11
 
 - Add a directory batch pipeline: Apollo candidate, conservative FullBand fusion, AudioSR candidate using the fused intermediate, then HighBand fusion. Keep both candidates, the intermediate and final WAVs with logs, settings and provenance.

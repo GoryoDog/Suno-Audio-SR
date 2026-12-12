@@ -183,9 +183,12 @@ class AudioSRAdapter:
         from audiosr.utils import default_audioldm_config
         if __package__:
             from .audiosr_memory import bind_conditioning_scale
+            from .audiosr_preprocessing import make_pipeline
         else:
             from audiosr_memory import bind_conditioning_scale
+            from audiosr_preprocessing import make_pipeline
 
+        guarded_pipeline = make_pipeline(pipeline)
         config = default_audioldm_config("basic")
         config["model"]["params"]["device"] = device
         compatibility_build = installed_version == "0.0.7+sonora.4"
@@ -228,7 +231,7 @@ class AudioSRAdapter:
         latent_scale = bind_conditioning_scale(self.model)
         del state, checkpoint
         assert_model_device(self.model, device)
-        self.pipeline = pipeline
+        self.pipeline = guarded_pipeline
         self.steps = steps
         self.seed = seed
         self.cutoff = cutoff
@@ -242,6 +245,7 @@ class AudioSRAdapter:
                            "latent_scale_factor": latent_scale,
                            "conditioning_scale_factor": float(self.model.model.scale_factor.detach().cpu()),
                            "conditioning_scale_shared_reference": self.model.model.scale_factor is self.model.scale_factor,
+                           "lowpass_preprocessing": self.pipeline.preprocessing,
                            "output_level_policy": "Upstream normalizes both input and generated output to peak 0.5; adapter restores input peak scale and DC, not the original waveform's exact gain envelope.",
                            "missing_keys": mismatch.missing_keys}
 

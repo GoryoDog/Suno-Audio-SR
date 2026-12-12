@@ -19,6 +19,9 @@ import sys
 import tarfile
 import zipfile
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 
 def digest(path: Path) -> str:
     value = hashlib.sha256()
@@ -117,15 +120,16 @@ with contextlib.redirect_stdout(sys.stderr):
     import torch
     suite = unittest.defaultTestLoader.loadTestsFromNames([
         "engines.tests.test_audiosr_scale", "engines.tests.test_audiosr_memory",
+        "engines.tests.test_audiosr_preprocessing",
     ])
     result = unittest.TextTestRunner(stream=sys.stderr, verbosity=2).run(suite)
-if not result.wasSuccessful() or result.testsRun < 6 or result.skipped:
+if not result.wasSuccessful() or result.testsRun < 15 or result.skipped:
     raise SystemExit("Real AudioSR state regressions failed or were skipped")
 print(json.dumps({"passed": True, "tests_run": result.testsRun, "skipped": 0,
                   "torch_version": str(torch.__version__),
                   "audiosr_version": importlib.metadata.version("audiosr"),
                   "actual_compute_device": "cpu", "physical_gpu_tested": False,
-                  "purpose": "Actual upstream conditioning input, copy-load equivalence and exact DDIM schedules; not a listening test"}))
+                  "purpose": "Actual upstream conditioning input, copy-load equivalence, exact DDIM schedules and Nyquist boundary guards; not a listening test"}))
 '''
     process = subprocess.run([str(python), "-c", code], cwd=package, env=environment,
                              check=False, capture_output=True, text=True, encoding="utf-8", timeout=300)
@@ -136,6 +140,31 @@ print(json.dumps({"passed": True, "tests_run": result.testsRun, "skipped": 0,
     if result.get("passed") is not True or result.get("skipped") != 0:
         raise RuntimeError("AudioSR state regression did not execute successfully")
     return result
+
+
+def verify_audiosr_preprocessing(python: Path, package: Path, report_path: Path, *,
+                                environment: dict | None = None, threads: int = 4,
+                                model_dir: Path | None = None, cli: Path | None = None) -> dict:
+    """Exercise the real package's boundary helper and optional checkpoint path."""
+    from scripts.test_audiosr_preprocessing import validate_report
+
+    if (model_dir is None) != (cli is None):
+        raise ValueError("Real preprocessing validation requires both model_dir and cli")
+    command = [str(python), str(package / "scripts/test_audiosr_preprocessing.py"),
+               "--report", str(report_path), "--threads", str(threads)]
+    if model_dir is not None:
+        command += ["--real-model", "--model-dir", str(model_dir), "--cli", str(cli)]
+    subprocess.run(command, cwd=package, env=environment, check=True, timeout=6000 if model_dir else 300)
+    result = json.loads(report_path.read_text(encoding="utf-8"))
+    validate_report(result, model_dir is not None)
+    information = json.loads((package / "BUILD_INFO.json").read_text(encoding="utf-8"))
+    reported_package = result.get("package")
+    if not isinstance(reported_package, dict) or any(reported_package.get(key) != information[key] for key in ("version", "commit", "target")):
+        raise RuntimeError("AudioSR preprocessing report does not identify the verified package")
+    return {"passed": True, "report_file": report_path.name,
+            "boundary_cases": len(result["preprocessing"]["cases"]),
+            "late_chunk_path_verified": True, "real_model_executed": model_dir is not None,
+            "actual_compute_device": "cpu", "physical_gpu_tested": False}
 
 
 def main() -> int:
@@ -173,6 +202,10 @@ def main() -> int:
     }
     if args.engine == "audiosr":
         report["audiosr_state_regression"] = verify_audiosr_state(Path(result["python"]), desktop.parent)
+        real_model = args.backend == "cpu" and sys.platform == "linux"
+        report["audiosr_preprocessing_regression"] = verify_audiosr_preprocessing(
+            Path(result["python"]), desktop.parent, reports / "audiosr-preprocessing.json", threads=args.threads,
+            model_dir=models if real_model else None, cli=cli if real_model else None)
     path = reports / f"{args.engine}-managed-install.json"
     with path.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, ensure_ascii=False, allow_nan=False)

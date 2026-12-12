@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 import array
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
@@ -110,8 +110,9 @@ def make_directory(root: Path, path: Path) -> Path:
     return path
 
 
-def discover_inputs(root: Path, output: Path, recursive: bool) -> tuple[list[Path], list[str]]:
+def discover_inputs(root: Path, output: Path, recursive: bool, excluded_roots: tuple[Path, ...] = ()) -> tuple[list[Path], list[str]]:
     files, warnings = [], []
+    excluded = (output, *excluded_roots)
     for current, directories, names in os.walk(root, followlinks=False):
         folder = Path(current)
         kept = []
@@ -119,14 +120,14 @@ def discover_inputs(root: Path, output: Path, recursive: bool) -> tuple[list[Pat
             candidate = folder / name
             if candidate.is_symlink() or (hasattr(candidate, "is_junction") and candidate.is_junction()):
                 warnings.append(f"Skipped linked directory: {candidate}")
-            elif candidate == output or candidate.is_relative_to(output):
+            elif any(candidate == excluded_root or candidate.is_relative_to(excluded_root) for excluded_root in excluded):
                 continue
             elif recursive:
                 kept.append(name)
         directories[:] = kept
         for name in names:
             path = folder / name
-            if path.suffix.casefold() != ".wav" or path == output or path.is_relative_to(output):
+            if path.suffix.casefold() != ".wav" or any(path == excluded_root or path.is_relative_to(excluded_root) for excluded_root in excluded):
                 continue
             if path.is_symlink() or not path.is_file():
                 warnings.append(f"Skipped linked/non-regular input: {path}")
@@ -139,14 +140,17 @@ def discover_inputs(root: Path, output: Path, recursive: bool) -> tuple[list[Pat
 
 
 @contextmanager
-def output_lock(root: Path):
+def output_lock(root: Path, *, create: bool = True):
     path = safe_child(root, root / ".sonora-batch.lock")
     marker = b"Sonora batch lock v1\n"
-    try:
-        with path.open("xb") as initial:
-            initial.write(marker)
-    except FileExistsError:
-        pass
+    if create:
+        try:
+            with path.open("xb") as initial:
+                initial.write(marker)
+        except FileExistsError:
+            pass
+    elif not path.is_file():
+        raise ValueError("The previous output has no recognized batch lock; refusing an uncertain recovery source.")
     handle = path.open("r+b")
     try:
         if handle.read() != marker:
@@ -419,7 +423,7 @@ def inspect_float_wav(path: Path) -> dict:
                 "pcm_sha256": pcm.hexdigest()}
 
 
-def environment_identity(result: dict, engine: str) -> dict:
+def environment_identity(result: dict, engine: str, *, require_paths: bool = True) -> dict:
     for key in ("verified", "ready", "installation_complete", "engine_import_verified"):
         if result.get(key) is not True:
             raise ValueError(f"{engine} environment is not {key}")
@@ -429,10 +433,10 @@ def environment_identity(result: dict, engine: str) -> dict:
     if backend not in ("cpu", "rocm", "cuda", "mps") or result.get("actual_device") != backend:
         raise ValueError(f"{engine} environment reports an inconsistent backend/device")
     python = Path(result.get("python", ""))
-    if not python.is_absolute() or not python.is_file():
+    if not python.is_absolute() or (require_paths and not python.is_file()):
         raise ValueError(f"{engine} installer did not return an existing absolute Python path")
     model_dir = Path(result.get("model_dir", ""))
-    if not model_dir.is_absolute() or not model_dir.is_dir():
+    if not model_dir.is_absolute() or (require_paths and not model_dir.is_dir()):
         raise ValueError(f"{engine} installer did not return an existing absolute model cache")
     return {key: result.get(key) for key in ("python", "environment", "model_dir", "backend", "actual_device", "device",
                 "profile_id", "package_versions", "torch_hip", "torch_device")}
@@ -454,6 +458,10 @@ class Batch:
         self.runner = Runner(controller, tools.root, args.threads)
         self.input = args.input_dir.resolve()
         self.output = args.output_dir.resolve()
+        self.recovery_root = args.retry_failed_from.resolve() if args.retry_failed_from else None
+        self.recovery_source = None
+        self.previous_files = {}
+        self.previous_engines = {}
         self.configuration = {key: getattr(args, key) for key in (
             "backend", "apollo_strength", "audiosr_strength", "cutoff", "transition", "residual_db",
             "ceiling_dbfs", "remove_dc", "audiosr_steps", "seed", "threads")}
@@ -492,7 +500,7 @@ class Batch:
             self.engines[engine] = {"result": result, "identity": stable, "identity_sha256": identity(stable),
                                     "result_path": str(result_path)}
 
-    def state(self):
+    def state(self, *, require_engines: bool = True):
         path = safe_child(self.output, self.output / "batch-state.json")
         if path.exists():
             if not self.args.resume:
@@ -504,28 +512,33 @@ class Batch:
                 raise ValueError("Resume input-directory mismatch")
             if state.get("configuration_sha256") != self.configuration_sha or state.get("configuration") != self.configuration:
                 raise ValueError("Resume configuration mismatch; choose the original settings or a new output directory.")
+            if state.get("recovery_source") != self.recovery_source:
+                raise ValueError("Resume recovery-source mismatch; retain the same --retry-failed-from source and its unchanged manifests.")
             if state.get("tools_sha256") != self.tools_sha:
                 raise ValueError("Resume tool fingerprint mismatch; use a new output directory for the changed package.")
             self.engines = state["engines"]
-            for engine in ("apollo", "audiosr"):
+            for engine in ("apollo", "audiosr") if require_engines else ():
                 stored = self.engines[engine]
                 marker = Path(stored["result"]["environment"]) / ENVIRONMENT_MARKER
                 current = environment_identity(read_json(marker), engine)
                 if identity(current) != stored["identity_sha256"]:
                     raise ValueError(f"Resume {engine} environment fingerprint mismatch; use a new output directory.")
             return
-        self.install()
+        if require_engines:
+            self.install()
         write_new_json(path, {"kind": "sonora-batch-state", "schema_version": SCHEMA_VERSION,
                              "input_dir": str(self.input), "configuration": self.configuration,
                              "configuration_sha256": self.configuration_sha, "tools_sha256": self.tools_sha,
-                             "tool_fingerprints": self.tool_fingerprints, "engines": self.engines})
+                             "tool_fingerprints": self.tool_fingerprints, "engines": self.engines,
+                             "recovery_source": self.recovery_source})
 
     def verify_artifact(self, root: Path, record: dict):
         path = safe_child(root, Path(record["path"]))
         if fingerprint(path, self.controller) != record:
             raise ValueError(f"Resume output hash mismatch: {path}")
 
-    def resume_manifest(self, folder: Path, path: Path, source: dict) -> dict:
+    def resume_manifest(self, folder: Path, path: Path, source: dict, *, tools_sha: str | None = None) -> dict:
+        expected_tools_sha = self.tools_sha if tools_sha is None else tools_sha
         manifest = read_json(path)
         if manifest.get("kind") != "sonora-batch-file" or manifest.get("schema_version") != SCHEMA_VERSION:
             raise ValueError("Existing per-file manifest is not recognized")
@@ -533,7 +546,7 @@ class Batch:
             raise ValueError("Resume source fingerprint mismatch; original audio changed")
         if manifest.get("configuration_sha256") != self.configuration_sha or manifest.get("configuration") != self.configuration:
             raise ValueError("Resume configuration mismatch in the per-file manifest")
-        if manifest.get("tools_sha256") != self.tools_sha:
+        if manifest.get("tools_sha256") != expected_tools_sha:
             raise ValueError("Resume tool fingerprint mismatch in the per-file manifest")
         stages = manifest.get("stages", [])
         if len(stages) > len(STAGES):
@@ -546,7 +559,7 @@ class Batch:
             saved = read_json(Path(stage["record"]["path"]))
             if saved != {k: value for k, value in stage.items() if k != "record"}:
                 raise ValueError("Resume stage record mismatch")
-            if saved.get("configuration_sha256") != self.configuration_sha or saved.get("tools_sha256") != self.tools_sha:
+            if saved.get("configuration_sha256") != self.configuration_sha or saved.get("tools_sha256") != expected_tools_sha:
                 raise ValueError("Resume stage fingerprint mismatch")
             for artifact in stage["artifacts"]:
                 self.verify_artifact(folder, artifact)
@@ -555,12 +568,12 @@ class Batch:
             upstream = stage["output"]
         return manifest
 
-    def validate_worker(self, records: list[dict], engine: str, output: Path, audio: dict) -> dict:
+    def validate_worker(self, records: list[dict], engine: str, output: Path, audio: dict, *, installed: dict | None = None) -> dict:
         results = [item for item in records if item.get("event") == "result"]
         if len(results) != 1:
             raise RuntimeError(f"Expected exactly one {engine} worker result")
         result = results[0]
-        installed = self.engines[engine]["result"]
+        installed = self.engines[engine]["result"] if installed is None else installed
         if result.get("engine") != engine or Path(result.get("output", "")).absolute() != output:
             raise ValueError("Worker engine/output path mismatch")
         if result.get("actual_device") != installed["backend"] or result.get("backend") != installed["backend"] or result.get("cpu_fallback") is not False:
@@ -584,6 +597,137 @@ class Batch:
             if not isinstance(diagnostics.get(key), list) or any(not isinstance(item, str) for item in diagnostics[key]):
                 raise ValueError(f"Worker candidate diagnostics have invalid {key}")
         return result
+
+    def previous_manifest(self, path: Path) -> dict:
+        """Validate retained results against their original provenance, never relabel it."""
+        relative = path.relative_to(self.input).as_posix()
+        folder = safe_child(self.recovery_root, self.recovery_root / relative)
+        manifest_path = safe_child(folder, folder / "manifest.json")
+        if not manifest_path.is_file():
+            raise ValueError(f"Recovery has no previous per-file manifest for {relative}; refusing an unknown input.")
+        source = fingerprint(path, self.controller)
+        source["relative_path"] = relative
+        manifest = self.resume_manifest(folder, manifest_path, source,
+                                        tools_sha=self.recovery_source["tools_sha256"])
+        if manifest.get("status") not in ("completed", "failed", "interrupted", "running"):
+            raise ValueError(f"Recovery has an unknown previous status for {relative}")
+        if manifest["status"] == "completed" and len(manifest["stages"]) != 4:
+            raise ValueError(f"Recovery completed manifest does not contain all four stages: {relative}")
+
+        def argument(command, name):
+            if not isinstance(command, list) or command.count(name) != 1:
+                raise ValueError(f"Recovery stage command has an invalid {name}")
+            index = command.index(name)
+            if index + 1 >= len(command):
+                raise ValueError(f"Recovery stage command is missing a value for {name}")
+            return command[index + 1]
+
+        for number, stage in enumerate(manifest["stages"]):
+            if stage.get("source_sha256") != source["sha256"]:
+                raise ValueError("Recovery stage source fingerprint is inconsistent")
+            output = Path(stage["output"]["path"])
+            audio = inspect_float_wav(output)
+            result_path = safe_child(folder, Path(stage["result_path"]))
+            artifact_paths = {item["path"] for item in stage["artifacts"]}
+            if str(result_path) not in artifact_paths or file_digest(result_path, self.controller) != stage.get("result_sha256"):
+                raise ValueError("Recovery worker/result provenance is inconsistent")
+            result = read_json(result_path)
+            command = stage.get("command")
+            if Path(argument(command, "--output")).absolute() != output:
+                raise ValueError("Recovery command output differs from its retained WAV")
+            if number % 2 == 0:
+                engine = "apollo" if number == 0 else "audiosr"
+                stored = self.previous_engines[engine]
+                if stage.get("engine_identity_sha256") != stored["identity_sha256"]:
+                    raise ValueError("Recovery worker environment provenance is inconsistent")
+                if argument(command, "--engine") != engine or Path(argument(command, "--input")).absolute() != Path(stage["input"]["path"]):
+                    raise ValueError("Recovery worker command input/engine provenance is inconsistent")
+                validated = self.validate_worker([result], engine, output, audio, installed=stored["result"])
+                if stage.get("candidate_diagnostics") != validated["candidate_diagnostics"]:
+                    raise ValueError("Recovery worker diagnostics differ from the retained manifest")
+            else:
+                report_path = safe_child(folder, Path(stage["report_path"]))
+                if str(report_path) not in artifact_paths or file_digest(report_path, self.controller) != stage.get("report_sha256"):
+                    raise ValueError("Recovery fusion report fingerprint is inconsistent")
+                report = read_json(report_path)
+                if Path(result.get("output", "")).absolute() != output or Path(result.get("report", "")).absolute() != report_path:
+                    raise ValueError("Recovery fusion result output/report path is inconsistent")
+                if report.get("output_pcm_sha256") != audio["pcm_sha256"] or any(
+                        report.get("output", {}).get(key) != audio[key] for key in ("sample_rate", "channels", "frames")):
+                    raise ValueError("Recovery fusion report differs from the retained WAV")
+                candidate = Path(stage["input"]["path"])
+                if Path(argument(command, "--candidate")).absolute() != candidate or report.get("candidate_pcm_sha256") != inspect_float_wav(candidate)["pcm_sha256"]:
+                    raise ValueError("Recovery fusion report used a different candidate")
+                baseline = Path(source["path"]) if number == 1 else Path(manifest["stages"][1]["output"]["path"])
+                if Path(argument(command, "restore")).absolute() != baseline:
+                    raise ValueError("Recovery fusion command used a different baseline")
+                if number == 3 and report.get("input_pcm_sha256") != inspect_float_wav(baseline)["pcm_sha256"]:
+                    raise ValueError("Recovery final fusion did not use the retained Apollo intermediate")
+                expected = {"mode": "full_band" if number == 1 else "high_band",
+                            "strength": self.args.apollo_strength if number == 1 else self.args.audiosr_strength,
+                            "cutoff_hz": self.args.cutoff, "transition_hz": self.args.transition,
+                            "max_residual_db": self.args.residual_db, "ceiling_dbfs": self.args.ceiling_dbfs,
+                            "remove_dc": self.args.remove_dc}
+                options = report.get("options", {})
+                for key, wanted in expected.items():
+                    actual = options.get(key)
+                    matches = (isinstance(actual, (float, int)) and math.isclose(actual, wanted, rel_tol=1e-6, abs_tol=1e-6)
+                               if isinstance(wanted, float) else actual == wanted)
+                    if not matches:
+                        raise ValueError(f"Recovery fusion report used different {key}")
+        if manifest.get("status") == "completed" and manifest.get("final_output") != manifest["stages"][-1]["output"]["path"]:
+            raise ValueError("Recovery completed manifest points to a different final output")
+        return manifest
+
+    def prepare_recovery(self, inputs: list[Path]):
+        if self.recovery_root is None:
+            return
+        state_path = safe_child(self.recovery_root, self.recovery_root / "batch-state.json")
+        state = read_json(state_path)
+        if state.get("kind") != "sonora-batch-state" or state.get("schema_version") != SCHEMA_VERSION:
+            raise ValueError("Recovery source is not a recognized batch state")
+        if state.get("input_dir") != str(self.input):
+            raise ValueError("Recovery input-directory mismatch")
+        if state.get("configuration_sha256") != self.configuration_sha or state.get("configuration") != self.configuration:
+            raise ValueError("Recovery configuration mismatch; use the previous settings.")
+        previous_tools = state.get("tool_fingerprints")
+        if not isinstance(previous_tools, dict) or identity(previous_tools) != state.get("tools_sha256"):
+            raise ValueError("Recovery source tool provenance is inconsistent")
+        registry = previous_tools.get("files", {}).get("engines/models.lock.json", {})
+        current_registry = (self.tools.root / "engines/models.lock.json").read_bytes()
+        registry_lf = current_registry.replace(b"\r\n", b"\n")
+        # Windows release checkout uses CRLF. Only exact line-ending variants
+        # are compatible; JSON whitespace/content changes remain significant.
+        compatible_registry_hashes = {hashlib.sha256(value).hexdigest() for value in
+                                      (current_registry, registry_lf, registry_lf.replace(b"\n", b"\r\n"))}
+        if registry.get("sha256") not in compatible_registry_hashes:
+            raise ValueError("Recovery source model registry differs from the current pinned models")
+        self.previous_engines = state.get("engines", {})
+        for engine in ("apollo", "audiosr"):
+            stored = self.previous_engines.get(engine, {})
+            stable = environment_identity(stored.get("result", {}), engine, require_paths=False)
+            if stable != stored.get("identity") or identity(stable) != stored.get("identity_sha256"):
+                raise ValueError(f"Recovery {engine} environment provenance is inconsistent")
+        self.recovery_source = {"kind": "sonora-batch-retry-source", "schema_version": SCHEMA_VERSION,
+                                "output_dir": str(self.recovery_root), "batch_state": fingerprint(state_path, self.controller),
+                                "configuration_sha256": self.configuration_sha,
+                                "tools_sha256": state["tools_sha256"], "manifests": {}}
+        for path in inputs:
+            self.controller.check()
+            relative = path.relative_to(self.input).as_posix()
+            emit("progress", phase="recovery_verify", relative_input=relative,
+                 message="Checking the previous manifest, retained WAVs and provenance before selecting a retry.")
+            manifest = self.previous_manifest(path)
+            manifest_path = self.recovery_root / relative / "manifest.json"
+            self.recovery_source["manifests"][relative] = fingerprint(manifest_path, self.controller)
+            self.previous_files[relative] = manifest
+
+    def verify_recovery_source(self):
+        if self.recovery_source is None:
+            return
+        for item in (self.recovery_source["batch_state"], *self.recovery_source["manifests"].values()):
+            if fingerprint(Path(item["path"]), self.controller) != item:
+                raise ValueError("Recovery source state/manifest changed; completed prior outputs were not adopted.")
 
     def stage(self, folder: Path, attempt: Path, number: int, source: dict, input_record: dict, stages: list[dict]) -> dict:
         name = STAGES[number]
@@ -679,10 +823,23 @@ class Batch:
 
     def process_file(self, path: Path) -> dict:
         relative = path.relative_to(self.input)
+        previous = self.previous_files.get(relative.as_posix())
+        if previous is not None and previous["status"] == "completed":
+            self.verify_recovery_source()
+            retained = self.previous_manifest(path)
+            emit("progress", phase="file_skipped", relative_input=relative.as_posix(),
+                 message="Verified completed previous outputs; retained their original paths and provenance.")
+            return {"relative_input": relative.as_posix(), "status": "skipped",
+                    "manifest": str(self.recovery_root / relative / "manifest.json"),
+                    "final_output": retained["stages"][-1]["output"]["path"],
+                    "reused_previous_completed": True, "previous_output_dir": str(self.recovery_root),
+                    **review_details(retained["stages"])}
         folder = safe_child(self.output, self.output / relative)
         manifest_path = folder / "manifest.json"
         source = fingerprint(path, self.controller)
         source["relative_path"] = relative.as_posix()
+        if previous is not None and source != previous["source"]:
+            raise ValueError("Recovery source input changed after selection")
         previous_sha = None
         if manifest_path.exists():
             if not self.args.resume:
@@ -699,6 +856,12 @@ class Batch:
             manifest = {"kind": "sonora-batch-file", "schema_version": SCHEMA_VERSION,
                         "status": "running", "source": source, "configuration": self.configuration,
                         "configuration_sha256": self.configuration_sha, "tools_sha256": self.tools_sha, "stages": []}
+            if previous is not None:
+                manifest["retry_source"] = {"output_dir": str(self.recovery_root),
+                                             "manifest": self.recovery_source["manifests"][relative.as_posix()],
+                                             "previous_status": previous["status"],
+                                             "completed_stages_in_previous_attempt": len(previous["stages"]),
+                                             "previous_stages_reused": False}
         attempt_number = 1
         while (folder / f"attempt-{attempt_number:04d}").exists() or (folder / f"attempt-{attempt_number:04d}").is_symlink():
             attempt_number += 1
@@ -731,7 +894,14 @@ class Batch:
             raise ValueError("Input must be a directory, and output must be a different directory.")
         if self.args.output_dir.is_symlink() or (hasattr(self.args.output_dir, "is_junction") and self.args.output_dir.is_junction()):
             raise ValueError("Output directory must not be a symlink/junction")
-        inputs, warnings = discover_inputs(self.input, self.output, self.args.recursive)
+        if self.recovery_root is not None:
+            if not self.recovery_root.is_dir() or self.args.retry_failed_from.is_symlink() or (
+                    hasattr(self.args.retry_failed_from, "is_junction") and self.args.retry_failed_from.is_junction()):
+                raise ValueError("Recovery output must be an existing non-linked batch directory")
+            if self.output == self.recovery_root or self.output.is_relative_to(self.recovery_root) or self.recovery_root.is_relative_to(self.output):
+                raise ValueError("Recovery requires a separate output directory, outside the previous output tree")
+        inputs, warnings = discover_inputs(self.input, self.output, self.args.recursive,
+                                           (self.recovery_root,) if self.recovery_root else ())
         for message in warnings:
             emit("warning", message=message)
         self.output.mkdir(parents=True, exist_ok=True)
@@ -740,7 +910,8 @@ class Batch:
                    "processed": 0, "skipped": 0, "failed": 0, "interrupted": 0, "blocked": 0,
                    "executed_stages": 0, "review_required": 0, "quality_note": QUALITY_NOTE,
                    "files": self.results, "configuration": self.configuration}
-        with output_lock(self.output):
+        recovery_lock = output_lock(self.recovery_root, create=False) if self.recovery_root else nullcontext()
+        with output_lock(self.output), recovery_lock:
             runs = make_directory(self.output, self.output / "batch-runs")
             self.run_dir = safe_child(runs, runs / uuid.uuid4().hex)
             self.run_dir.mkdir(exist_ok=False)
@@ -749,7 +920,11 @@ class Batch:
                 if not inputs:
                     raise ValueError("No WAV files found in the selected input directory. Check the path or use --recursive for subfolders.")
                 else:
-                    self.state()
+                    self.prepare_recovery(inputs)
+                    if self.recovery_source is not None:
+                        summary["retry_failed_from"] = self.recovery_source
+                    require_engines = any(self.previous_files.get(path.relative_to(self.input).as_posix(), {}).get("status") != "completed" for path in inputs)
+                    self.state(require_engines=require_engines)
                 for path in inputs:
                     self.controller.check()
                     try:
@@ -776,6 +951,7 @@ class Batch:
                         break
                 if summary["failed"]:
                     summary["status"] = "failed"
+                self.verify_recovery_source()
             except Interrupted as error:
                 summary.update(status="interrupted", error=str(error))
                 emit("error", message=str(error), interrupted=True)
@@ -798,6 +974,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--input-dir", type=Path, required=True)
     result.add_argument("--output-dir", type=Path, required=True)
     result.add_argument("--package-dir", type=Path, default=Path(__file__).resolve().parents[1])
+    result.add_argument("--retry-failed-from", type=Path,
+                        help="Read-only previous batch output: retain verified completed tracks, recompute incomplete tracks in a separate output directory")
     result.add_argument("--backend", choices=("auto", "cpu", "rocm", "cuda", "mps"), default="auto")
     for name in ("recursive", "resume", "fail-fast", "remove-dc"):
         result.add_argument("--" + name, action="store_true")

@@ -84,6 +84,30 @@ class BatchProtocolContracts(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(RuntimeError):
                 ci_batch.validate_stale_rejection(wrong)
 
+    def test_completed_recovery_requires_explicit_old_output_references(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            previous = root / "Previous results"
+            original = {"files": [{"relative_input": name,
+                                    "manifest": str(previous / name / "manifest.json"),
+                                    "final_output": str(previous / name / "attempt-0001" / "04-final.wav")}
+                                   for name in self.inputs]}
+            execution = self.execution(resume=True)
+            result = execution["results"][0]
+            result["retry_failed_from"] = {"root": str(previous)}
+            for item, old in zip(result["files"], original["files"]):
+                item.update(old, reused_previous_completed=True, previous_output_dir=str(previous))
+            with patch.object(ci_batch, "json_read", return_value={}), \
+                    patch.object(ci_batch, "validate_retained_diagnostics", return_value={}):
+                ci_batch.validate_completed_recovery(execution, self.inputs, original, previous)
+                for field, value in (("reused_previous_completed", False),
+                                     ("previous_output_dir", str(root / "wrong")),
+                                     ("final_output", str(root / "rewritten.wav"))):
+                    wrong = copy.deepcopy(execution)
+                    wrong["results"][0]["files"][0][field] = value
+                    with self.subTest(field=field), self.assertRaises(RuntimeError):
+                        ci_batch.validate_completed_recovery(wrong, self.inputs, original, previous)
+
 
 class BatchChainContracts(unittest.TestCase):
     def setUp(self):

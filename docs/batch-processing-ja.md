@@ -96,6 +96,27 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\batch_restore.
 
 途中まで書かれた未完了の成果物は保持し、再試行を区別して記録します。処理中の音源や出力フォルダーを別アプリから編集しないでください。出力先を入力の配下に置いた場合も、出力側のWAVを次の入力として再帰的に取り込まないよう除外します。
 
+## アプリ更新後に、失敗した曲だけを再処理する
+
+v0.2.5以降は `-RetryFailedFrom`（nativeでは `--retry-failed-from`）で、以前の出力先を参照できます。**入力先・処理設定は以前と同じにし、新しい別の出力先を指定**します。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\batch_restore.ps1 `
+  -InputDir "D:\Suno\WAV" `
+  -OutputDir "D:\Suno\Restored-v025" `
+  -RetryFailedFrom "D:\Suno\Restored" `
+  -Backend rocm `
+  -Recursive
+```
+
+旧出力のstate・各曲manifest・入力原本・完成済み各段の成果物・モデル情報を照合します。完成している曲は旧成果物を参照してスキップします。未完了の曲は、現行版のApollo候補生成から最終融合まで4段階を新出力へ再実行します。旧Apollo中間WAVを新コードの成果物として扱うことはありません。
+
+旧出力先のファイルは保持します。全曲の最終成果物の場所は、新しい `batch-runs/<実行ID>/summary.json` の各曲の `final_output` を確認してください。完成済み曲は旧出力、今回修復した曲は新出力を指します。
+
+この再処理をさらに中断・再開するときは、上のコマンドに `-Resume` を追加します。その場合も同じ `-RetryFailedFrom` と設定を指定します。旧出力のmanifestや音声が途中で変更されているときは、不一致を報告します。manifestやhashを手動で書き換える操作は不要です。
+
+`-Resume` 単独は同じコード・設定での再開に使います。アプリを更新して使用コードが変わった場合は、上記の別出力先への再処理を使ってください。新しい設定で全曲を比較したい場合は、`-RetryFailedFrom` を付けずに別の出力先で通常実行します。
+
 ## エラーと品質確認
 
 個別ファイルの処理に失敗した場合は記録を残し、既定では次のファイルへ進みます。一つでも失敗すれば全体の終了コードは成功になりません。最初の失敗で止める場合は `--fail-fast` を使います。環境やモデルの導入に失敗した場合は、その原因を解決してから再実行します。

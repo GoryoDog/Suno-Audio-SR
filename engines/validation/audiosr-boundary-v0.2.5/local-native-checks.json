@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-12T07:16:07.112873+00:00",
+  "scope": "Linux actual-source harness includes repository batch.rs/process.rs/runtime.rs; independent harness Cargo.lock, not the complete packaged desktop",
+  "native_tests": {
+    "passed": 2,
+    "failed": 0,
+    "filtered": 9,
+    "test_names": [
+      "batch::tests::arguments_preserve_directories_negative_values_and_explicit_backend",
+      "batch::tests::actual_python_receives_literal_arguments_and_exit_status_is_preserved"
+    ],
+    "log_sha256": "579f507985a321dabfbbdd38cec9990f635449bc5c536db5225565d3ff236111"
+  },
+  "clippy": {
+    "command": "cargo clippy --all-targets -- -D warnings",
+    "exit_code": 0,
+    "log_sha256": "c92508a29848820f033cd2ea015c85dde0953c88b07cc967ce34b7c08f610549"
+  },
+  "workspace_format_check": "passed",
+  "workflow_yaml": "parsed",
+  "embedded_python_blocks_parsed": 6,
+  "current_cli_locked_build": "sonora-cli 0.2.5 built successfully using repository Cargo.lock",
+  "rust_toolchain": "1.100.1",
+  "physical_radeon_gpu_tested": false,
+  "source_files_sha256": {
+    "crates/sonora-desktop/src/batch.rs": "a9aa0f203e16fc41e233b9d789042b04c14d8284639dd2580eaf7b5f6cfd565b",
+    "crates/sonora-desktop/src/process.rs": "7ef7c5f89c6013d0918d6650b7e020ffaad9c68d50bc1d4028f42a8275d6e178",
+    "crates/sonora-desktop/src/runtime.rs": "3c99bfe7727e947d8090100d762c9e86ef163149e1b428f2006ed9f1e78b648d",
+    ".github/workflows/ci-release.yml": "c045c06e51a3d25b1570c790db69a8f7126bbc1b5017657a1ef71fd0a086fa55",
+    "Cargo.lock": "69c4210380f4e02cebaff468e47f6c97800c6d4e4d96b4090ce320e6ea1a34bb"
+  }
+}

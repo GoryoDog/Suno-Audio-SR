@@ -681,6 +681,16 @@ jobs:
           Default fusion strengths are 0.25 for each stage, with AudioSR's usual 50 steps. Choose the cutoff from an actual bandwidth deficit: applying SR to already natural high frequencies can change sound without improving it. See `docs/batch-processing-ja.md` and `docs/processing-order-ja.md` for commands, outputs, resume and comparison guidance.
 
           '''
+          if tag == 'v0.2.5':
+              hotfix_note = '''## AudioSR low-frequency chunk fix and failed-only recovery
+
+          Fix the upstream AudioSR preprocessing path that mapped inferred bandwidth below 1 kHz to a 24 kHz cutoff at a 48 kHz sample rate, then attempted to build an invalid digital IIR filter. The full-Nyquist sentinel now uses identity lowpass conditioning, while non-silent low-frequency chunks still run neural inference. Ordinary valid-cutoff behavior, random-number consumption, model weights and managed environment pins are preserved.
+
+          The repair is scoped to the application's AudioSR pipeline; installed package files are not rewritten. Candidate provenance records the preprocessing policy and boundary handling. Actual-upstream regressions cover low-frequency, silent/DC, quiet, short and ordinary signals on Linux, Windows and the Windows AMD wheel. Linux also runs a real two-chunk, default-50-step checkpoint case whose low-frequency tail failed in the old preprocessing path.
+
+          Use `--retry-failed-from OLD_OUTPUT` (PowerShell `-RetryFailedFrom`) with a separate new output directory after upgrading. Completed older results are verified and referenced without re-running inference; incomplete tracks are recomputed through all four stages using the current package. Old outputs remain unchanged. Normal `--resume` continues to require matching tools and settings. See `docs/batch-processing-ja.md` and `docs/validation-v0.2.5.md`.
+
+          '''
           notes = f'''# Sonora Restore {tag}
 
           Native Rust desktop and command-line application for conservative music restoration.
