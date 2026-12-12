@@ -10,7 +10,7 @@ description = "Conservative, auditable music restoration and candidate fusion"
 [dependencies]
 anyhow.workspace = true
 serde.workspace = true
-sha2 = "0.10.9"
+sha2 = "0.11.3"
 hound = "3.5.1"
 rustfft = "6.2.0"
 symphonia = { version = "0.5.4", features = ["all"] }
