@@ -1,0 +1,574 @@
+{
+  "schema_version": 2,
+  "utc_time": "2026-12-12T07:29:26.849649+00:00",
+  "status": "passed",
+  "purpose": "Real official checkpoint -> Rust FullBand and HighBand execution/preservation; no perceptual quality, recovered truth, or speed ranking",
+  "engine": "audiosr",
+  "requested_device": "cpu",
+  "environment": {
+    "platform": "Linux",
+    "machine": "x86_64",
+    "driver_python": "3.12.16",
+    "numpy": "1.26.4",
+    "threads": 4,
+    "engine_interpreter": {
+      "python": "3.12.16",
+      "packages": {
+        "audiosr": "0.0.7+sonora.4",
+        "numpy": "1.26.4",
+        "scipy": "1.13.1",
+        "soundfile": "0.13.1",
+        "librosa": "0.10.2.post1",
+        "numba": "0.60.0",
+        "matplotlib": "3.9.4",
+        "torch": "2.9.1+cpu",
+        "torchaudio": "2.9.1+cpu",
+        "torchvision": "0.24.1+cpu",
+        "transformers": "4.56.2",
+        "huggingface-hub": "0.35.3"
+      },
+      "audiosr_compatibility_distribution": {
+        "checkpoint_tensors_changed": false,
+        "generative_network_layers_changed": false,
+        "metadata_changes": [
+          "Version and summary explicitly mark a derivative build",
+          "Declare supported Python and pinned inference dependencies",
+          "Omit unused Gradio demo dependency and upstream command entry point",
+          "Regenerate wheel RECORD for every member"
+        ],
+        "name": "audiosr",
+        "requires_dist": [
+          "torch>=2.8,<2.10",
+          "torchaudio>=2.8,<2.10",
+          "torchvision>=0.23,<0.25",
+          "numpy==1.26.4",
+          "scipy==1.13.1",
+          "soundfile==0.13.1",
+          "librosa==0.10.2.post1",
+          "numba==0.60.0",
+          "einops==0.8.1",
+          "transformers==4.56.2",
+          "huggingface-hub==0.35.3",
+          "torchlibrosa==0.1.0",
+          "timm==1.0.15",
+          "PyYAML==6.0.2",
+          "tqdm==4.67.1",
+          "pandas==2.2.3",
+          "chardet==5.2.0",
+          "Unidecode==1.4.0",
+          "phonemizer==3.3.0",
+          "progressbar2==4.5.0",
+          "ftfy==6.3.1",
+          "matplotlib==3.9.4"
+        ],
+        "schema_version": 1,
+        "source_changes": [
+          {
+            "after_sha256": "e1155eb0af05319477d260fa38203d1e010666a2e78d2034fe143a603647c968",
+            "before_sha256": "6f289478fb16ad1c62d0c640b1466f7b1bcc9d91b6bf91f51775c63b53bdbd01",
+            "path": "audiosr/utils.py",
+            "reason": "Decode staged float WAV using SoundFile rather than TorchCodec"
+          },
+          {
+            "after_sha256": "7c3f11c35dc355384a1279f68b219978965801a4b93a111500bc76b2c10bd57b",
+            "before_sha256": "205b82f3cdbafe08fba29451c10fc9bc454a2b8f160c3fb4f93b286d16631571",
+            "path": "audiosr/latent_diffusion/models/ddpm.py",
+            "reason": "Omit unused CLAP evaluation module; no sampling/forward references"
+          },
+          {
+            "after_sha256": "46bc85e2fcb23242e563876618471d4aa415bf9e22752933cfe91706f21294fc",
+            "before_sha256": "4be8691987e025473eac0eb3e30d55c6bd6545afcaad3ef398321226cf94d9a7",
+            "path": "audiosr/clap/training/data.py",
+            "reason": "Make unused text tokenizer lazy so import does not download RoBERTa"
+          },
+          {
+            "after_sha256": "c35e29f0d788546dd4d790e226c300a9ba8712ad5f7fd979ac5135f270620a3a",
+            "before_sha256": "b3fe443efc349c5d2585410aaed513786cb65dcb733d81ccbc8a4daf7a89f1aa",
+            "path": "audiosr/latent_diffusion/modules/encoders/modules.py",
+            "reason": "Defer unused CLAP training imports so inference supports PyTorch without distributed"
+          }
+        ],
+        "supported_scope": "Sonora local inference adapter; upstream training/demo/CLI excluded",
+        "unused_clap_evaluation_module_removed": true,
+        "unused_clap_training_imports_deferred": true,
+        "upstream_license": "MIT (retained)",
+        "upstream_version": "0.0.7",
+        "upstream_wheel_sha256": "05794f995ab42458216eb302dd9768c1c1e535091ee54e9e09f69a60eaad96e2",
+        "upstream_wheel_url": "https://files.pythonhosted.org/packages/7e/12/e53ffbe19d52d544ab7bcc4f1e0a691fd6ed5e4dc342ebc5a30fcbe519bf/audiosr-0.0.7-py3-none-any.whl",
+        "version": "0.0.7+sonora.4"
+      }
+    },
+    "cli": "sonora-cli 0.2.5"
+  },
+  "private_audio_used": false,
+  "fixture": {
+    "version": "nonperiodic-stereo-chirps-transients-v1",
+    "seed": 42,
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 96000,
+    "seconds": 2.0,
+    "pcm_sha256": "15f160c07b1859447285091e881dd02a655658e08fe5368b7b4ad940ffc866aa",
+    "sample_peak": 0.3199999928474426,
+    "rms": 0.0753075926378747,
+    "side_rms": 0.028098991084074966
+  },
+  "requested_overrides": {
+    "steps": null,
+    "chunk_seconds": null,
+    "overlap_seconds": null,
+    "context_seconds": null
+  },
+  "limitations": [
+    "Synthetic fixture only; no listening test or proof of improved generated music.",
+    "One global delay/gain correction does not prove local transient/phase alignment.",
+    "Mono SR Side preservation is a sample-domain invariant after linked gain, not unchanged perceived width.",
+    "Actual audio-device playback and real window interaction are not tested here."
+  ],
+  "negative_controls": {
+    "unrelated": {
+      "rejected": true,
+      "reason_matched": "does not reliably match",
+      "no_output_or_report_published": true
+    },
+    "nonfinite": {
+      "rejected": true,
+      "reason_matched": "NaN or infinity",
+      "no_output_or_report_published": true
+    },
+    "duration": {
+      "rejected": true,
+      "reason_matched": "length differs",
+      "no_output_or_report_published": true
+    }
+  },
+  "execution": {
+    "wall_seconds": 70.14,
+    "exit_code": 0,
+    "sampled_worker_peak_rss_mib": 4809.23828125,
+    "rss_method": "Linux /proc sampled every <=0.25s; not process-tree or allocator peak"
+  },
+  "worker_result": {
+    "event": "result",
+    "sample_rate": 48000,
+    "requested_device": "cpu",
+    "actual_device": "cpu",
+    "backend": "cpu",
+    "device": "cpu",
+    "torch_device": "cpu",
+    "torch_version": "2.9.1+cpu",
+    "torch_cuda_version": null,
+    "torch_hip_version": null,
+    "torch_hip": null,
+    "gpu_name": null,
+    "gpu_arch": null,
+    "cpu_fallback": false,
+    "fallback_reason": null,
+    "fft_device": "cpu",
+    "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+    "kernel_probe": {
+      "passed": true,
+      "neural": {
+        "passed": true,
+        "device": "cpu",
+        "operations": [
+          "matmul",
+          "conv1d",
+          "group_norm",
+          "silu",
+          "conv2d",
+          "scaled_dot_product_attention"
+        ]
+      },
+      "fft": {
+        "passed": true,
+        "device": "cpu",
+        "fft_sizes": [
+          882,
+          1024,
+          2048
+        ],
+        "roundtrip_max_error": 4.76837158203125e-07
+      },
+      "physical_gpu_tested": false
+    },
+    "channels": 1,
+    "frames": 96000,
+    "candidate_diagnostics": {
+      "schema_version": 1,
+      "purpose": "Signal consistency diagnostics only; absence of flags does not establish perceptual quality.",
+      "engine": "audiosr",
+      "sample_rate": 48000,
+      "method": {
+        "name": "uniformly_sampled_welch_mid",
+        "fft_size": 4096,
+        "window_frames": 4096,
+        "windows_per_signal": 24,
+        "max_windows": 128,
+        "channels": "mono Mid",
+        "whole_track_coverage": true,
+        "limitation": "Uniformly sampled windows can miss brief artifacts; phase and local timing are not assessed."
+      },
+      "reference": {
+        "sampled_mid_power": 0.004790586234687374,
+        "sampled_mid_rms": 0.0692140609608147,
+        "bands": [
+          {
+            "lower_hz": 0.0,
+            "upper_hz": 2000.0,
+            "power": 0.004377975487593556,
+            "power_fraction": 0.9138705104385321
+          },
+          {
+            "lower_hz": 2000.0,
+            "upper_hz": 6000.0,
+            "power": 0.00035213696205195694,
+            "power_fraction": 0.07350602719605084
+          },
+          {
+            "lower_hz": 6000.0,
+            "upper_hz": 12000.0,
+            "power": 6.047378504038698e-05,
+            "power_fraction": 0.012623462365109351
+          },
+          {
+            "lower_hz": 12000.0,
+            "upper_hz": 24000.0,
+            "power": 1.4742555379162845e-15,
+            "power_fraction": 3.0774011064482844e-13
+          }
+        ],
+        "ac_power_above_80hz": 0.004766149839268778,
+        "high_band_lower_hz": 12000.0,
+        "high_band_fraction_of_ac_power": 3.0931791648045727e-13
+      },
+      "candidate": {
+        "sampled_mid_power": 0.004327668574717469,
+        "sampled_mid_rms": 0.06578501785906475,
+        "bands": [
+          {
+            "lower_hz": 0.0,
+            "upper_hz": 2000.0,
+            "power": 0.0037131552269058406,
+            "power_fraction": 0.8580036023549362
+          },
+          {
+            "lower_hz": 2000.0,
+            "upper_hz": 6000.0,
+            "power": 0.0003129159665923115,
+            "power_fraction": 0.07230589893606633
+          },
+          {
+            "lower_hz": 6000.0,
+            "upper_hz": 12000.0,
+            "power": 9.087285572948172e-05,
+            "power_fraction": 0.0209981088340191
+          },
+          {
+            "lower_hz": 12000.0,
+            "upper_hz": 24000.0,
+            "power": 0.00021072452548983526,
+            "power_fraction": 0.048692389874978446
+          }
+        ],
+        "ac_power_above_80hz": 0.004307174290223299,
+        "high_band_lower_hz": 12000.0,
+        "high_band_fraction_of_ac_power": 0.048924076735912765
+      },
+      "configured_input_band_shape": {
+        "lower_hz": 80.0,
+        "upper_hz": 9600.0,
+        "interpretation": "Configured input-band spectral comparison; not an upstream preservation invariant.",
+        "available": true,
+        "bucket_width_hz": 250.0,
+        "reference_power": 0.004762525132608249,
+        "candidate_power": 0.004053824014372262,
+        "relative_gain_db": -0.6997238946635732,
+        "normalized_total_variation": 0.008701258088617238,
+        "energy_weighted_log_shape_rmse_db": 0.11040468321783178
+      },
+      "warning_thresholds": {
+        "high_band_min_fraction": 0.95,
+        "high_band_min_fraction_increase": 0.5,
+        "shape_min_total_variation": 0.6,
+        "shape_min_log_rmse_db": 12.0
+      },
+      "flags": [],
+      "warnings": []
+    },
+    "engine": "audiosr",
+    "model_revision": "74a47f49061a1e788e968cc43ad45c0b6243f37d",
+    "weights_sha256": [
+      "8a3506b9619ed32435ce2c115604750c7bddb5ad8502be7b1a3131bde878aa01"
+    ],
+    "provenance": {
+      "source_repository": "haoheliu/versatile_audio_super_resolution",
+      "source_revision": "audiosr==0.0.7",
+      "model_repository": "haoheliu/audiosr_basic",
+      "model_revision": "74a47f49061a1e788e968cc43ad45c0b6243f37d",
+      "weights_sha256": [
+        "8a3506b9619ed32435ce2c115604750c7bddb5ad8502be7b1a3131bde878aa01"
+      ],
+      "code_license": "MIT",
+      "weights_license": "Apache-2.0",
+      "adapter": {
+        "package_version": "0.0.7+sonora.4",
+        "checkpoint_mmap": true,
+        "checkpoint_assign": true,
+        "unused_clap_keys": 507,
+        "unused_ema_keys": 1106,
+        "unused_conditioning_synthesis_keys": 396,
+        "conditioning_encoder": "Official Encoder class and inherited AutoencoderKL.encode; original encoder/quant_conv checkpoint tensors.",
+        "diffusion_weights": "Original checkpoint model.*; no EMA substitution.",
+        "latent_scale_factor": 0.3342401385307312,
+        "conditioning_scale_factor": 0.3342401385307312,
+        "conditioning_scale_shared_reference": true,
+        "lowpass_preprocessing": {
+          "policy": "audiosr-0.0.7-nyquist-conditioning-identity-v1",
+          "stage": "waveform_lowpass_conditioning_before_diffusion",
+          "normal_filter_calls": 1,
+          "identity_conditioning_calls": 0,
+          "identity_estimate_min_hz": null,
+          "identity_estimate_max_hz": null,
+          "identity_reason": "The official below-1000-Hz fallback requests the 24000-Hz Nyquist endpoint; additional lowpass is identity. Neural inference is retained.",
+          "filter_choice_rng_preserved": true,
+          "installed_modules_modified": false
+        },
+        "output_level_policy": "Upstream normalizes both input and generated output to peak 0.5; adapter restores input peak scale and DC, not the original waveform's exact gain envelope.",
+        "missing_keys": []
+      }
+    },
+    "seed": 42,
+    "steps": 50,
+    "chunk_seconds": 4.096,
+    "overlap_seconds": 1.024,
+    "context_seconds": 0.512,
+    "elapsed_seconds": 65.565,
+    "version": "0.2.5",
+    "note": "Candidate only. Model execution is not a perceptual-quality guarantee; audition with the original."
+  },
+  "backend_validation": {
+    "requested_device": "cpu",
+    "actual_device": "cpu",
+    "backend": "cpu",
+    "torch_device": "cpu",
+    "torch_version": "2.9.1+cpu",
+    "torch_cuda_version": null,
+    "torch_hip_version": null,
+    "gpu_name": null,
+    "gpu_arch": null,
+    "cpu_fallback": false,
+    "fallback_reason": null,
+    "fft_device": "cpu",
+    "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+    "kernel_probe": {
+      "passed": true,
+      "neural": {
+        "passed": true,
+        "device": "cpu",
+        "operations": [
+          "matmul",
+          "conv1d",
+          "group_norm",
+          "silu",
+          "conv2d",
+          "scaled_dot_product_attention"
+        ]
+      },
+      "fft": {
+        "passed": true,
+        "device": "cpu",
+        "fft_sizes": [
+          882,
+          1024,
+          2048
+        ],
+        "roundtrip_max_error": 4.76837158203125e-07
+      },
+      "physical_gpu_tested": false
+    }
+  },
+  "candidate_spectral_validation": {
+    "passed": true,
+    "applicable": true,
+    "flags": [],
+    "scope": "Gross-corruption regression for the synthetic SR fixture only",
+    "perceptual_quality_verified": false
+  },
+  "audiosr_conditioning_validation": {
+    "passed": true,
+    "latent_scale_factor": 0.3342401385307312,
+    "conditioning_scale_factor": 0.3342401385307312,
+    "shared_reference_after_load_and_device_placement": true
+  },
+  "candidate_checks": {
+    "finite": true,
+    "expected_rate_frames_channels": true,
+    "non_silent": true,
+    "non_identity": true,
+    "unaligned_difference_rms": 0.01723835155326565,
+    "rms": 0.06630808134091415,
+    "pcm_sha256": "e42a4501cfae8b0c7d2ba1b367824ea9b0024adcdd0f08950ec62762b537b154"
+  },
+  "configuration": {
+    "default_steps": 50,
+    "default_chunk_seconds": 4.096,
+    "default_overlap_seconds": 1.024,
+    "default_context_seconds": 0.512,
+    "default_steps_and_blocks_used": true,
+    "worker_model_block_frames_including_context": 245760,
+    "fixture_shorter_than_default_retained_chunk": true,
+    "worker_padding": "Real neighboring context; reflect padding when the recording ends; cropped and normalized overlap-add",
+    "upstream_padded_seconds_per_block": 5.12,
+    "upstream_padding_audit": "audiosr0.0.7 utils.read_wav_file: pad to a multiple of 5.12s; latent_t_size follows input features",
+    "input_bandwidth_preparation": "Mono Mid is resampled down to 24kHz and back to 48kHz before AudioSR; upstream also detects/conditions the low-pass band",
+    "upstream_retained_band": "Mel replacement and waveform postprocessing; waveform is normalized to 0.5 peak, then adapter restores source peak scale"
+  },
+  "fusion": {
+    "full-band": {
+      "checks": {
+        "finite": true,
+        "source_rate_frames_channels_preserved": true,
+        "nonzero_residual": true,
+        "difference_rms_after_linked_gain": 0.004267580519904471,
+        "residual_rms_below_10khz": 0.0013059964684212443,
+        "residual_rms_above_14khz": 0.003401577647550707,
+        "side_preservation_required": true,
+        "side_max_absolute_error_after_linked_gain": 7.450580596923828e-09,
+        "sample_peak": 0.32362163066864014,
+        "sample_peak_ceiling_met": true
+      },
+      "rust_report": {
+        "version": "0.2.5",
+        "input_pcm_sha256": "b2ae8437f880d94dbe403e54dd87dcafb5328202040b34551a50751959be6498",
+        "candidate_pcm_sha256": "715b4604aec37b5207bf866de65020f73653f32b5f04191174da5c62529af9b9",
+        "output_pcm_sha256": "c1f5597251cbabea31fd393bd0c2ffe900094d0ebf7d552ea500cca145dc3f9c",
+        "input": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 96000,
+          "duration_seconds": 2.0,
+          "peak_dbfs": -9.897000627746644,
+          "rms_dbfs": -22.46322470586619,
+          "dc_offset": [
+            -0.00023299805007019595,
+            -0.0003708885974714425
+          ],
+          "near_clip_percent": 0.0,
+          "stereo_correlation": 0.7215588172795052,
+          "side_to_mid_db": -7.911878730077091,
+          "bandwidth_hz": 8027.3438,
+          "spectral_centroid_hz": 834.67847
+        },
+        "output": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 96000,
+          "duration_seconds": 2.0,
+          "peak_dbfs": -9.799249162327811,
+          "rms_dbfs": -22.448809270355095,
+          "dc_offset": [
+            -0.0002352171312735057,
+            -0.00037310768506282934
+          ],
+          "near_clip_percent": 0.0,
+          "stereo_correlation": 0.7224815104989107,
+          "side_to_mid_db": -7.928621199367009,
+          "bandwidth_hz": 8742.1875,
+          "spectral_centroid_hz": 877.1882
+        },
+        "options": {
+          "mode": "full_band",
+          "strength": 0.25,
+          "cutoff_hz": 12000.0,
+          "transition_hz": 2000.0,
+          "max_residual_db": -12.0,
+          "remove_dc": false,
+          "ceiling_dbfs": -1.0
+        },
+        "alignment_samples": 0,
+        "candidate_gain_db": 0.7269549267010661,
+        "output_gain_db": 0.0,
+        "residual_rms_dbfs": -47.39636551899422,
+        "warnings": [
+          "Measurements are consistency diagnostics, not a perceptual quality score.",
+          "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+          "Full-band fusion is experimental: vocals, transients, phase and stereo image may change."
+        ]
+      }
+    },
+    "high-band": {
+      "checks": {
+        "finite": true,
+        "source_rate_frames_channels_preserved": true,
+        "nonzero_residual": true,
+        "difference_rms_after_linked_gain": 0.0036347866088341017,
+        "residual_rms_below_10khz": 1.457879372964678e-06,
+        "residual_rms_above_14khz": 0.00349619543189551,
+        "side_preservation_required": true,
+        "side_max_absolute_error_after_linked_gain": 7.450580596923828e-09,
+        "sample_peak": 0.3245534896850586,
+        "sample_peak_ceiling_met": true
+      },
+      "rust_report": {
+        "version": "0.2.5",
+        "input_pcm_sha256": "b2ae8437f880d94dbe403e54dd87dcafb5328202040b34551a50751959be6498",
+        "candidate_pcm_sha256": "715b4604aec37b5207bf866de65020f73653f32b5f04191174da5c62529af9b9",
+        "output_pcm_sha256": "a1a27d9c0669f7e44826fe25dd03a77c3f3540ef120be0b61305dadd14e2b9f9",
+        "input": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 96000,
+          "duration_seconds": 2.0,
+          "peak_dbfs": -9.897000627746644,
+          "rms_dbfs": -22.46322470586619,
+          "dc_offset": [
+            -0.00023299805007019595,
+            -0.0003708885974714425
+          ],
+          "near_clip_percent": 0.0,
+          "stereo_correlation": 0.7215588172795052,
+          "side_to_mid_db": -7.911878730077091,
+          "bandwidth_hz": 8027.3438,
+          "spectral_centroid_hz": 834.67847
+        },
+        "output": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 96000,
+          "duration_seconds": 2.0,
+          "peak_dbfs": -9.774274337169754,
+          "rms_dbfs": -22.45311917000171,
+          "dc_offset": [
+            -0.00023300431000033465,
+            -0.00037089486834020137
+          ],
+          "near_clip_percent": 0.0,
+          "stereo_correlation": 0.7222059643140545,
+          "side_to_mid_db": -7.923616506105083,
+          "bandwidth_hz": 8859.375,
+          "spectral_centroid_hz": 876.59283
+        },
+        "options": {
+          "mode": "high_band",
+          "strength": 0.25,
+          "cutoff_hz": 12000.0,
+          "transition_hz": 2000.0,
+          "max_residual_db": -12.0,
+          "remove_dc": false,
+          "ceiling_dbfs": -1.0
+        },
+        "alignment_samples": 0,
+        "candidate_gain_db": 0.7269549267010661,
+        "output_gain_db": 0.0,
+        "residual_rms_dbfs": -48.79042161261468,
+        "warnings": [
+          "Measurements are consistency diagnostics, not a perceptual quality score.",
+          "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+          "High-band mode preserves the original side signal before optional DC correction and linked output gain. Added mid content can still change perceived width.",
+          "The protected band uses a windowed spectral mask; finite-window transition leakage is possible."
+        ]
+      }
+    }
+  }
+}

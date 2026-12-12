@@ -2,7 +2,7 @@
 
 ## 何が起きていたか
 
-AudioSR候補生成の途中で `ValueError: Digital filter critical frequencies must be 0 < Wn < 1` が発生し、候補WAVと最終WAVを確定できない問題を修正します。Apollo候補とApollo融合まで完了していても、後続のAudioSRが低帯域の区間に入ると停止する経路でした。
+AudioSR候補生成の途中で `ValueError: Digital filter critical frequencies must be 0 < Wn < 1` が発生し、候補WAVと最終WAVを確定できない問題を修正しました。Apollo候補とApollo融合まで完了していても、後続のAudioSRが低帯域の区間に入ると停止する経路でした。
 
 固定版AudioSR 0.0.7の `lowpass_filtering_prepare_inference` は、STFTから推定した上限周波数が1 kHz未満の場合、追加ローパス処理を諦める意図でcutoffを24 kHzに置き換えます。処理レートは48 kHzなので、この値はNyquist周波数そのものです。デジタルIIR設計へ渡す正規化値は `24000 / (48000 / 2) = 1` となり、SciPyが要求する開区間 `0 < Wn < 1` から外れます。
 
@@ -77,6 +77,55 @@ workerのprovenanceに `lowpass_preprocessing` を追加しました。policy、
 
 WindowsとLinuxの既存実batch chainに、完成済み結果の再利用試験を追加しました。配布packageを別の場所へコピーして使用コードのpath identityを変え、別の新出力先で完成済み2曲を参照します。推論・融合0回、旧成果物のbytes／mtime不変、新出力先での追加resume成功を求めます。Windowsは同梱PowerShell wrapperを使います。この試験はpackageの移動を実際に検証するもので、旧版からの更新を装った版番号の改変は行いません。
 
-公開は従来どおり、native 3 OS、実モデル4種類×2 OS、Windows AMD wheel、実batch 2 OS、公開処理の全15ジョブをgateにします。検証済みソース、最終CIと公開アーカイブの照合結果は、この文書へ追記します。
+公開は従来どおり、native 3 OS、実モデル4種類×2 OS、Windows AMD wheel、実batch 2 OS、公開処理の全15ジョブをgateにします。検証済みソース、最終CIと公開アーカイブの照合結果は、以下に記録しています。
 
 hosted環境ではCPUで実モデルを処理します。物理RadeonのGPU kernel、ユーザーの全楽曲、実オーディオデバイス、主観的な音質改善を検証済みとは扱いません。ユーザーが提供した音源・ログ・manifest・個人のパスは公開packageや公開証跡に含めません。
+
+## 配布物のnative 3 OSの実行結果
+
+検証ソースは `e342b201f7eb817f590959496e52e0490b649002`、[Actions run 48946169298](https://github.com/GoryoDog/Suno-Audio-SR/actions/runs/48946169298)です。3 OSともformat、Clippy、Rust／Pythonテスト、release build、管理Pythonの自動取得、CLI／headless GUI、配布アーカイブ作成が成功しました。
+
+| 対象 | Rust core／desktop | Engine Python | Script Python |
+|---|---|---|---|
+| Windows x64 | 21／26成功 | 68成功・19 skip | 82成功・3 skip |
+| Linux x64 | 21／26成功 | 68成功・19 skip | 85成功 |
+| macOS arm64 | 21／26成功 | 68成功・19 skip | 84成功・1 skip |
+
+engineの19 skipは、軽量native環境にモデル依存を入れていないための任意試験です。実AudioSRを使う15件の回帰は、別のモデル／AMDジョブでskipなしを必須にしています。scriptのOS別skipはUnix symlink、Unix signal／`/proc`などのプラットフォーム限定試験です。Rustのignored 2件は、親の終了処理テストが明示起動する子プロセス用fixtureです。
+
+失敗曲再処理の新規8件は3 OSすべてで成功しました。Linuxでは通常画面とSetup画面の実native描画も行い、異なる1220×840のPNGを2枚生成しています。詳細なテスト名・skip理由・実ログの成功行を[native CI記録](../engines/validation/audiosr-boundary-v0.2.5/native-ci-tests.json)に保存しました。この記録はnativeジョブの結果であり、実checkpoint推論やリリース公開の完了は後続の記録で確認します。
+
+## 配布物の実モデル・再処理の結果
+
+同じrunのLinux配布物で、294,912 samples／6.144秒の後半境界fixtureを通常の50 steps×2チャンクで処理しました。実際のworkerとCLIはともに**0.2.5**です。通常のフィルター1回、境界での恒等conditioning 1回、境界の推定上限421.875 Hzを記録し、候補の完成まで127.512秒でした。CPU workerの観測RSS最大は約4,909 MiBです。
+
+候補と入力MidのRMS差は `0.04455871810297811` で、有限かつ非無音のモデル出力です。FullBand／HighBandとも48 kHz・元の尺・stereoを維持しました。linked gainを考慮したSideの最大絶対誤差は、両融合とも `7.450580596923828e-09` でした。[実前処理・2チャンク実モデルの元JSON](../engines/validation/ci-v0.2.5/model-fullband-audiosr-ubuntu-22.04/audiosr-preprocessing.json)に記録しています。
+
+既存の独立copy-load参照との通常50-step比較も、**最大絶対差0、RMSE 0、bit単位の一致**でした。意図的に古いconditioning scaleを残す負の対照はrelative RMSE約1.32839となり、比較器が違いを検出しています。今回の境界修正で、以前のscale修正が失われていないことも確認しました。[読み込み方式の比較JSON](../engines/validation/ci-v0.2.5/model-fullband-audiosr-ubuntu-22.04/audiosr-load-equivalence.json)を参照してください。
+
+WindowsとLinuxの実batchは、各2入力について全4段階を完了しました。その完成結果を別のpackage pathから参照する再処理では、**追加の推論・融合0回、新しい再処理先のresumeも0回**でした。各OSで旧成果物47個のSHA・サイズ・mtimeがすべて不変でした。WindowsではPowerShell 5.1を使った同梱wrapper経由の実行です。
+
+- [Windowsの実batch・再処理JSON](../engines/validation/ci-v0.2.5/model-batch-apollo-audiosr-windows-2022/batch-ci-evidence.json)
+- [Linuxの実batch・再処理JSON](../engines/validation/ci-v0.2.5/model-batch-apollo-audiosr-ubuntu-22.04/batch-ci-evidence.json)
+
+再処理の実モデル試験は、**完成した実成果物を参照する経路とpackageの移動**を検証しています。失敗曲だけ全4段を再実行する選別・拒否条件はsubprocessの契約試験で確認しています。実モデルの再処理試験を、旧版で失敗した実楽曲の再生成と同一の検証だとは扱いません。
+
+## 最終CIと公開アーカイブの照合
+
+上記source／runの**全15ジョブが成功**しました。3 OSのnative、Apollo／MPASCNet／AudioSR／UniverSRの各Windows・Linux実checkpoint、Windows AMD wheel、両OSの実batch、公開処理を含みます。
+
+Windows AMD wheelの最終検証は、実際の `torch 2.9.1+rocm7.2.1`、HIP `7.2.53211-158bd99533` を使っています。元のdistributed import失敗を負の対照として確認し、修正版のimport、**実upstream 15件・skip 0**、9入力・4フィルター族・後半境界の前処理回帰、通常50-stepのCPU推論、FullBand／HighBandが成功しました。推論は754.406秒、通常の合成fixtureのspectral flagsは空、latent／conditioningの共有scaleは `0.3342401385307312` でした。
+
+このAMD検証はCPUを明示指定したものです。物理Radeon上のkernel実行や、Radeonの管理環境全体を新規導入した実機検証として扱いません。[AMDのimport／実upstream記録](../engines/validation/ci-v0.2.5/windows-rocm-audiosr-regression/audiosr-windows-rocm-import.json)、[境界記録](../engines/validation/ci-v0.2.5/windows-rocm-audiosr-regression/audiosr-windows-rocm-preprocessing.json)、[CPU実モデル記録](../engines/validation/ci-v0.2.5/windows-rocm-audiosr-regression/audiosr-windows-rocm-cpu-fullband.json)を分けて保存しています。
+
+[CI証跡index](../engines/validation/ci-v0.2.5/index.json)には、**14 artifact ZIP / 27個の元JSON**を収集しました。ZIPのAPI digest・サイズ・source／runを照合し、JSONのbytesを維持しています。14個のJSONはWindows由来のCRLFのままです。元JSON、index、gitattributesの計29 entryを `SHA256SUMS` で検査できます。音源やモデル重みは含めていません。
+
+**2026年12月12日 16:41:41 JST**、[v0.2.5](https://github.com/GoryoDog/Suno-Audio-SR/releases/tag/v0.2.5)を公開しました。tagは検証済みsource `e342b201f7eb817f590959496e52e0490b649002` を指します。
+
+公開された3 OSのアーカイブと `SHA256SUMS` を再取得し、GitHub asset digest、manifest、`BUILD_INFO.json` のversion／source／targetを照合しました。各配布物の修正・回帰に関わる**24ファイル**を同じsourceと照合し、WindowsのCRLFはLF正規化した一致とbyte一致を区別して記録しています。Windows PE x86_64、Linux ELF x86_64、macOS Mach-O arm64の実行形式も一致しました。公開Linux CLIのSHA-256は、2チャンク実モデル試験が使用したCLIのhashとも一致しています。配布物に音声ファイルがないことも確認しました。
+
+Windows ZIPは **7,829,167 bytes**、SHA-256は次のとおりです。
+
+`6d982703c4b83eb38ffcbbdf8b93fa390df90099ee0767b2ae66f294d93a5767`
+
+詳細は [release-validation-v0.2.5.json](release-validation-v0.2.5.json) に記録しています。アーカイブ内の `BUILD_INFO.json` はnative build段階の記録です。その後の実モデル・batch・境界検証と公開後の確認は、上記の独立した証跡を参照してください。

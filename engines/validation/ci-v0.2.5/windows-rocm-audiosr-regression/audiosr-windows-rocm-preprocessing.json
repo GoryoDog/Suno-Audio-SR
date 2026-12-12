@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "utc_time": "2026-12-12T07:28:08.368742+00:00",
+  "purpose": "Actual upstream AudioSR Nyquist conditioning and late-chunk regression",
+  "private_audio_used": false,
+  "physical_gpu_tested": false,
+  "actual_compute_device": "cpu",
+  "perceptual_quality_verified": false,
+  "real_model": {
+    "executed": false
+  },
+  "package": {
+    "version": "0.2.5",
+    "commit": "e342b201f7eb817f590959496e52e0490b649002",
+    "target": "x86_64-pc-windows-msvc",
+    "built_at_utc": "2026-12-12T07:25:02.164970+00:00",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "python": "3.11.9",
+    "validation": {
+      "rust_tests": "passed",
+      "worker_contract_tests": "passed",
+      "cli_smoke": "passed",
+      "desktop_headless_smoke": "passed",
+      "managed_python_bootstrap": "passed",
+      "desktop_renderer_capture": "not_tested",
+      "real_audio_device": "not_tested",
+      "ml_checkpoint_inference": "not_tested",
+      "perceptual_improvement": "not_tested"
+    },
+    "model_weights_included": false,
+    "code_signed": false
+  },
+  "packages": {
+    "audiosr": "0.0.7+sonora.4",
+    "torch": "2.9.1+rocm7.2.1",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1"
+  },
+  "preprocessing": {
+    "passed": true,
+    "policy": "audiosr-0.0.7-nyquist-conditioning-identity-v1",
+    "cases": [
+      {
+        "fixture": "silence",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 0.0,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "dc",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 23.4375,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "bass_220hz",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 257.8125,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "quiet_bass_220hz",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 257.8125,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "low_900hz",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 960.9375,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "normal_4khz",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 4101.5625,
+        "effective_upstream_cutoff_hz": 4101.5625,
+        "upstream": {
+          "status": "passed"
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "original_upstream_filter",
+        "whole_pipeline_valid_path_bit_identical": true,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "broadband",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 23625.0,
+        "effective_upstream_cutoff_hz": 23625.0,
+        "upstream": {
+          "status": "passed"
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "original_upstream_filter",
+        "whole_pipeline_valid_path_bit_identical": true,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "near_nyquist",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 23953.125,
+        "effective_upstream_cutoff_hz": 23953.125,
+        "upstream": {
+          "status": "passed"
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "original_upstream_filter",
+        "whole_pipeline_valid_path_bit_identical": true,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "short_bass_101_samples",
+        "input_frames": 101,
+        "estimated_cutoff_hz": 22453.125,
+        "effective_upstream_cutoff_hz": 22453.125,
+        "upstream": {
+          "status": "passed"
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "original_upstream_filter",
+        "whole_pipeline_valid_path_bit_identical": true,
+        "whole_pipeline_finite": true
+      }
+    ],
+    "filter_families": [
+      {
+        "family": "bessel",
+        "seed": 5,
+        "bit_identical": true,
+        "rng_state_identical": true
+      },
+      {
+        "family": "butter",
+        "seed": 0,
+        "bit_identical": true,
+        "rng_state_identical": true
+      },
+      {
+        "family": "cheby1",
+        "seed": 1,
+        "bit_identical": true,
+        "rng_state_identical": true
+      },
+      {
+        "family": "ellip",
+        "seed": 3,
+        "bit_identical": true,
+        "rng_state_identical": true
+      }
+    ],
+    "late_chunk_path": {
+      "passed": true,
+      "fixture_version": "normal-to-low-band-two-chunks-v1",
+      "neural_inference_executed": false,
+      "chunks": [
+        {
+          "chunk_index": 0,
+          "estimated_cutoff_hz": 4335.9375,
+          "old_result": "passed",
+          "corrected_pipeline_passed": true,
+          "model_block_frames": 245760,
+          "upstream_duration": 5.12
+        },
+        {
+          "chunk_index": 1,
+          "estimated_cutoff_hz": 421.875,
+          "old_result": "expected_nyquist_error",
+          "corrected_pipeline_passed": true,
+          "model_block_frames": 245760,
+          "upstream_duration": 5.12
+        }
+      ],
+      "retained_frames": 294912,
+      "preprocessing": {
+        "policy": "audiosr-0.0.7-nyquist-conditioning-identity-v1",
+        "stage": "waveform_lowpass_conditioning_before_diffusion",
+        "normal_filter_calls": 1,
+        "identity_conditioning_calls": 1,
+        "identity_estimate_min_hz": 421.875,
+        "identity_estimate_max_hz": 421.875,
+        "identity_reason": "The official below-1000-Hz fallback requests the 24000-Hz Nyquist endpoint; additional lowpass is identity. Neural inference is retained.",
+        "filter_choice_rng_preserved": true,
+        "installed_modules_modified": false
+      }
+    },
+    "installed_modules_modified": false,
+    "source_files": {
+      "pipeline.py": "9766b385232b7bc44b793768258119e3e1998e04d6a151b24cb34d41f877aa43",
+      "utils.py": "e1155eb0af05319477d260fa38203d1e010666a2e78d2034fe143a603647c968"
+    }
+  }
+}

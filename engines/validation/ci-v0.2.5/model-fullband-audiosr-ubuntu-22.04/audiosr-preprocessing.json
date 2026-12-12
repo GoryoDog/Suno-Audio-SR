@@ -1,0 +1,703 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "utc_time": "2026-12-12T07:27:13.899145+00:00",
+  "purpose": "Actual upstream AudioSR Nyquist conditioning and late-chunk regression",
+  "private_audio_used": false,
+  "physical_gpu_tested": false,
+  "actual_compute_device": "cpu",
+  "perceptual_quality_verified": false,
+  "real_model": {
+    "executed": true,
+    "passed": true,
+    "fixture_version": "normal-to-low-band-two-chunks-v1",
+    "sample_rate": 48000,
+    "frames": 294912,
+    "channels": 2,
+    "seconds": 6.144,
+    "model_chunks": 2,
+    "ddim_steps_per_chunk": 50,
+    "sampler_calls_observed": 2,
+    "source_pcm_sha256": "29a8fc5285a1b9bc6592a19fc130b3988ed4f8b20c97b1af0e4ad6df5897aa35",
+    "candidate_pcm_sha256": "d32983c1ee4341e169dfb70964c24a52ab18c743edf770a7e133e3a80beb762e",
+    "candidate_nonidentity_rms": 0.04455871810297811,
+    "candidate_non_silent": true,
+    "worker_result": {
+      "event": "result",
+      "sample_rate": 48000,
+      "requested_device": "cpu",
+      "actual_device": "cpu",
+      "backend": "cpu",
+      "device": "cpu",
+      "torch_device": "cpu",
+      "torch_version": "2.9.1+cpu",
+      "torch_cuda_version": null,
+      "torch_hip_version": null,
+      "torch_hip": null,
+      "gpu_name": null,
+      "gpu_arch": null,
+      "cpu_fallback": false,
+      "fallback_reason": null,
+      "fft_device": "cpu",
+      "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+      "kernel_probe": {
+        "passed": true,
+        "neural": {
+          "passed": true,
+          "device": "cpu",
+          "operations": [
+            "matmul",
+            "conv1d",
+            "group_norm",
+            "silu",
+            "conv2d",
+            "scaled_dot_product_attention"
+          ]
+        },
+        "fft": {
+          "passed": true,
+          "device": "cpu",
+          "fft_sizes": [
+            882,
+            1024,
+            2048
+          ],
+          "roundtrip_max_error": 4.76837158203125e-07
+        },
+        "physical_gpu_tested": false
+      },
+      "channels": 1,
+      "frames": 294912,
+      "candidate_diagnostics": {
+        "schema_version": 1,
+        "purpose": "Signal consistency diagnostics only; absence of flags does not establish perceptual quality.",
+        "engine": "audiosr",
+        "sample_rate": 48000,
+        "method": {
+          "name": "uniformly_sampled_welch_mid",
+          "fft_size": 4096,
+          "window_frames": 4096,
+          "windows_per_signal": 72,
+          "max_windows": 128,
+          "channels": "mono Mid",
+          "whole_track_coverage": true,
+          "limitation": "Uniformly sampled windows can miss brief artifacts; phase and local timing are not assessed."
+        },
+        "reference": {
+          "sampled_mid_power": 0.008771142418276418,
+          "sampled_mid_rms": 0.09365437746457139,
+          "bands": [
+            {
+              "lower_hz": 0.0,
+              "upper_hz": 2000.0,
+              "power": 0.007749545270890194,
+              "power_fraction": 0.8835274701209362
+            },
+            {
+              "lower_hz": 2000.0,
+              "upper_hz": 6000.0,
+              "power": 0.0010215971472795206,
+              "power_fraction": 0.11647252986689852
+            },
+            {
+              "lower_hz": 6000.0,
+              "upper_hz": 12000.0,
+              "power": 1.0371443660783963e-13,
+              "power_fraction": 1.1824507192099629e-11
+            },
+            {
+              "lower_hz": 12000.0,
+              "upper_hz": 24000.0,
+              "power": 2.9891909150480955e-15,
+              "power_fraction": 3.407983558469558e-13
+            }
+          ],
+          "ac_power_above_80hz": 0.008771142119361527,
+          "high_band_lower_hz": 12000.0,
+          "high_band_fraction_of_ac_power": 3.4079836746114496e-13
+        },
+        "candidate": {
+          "sampled_mid_power": 0.0036078439590724906,
+          "sampled_mid_rms": 0.060065330758037876,
+          "bands": [
+            {
+              "lower_hz": 0.0,
+              "upper_hz": 2000.0,
+              "power": 0.0034969039428245315,
+              "power_fraction": 0.969250328587803
+            },
+            {
+              "lower_hz": 2000.0,
+              "upper_hz": 6000.0,
+              "power": 0.00011091239219640579,
+              "power_fraction": 0.030742014747477963
+            },
+            {
+              "lower_hz": 6000.0,
+              "upper_hz": 12000.0,
+              "power": 2.3145604484821063e-08,
+              "power_fraction": 6.415356303483637e-06
+            },
+            {
+              "lower_hz": 12000.0,
+              "upper_hz": 24000.0,
+              "power": 4.478447068415425e-09,
+              "power_fraction": 1.2413084155576257e-06
+            }
+          ],
+          "ac_power_above_80hz": 0.0036078438734537164,
+          "high_band_lower_hz": 12000.0,
+          "high_band_fraction_of_ac_power": 1.2413084450154705e-06
+        },
+        "configured_input_band_shape": {
+          "lower_hz": 80.0,
+          "upper_hz": 9600.0,
+          "interpretation": "Configured input-band spectral comparison; not an upstream preservation invariant.",
+          "available": true,
+          "bucket_width_hz": 250.0,
+          "reference_power": 0.008771142119355145,
+          "candidate_power": 0.003607837501035927,
+          "relative_gain_db": -3.8580917951497247,
+          "normalized_total_variation": 0.19218898182013136,
+          "energy_weighted_log_shape_rmse_db": 3.856838438489092
+        },
+        "warning_thresholds": {
+          "high_band_min_fraction": 0.95,
+          "high_band_min_fraction_increase": 0.5,
+          "shape_min_total_variation": 0.6,
+          "shape_min_log_rmse_db": 12.0
+        },
+        "flags": [],
+        "warnings": []
+      },
+      "engine": "audiosr",
+      "model_revision": "74a47f49061a1e788e968cc43ad45c0b6243f37d",
+      "weights_sha256": [
+        "8a3506b9619ed32435ce2c115604750c7bddb5ad8502be7b1a3131bde878aa01"
+      ],
+      "provenance": {
+        "source_repository": "haoheliu/versatile_audio_super_resolution",
+        "source_revision": "audiosr==0.0.7",
+        "model_repository": "haoheliu/audiosr_basic",
+        "model_revision": "74a47f49061a1e788e968cc43ad45c0b6243f37d",
+        "weights_sha256": [
+          "8a3506b9619ed32435ce2c115604750c7bddb5ad8502be7b1a3131bde878aa01"
+        ],
+        "code_license": "MIT",
+        "weights_license": "Apache-2.0",
+        "adapter": {
+          "package_version": "0.0.7+sonora.4",
+          "checkpoint_mmap": true,
+          "checkpoint_assign": true,
+          "unused_clap_keys": 507,
+          "unused_ema_keys": 1106,
+          "unused_conditioning_synthesis_keys": 396,
+          "conditioning_encoder": "Official Encoder class and inherited AutoencoderKL.encode; original encoder/quant_conv checkpoint tensors.",
+          "diffusion_weights": "Original checkpoint model.*; no EMA substitution.",
+          "latent_scale_factor": 0.3342401385307312,
+          "conditioning_scale_factor": 0.3342401385307312,
+          "conditioning_scale_shared_reference": true,
+          "lowpass_preprocessing": {
+            "policy": "audiosr-0.0.7-nyquist-conditioning-identity-v1",
+            "stage": "waveform_lowpass_conditioning_before_diffusion",
+            "normal_filter_calls": 1,
+            "identity_conditioning_calls": 1,
+            "identity_estimate_min_hz": 421.875,
+            "identity_estimate_max_hz": 421.875,
+            "identity_reason": "The official below-1000-Hz fallback requests the 24000-Hz Nyquist endpoint; additional lowpass is identity. Neural inference is retained.",
+            "filter_choice_rng_preserved": true,
+            "installed_modules_modified": false
+          },
+          "output_level_policy": "Upstream normalizes both input and generated output to peak 0.5; adapter restores input peak scale and DC, not the original waveform's exact gain envelope.",
+          "missing_keys": []
+        }
+      },
+      "seed": 42,
+      "steps": 50,
+      "chunk_seconds": 4.096,
+      "overlap_seconds": 1.024,
+      "context_seconds": 0.512,
+      "elapsed_seconds": 123.023,
+      "version": "0.2.5",
+      "note": "Candidate only. Model execution is not a perceptual-quality guarantee; audition with the original."
+    },
+    "execution": {
+      "wall_seconds": 127.512,
+      "exit_code": 0,
+      "sampled_worker_peak_rss_mib": 4908.84375,
+      "rss_method": "Linux /proc sampled every <=0.25s; not process-tree or allocator peak"
+    },
+    "backend": {
+      "requested_device": "cpu",
+      "actual_device": "cpu",
+      "backend": "cpu",
+      "torch_device": "cpu",
+      "torch_version": "2.9.1+cpu",
+      "torch_cuda_version": null,
+      "torch_hip_version": null,
+      "gpu_name": null,
+      "gpu_arch": null,
+      "cpu_fallback": false,
+      "fallback_reason": null,
+      "fft_device": "cpu",
+      "fft_fallback_reason": "AudioSR uses CPU mel/STFT preprocessing and waveform postprocessing; all neural modules use the selected device.",
+      "kernel_probe": {
+        "passed": true,
+        "neural": {
+          "passed": true,
+          "device": "cpu",
+          "operations": [
+            "matmul",
+            "conv1d",
+            "group_norm",
+            "silu",
+            "conv2d",
+            "scaled_dot_product_attention"
+          ]
+        },
+        "fft": {
+          "passed": true,
+          "device": "cpu",
+          "fft_sizes": [
+            882,
+            1024,
+            2048
+          ],
+          "roundtrip_max_error": 4.76837158203125e-07
+        },
+        "physical_gpu_tested": false
+      }
+    },
+    "conditioning": {
+      "passed": true,
+      "latent_scale_factor": 0.3342401385307312,
+      "conditioning_scale_factor": 0.3342401385307312,
+      "shared_reference_after_load_and_device_placement": true
+    },
+    "configuration": {
+      "default_steps": 50,
+      "default_chunk_seconds": 4.096,
+      "default_overlap_seconds": 1.024,
+      "default_context_seconds": 0.512,
+      "default_steps_and_blocks_used": true,
+      "worker_model_block_frames_including_context": 245760,
+      "fixture_shorter_than_default_retained_chunk": false,
+      "worker_padding": "Real neighboring context; reflect padding when the recording ends; cropped and normalized overlap-add",
+      "upstream_padded_seconds_per_block": 5.12,
+      "upstream_padding_audit": "audiosr0.0.7 utils.read_wav_file: pad to a multiple of 5.12s; latent_t_size follows input features",
+      "input_bandwidth_preparation": "Mono Mid is resampled down to 24kHz and back to 48kHz before AudioSR; upstream also detects/conditions the low-pass band",
+      "upstream_retained_band": "Mel replacement and waveform postprocessing; waveform is normalized to 0.5 peak, then adapter restores source peak scale"
+    },
+    "fusion": {
+      "full-band": {
+        "checks": {
+          "finite": true,
+          "source_rate_frames_channels_preserved": true,
+          "nonzero_residual": true,
+          "difference_rms_after_linked_gain": 0.004713102071502231,
+          "residual_rms_below_10khz": 0.004712968303728143,
+          "residual_rms_above_14khz": 2.382935506343034e-05,
+          "side_preservation_required": true,
+          "side_max_absolute_error_after_linked_gain": 7.450580596923828e-09,
+          "sample_peak": 0.24822671711444855,
+          "sample_peak_ceiling_met": true
+        },
+        "rust_report": {
+          "version": "0.2.5",
+          "input_pcm_sha256": "614ac4e3e10f7f4584cff189de081fab3594c9a1bb1d10cac9ec0eff7987c19f",
+          "candidate_pcm_sha256": "009049788f88847e2b6f45239085f92093b926a330ae8013687cd0b6ee82b941",
+          "output_pcm_sha256": "89a7445e10db8fe684a3a7af76da3dfafc867b7c973352fe5090f73428390735",
+          "input": {
+            "sample_rate": 48000,
+            "channels": 2,
+            "frames": 294912,
+            "duration_seconds": 6.144,
+            "peak_dbfs": -12.05411098432591,
+            "rms_dbfs": -20.49423593173024,
+            "dc_offset": [
+              4.402092010033821e-07,
+              8.499478884062231e-08
+            ],
+            "near_clip_percent": 0.0,
+            "stereo_correlation": 0.9751437975932163,
+            "side_to_mid_db": -19.00163942336264,
+            "bandwidth_hz": 4382.8125,
+            "spectral_centroid_hz": 733.2015
+          },
+          "output": {
+            "sample_rate": 48000,
+            "channels": 2,
+            "frames": 294912,
+            "duration_seconds": 6.144,
+            "peak_dbfs": -12.103029527581931,
+            "rms_dbfs": -20.364890179570175,
+            "dc_offset": [
+              1.4551780027411482e-06,
+              1.0999578922510201e-06
+            ],
+            "near_clip_percent": 0.0,
+            "stereo_correlation": 0.9758731734613377,
+            "side_to_mid_db": -19.13258862788944,
+            "bandwidth_hz": 4359.375,
+            "spectral_centroid_hz": 664.9405
+          },
+          "options": {
+            "mode": "full_band",
+            "strength": 0.25,
+            "cutoff_hz": 12000.0,
+            "transition_hz": 2000.0,
+            "max_residual_db": -12.0,
+            "remove_dc": false,
+            "ceiling_dbfs": -1.0
+          },
+          "alignment_samples": 0,
+          "candidate_gain_db": 6.405946933929512,
+          "output_gain_db": 0.0,
+          "residual_rms_dbfs": -46.53386309273764,
+          "warnings": [
+            "Measurements are consistency diagnostics, not a perceptual quality score.",
+            "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+            "Full-band fusion is experimental: vocals, transients, phase and stereo image may change."
+          ]
+        }
+      },
+      "high-band": {
+        "checks": {
+          "finite": true,
+          "source_rate_frames_channels_preserved": true,
+          "nonzero_residual": true,
+          "difference_rms_after_linked_gain": 2.574611915238572e-05,
+          "residual_rms_below_10khz": 3.7252546986098357e-07,
+          "residual_rms_above_14khz": 2.436494300840998e-05,
+          "side_preservation_required": true,
+          "side_max_absolute_error_after_linked_gain": 7.450580596923828e-09,
+          "sample_peak": 0.24964234232902527,
+          "sample_peak_ceiling_met": true
+        },
+        "rust_report": {
+          "version": "0.2.5",
+          "input_pcm_sha256": "614ac4e3e10f7f4584cff189de081fab3594c9a1bb1d10cac9ec0eff7987c19f",
+          "candidate_pcm_sha256": "009049788f88847e2b6f45239085f92093b926a330ae8013687cd0b6ee82b941",
+          "output_pcm_sha256": "fc05c70d283d6c47e02b4042f356ac05c89a570b7e06f76869e772eb4487c9f5",
+          "input": {
+            "sample_rate": 48000,
+            "channels": 2,
+            "frames": 294912,
+            "duration_seconds": 6.144,
+            "peak_dbfs": -12.05411098432591,
+            "rms_dbfs": -20.49423593173024,
+            "dc_offset": [
+              4.402092010033821e-07,
+              8.499478884062231e-08
+            ],
+            "near_clip_percent": 0.0,
+            "stereo_correlation": 0.9751437975932163,
+            "side_to_mid_db": -19.00163942336264,
+            "bandwidth_hz": 4382.8125,
+            "spectral_centroid_hz": 733.2015
+          },
+          "output": {
+            "sample_rate": 48000,
+            "channels": 2,
+            "frames": 294912,
+            "duration_seconds": 6.144,
+            "peak_dbfs": -12.053635024002386,
+            "rms_dbfs": -20.494235609632195,
+            "dc_offset": [
+              4.411390663632113e-07,
+              8.592198110158846e-08
+            ],
+            "near_clip_percent": 0.0,
+            "stereo_correlation": 0.9751437994319436,
+            "side_to_mid_db": -19.00163974867352,
+            "bandwidth_hz": 4382.8125,
+            "spectral_centroid_hz": 733.20294
+          },
+          "options": {
+            "mode": "high_band",
+            "strength": 0.25,
+            "cutoff_hz": 12000.0,
+            "transition_hz": 2000.0,
+            "max_residual_db": -12.0,
+            "remove_dc": false,
+            "ceiling_dbfs": -1.0
+          },
+          "alignment_samples": 0,
+          "candidate_gain_db": 6.405946933929512,
+          "output_gain_db": 0.0,
+          "residual_rms_dbfs": -91.78576450350417,
+          "warnings": [
+            "Measurements are consistency diagnostics, not a perceptual quality score.",
+            "Candidate content is inferred, not recovered ground truth. Compare at matched playback level.",
+            "High-band mode preserves the original side signal before optional DC correction and linked output gain. Added mid content can still change perceived width.",
+            "The protected band uses a windowed spectral mask; finite-window transition leakage is possible."
+          ]
+        }
+      }
+    },
+    "cli": {
+      "version": "sonora-cli 0.2.5",
+      "sha256": "e83c16626dacc9e14d4902ed1e5387d60453bff2fd9ba8cf93719d4a16c57302"
+    },
+    "perceptual_quality_verified": false,
+    "diagnostic_scope": "Candidate diagnostics are retained; the narrow-band fixture is an execution regression, not the normal broad-band spectral-quality gate."
+  },
+  "package": {
+    "version": "0.2.5",
+    "commit": "e342b201f7eb817f590959496e52e0490b649002",
+    "target": "x86_64-unknown-linux-gnu",
+    "built_at_utc": "2026-12-12T07:23:16.693259+00:00",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "python": "3.11.18",
+    "validation": {
+      "rust_tests": "passed",
+      "worker_contract_tests": "passed",
+      "cli_smoke": "passed",
+      "desktop_headless_smoke": "passed",
+      "managed_python_bootstrap": "passed",
+      "desktop_renderer_capture": "passed",
+      "real_audio_device": "not_tested",
+      "ml_checkpoint_inference": "not_tested",
+      "perceptual_improvement": "not_tested"
+    },
+    "model_weights_included": false,
+    "code_signed": false
+  },
+  "packages": {
+    "audiosr": "0.0.7+sonora.4",
+    "torch": "2.9.1+cpu",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1"
+  },
+  "preprocessing": {
+    "passed": true,
+    "policy": "audiosr-0.0.7-nyquist-conditioning-identity-v1",
+    "cases": [
+      {
+        "fixture": "silence",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 0.0,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "dc",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 23.4375,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "bass_220hz",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 257.8125,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "quiet_bass_220hz",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 257.8125,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "low_900hz",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 960.9375,
+        "effective_upstream_cutoff_hz": 24000,
+        "upstream": {
+          "status": "expected_failure",
+          "exception_type": "ValueError",
+          "message": "Digital filter critical frequencies must be 0 < Wn < 1",
+          "normalized_filter_frequency": 1.0
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "normalized_input_identity",
+        "whole_pipeline_valid_path_bit_identical": null,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "normal_4khz",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 4101.5625,
+        "effective_upstream_cutoff_hz": 4101.5625,
+        "upstream": {
+          "status": "passed"
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "original_upstream_filter",
+        "whole_pipeline_valid_path_bit_identical": true,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "broadband",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 23625.0,
+        "effective_upstream_cutoff_hz": 23625.0,
+        "upstream": {
+          "status": "passed"
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "original_upstream_filter",
+        "whole_pipeline_valid_path_bit_identical": true,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "near_nyquist",
+        "input_frames": 96000,
+        "estimated_cutoff_hz": 23953.125,
+        "effective_upstream_cutoff_hz": 23953.125,
+        "upstream": {
+          "status": "passed"
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "original_upstream_filter",
+        "whole_pipeline_valid_path_bit_identical": true,
+        "whole_pipeline_finite": true
+      },
+      {
+        "fixture": "short_bass_101_samples",
+        "input_frames": 101,
+        "estimated_cutoff_hz": 22453.125,
+        "effective_upstream_cutoff_hz": 22453.125,
+        "upstream": {
+          "status": "passed"
+        },
+        "corrected_finite": true,
+        "shape_preserved": true,
+        "rng_state_identical": true,
+        "conditioning_bit_identical": true,
+        "comparison": "original_upstream_filter",
+        "whole_pipeline_valid_path_bit_identical": true,
+        "whole_pipeline_finite": true
+      }
+    ],
+    "filter_families": [
+      {
+        "family": "bessel",
+        "seed": 5,
+        "bit_identical": true,
+        "rng_state_identical": true
+      },
+      {
+        "family": "butter",
+        "seed": 0,
+        "bit_identical": true,
+        "rng_state_identical": true
+      },
+      {
+        "family": "cheby1",
+        "seed": 1,
+        "bit_identical": true,
+        "rng_state_identical": true
+      },
+      {
+        "family": "ellip",
+        "seed": 3,
+        "bit_identical": true,
+        "rng_state_identical": true
+      }
+    ],
+    "late_chunk_path": {
+      "passed": true,
+      "fixture_version": "normal-to-low-band-two-chunks-v1",
+      "neural_inference_executed": false,
+      "chunks": [
+        {
+          "chunk_index": 0,
+          "estimated_cutoff_hz": 4335.9375,
+          "old_result": "passed",
+          "corrected_pipeline_passed": true,
+          "model_block_frames": 245760,
+          "upstream_duration": 5.12
+        },
+        {
+          "chunk_index": 1,
+          "estimated_cutoff_hz": 421.875,
+          "old_result": "expected_nyquist_error",
+          "corrected_pipeline_passed": true,
+          "model_block_frames": 245760,
+          "upstream_duration": 5.12
+        }
+      ],
+      "retained_frames": 294912,
+      "preprocessing": {
+        "policy": "audiosr-0.0.7-nyquist-conditioning-identity-v1",
+        "stage": "waveform_lowpass_conditioning_before_diffusion",
+        "normal_filter_calls": 1,
+        "identity_conditioning_calls": 1,
+        "identity_estimate_min_hz": 421.875,
+        "identity_estimate_max_hz": 421.875,
+        "identity_reason": "The official below-1000-Hz fallback requests the 24000-Hz Nyquist endpoint; additional lowpass is identity. Neural inference is retained.",
+        "filter_choice_rng_preserved": true,
+        "installed_modules_modified": false
+      }
+    },
+    "installed_modules_modified": false,
+    "source_files": {
+      "pipeline.py": "9766b385232b7bc44b793768258119e3e1998e04d6a151b24cb34d41f877aa43",
+      "utils.py": "e1155eb0af05319477d260fa38203d1e010666a2e78d2034fe143a603647c968"
+    }
+  }
+}
